@@ -1,6 +1,6 @@
 # lucylu.org
 
-The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is an interactive 3D scene built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `apps/`, `cv/`, `text/` (a plain-text version) and `writing/`.
+The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is currently a plain page in the style of berkshirehathaway.com, put up in December 2026 in memory of Warren Buffett. The interactive 3D scene lives at `3d.html`; to make it the homepage again, copy `3d.html` over `index.html`. The 3D page is an interactive 3D scene built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `apps/`, `cv/`, `text/` (a plain-text version) and `writing/`.
 
 ## Sections
 
