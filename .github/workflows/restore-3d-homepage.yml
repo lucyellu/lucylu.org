@@ -1,0 +1,45 @@
+# One-off: on Dec 4, 2026 (midnight Pacific), put the 3D site back as the homepage,
+# undo the Buffett-tribute wording in text/ and README, and delete this workflow.
+name: Restore 3D homepage
+
+on:
+  schedule:
+    - cron: "0 8 4 12 *"   # 08:00 UTC Dec 4 = 00:00 PST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Make the changes but don't push"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swap the homepage back
+        run: |
+          cp 3d.html index.html
+          sed -i 's|Plain version of <a href="/">lucylu.org</a>. There is also an <a href="/3d.html">interactive 3D version</a>.|Plain version of <a href="/">lucylu.org</a>, which is an interactive 3D scene.|' text/index.html
+          sed -i 's|The homepage (`index.html`) is currently a plain page in the style of berkshirehathaway.com, put up in December 2026 in memory of Warren Buffett. The interactive 3D scene lives at `3d.html`; to make it the homepage again, copy `3d.html` over `index.html`. The 3D page is an interactive 3D scene|The homepage (`index.html`) is an interactive 3D scene (also kept at `3d.html`)|' README.md
+          git rm -q .github/workflows/restore-3d-homepage.yml
+          grep -q "LUCY LU</title>" index.html && { echo "index.html still plain"; exit 1; } || true
+          git add -A
+          git status --short
+          git diff --cached --stat
+
+      - name: Commit and push
+        if: github.event_name == 'schedule' || inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Restore the 3D homepage after the Buffett tribute"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
