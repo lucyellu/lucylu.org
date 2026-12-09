@@ -33,6 +33,10 @@ python -m http.server 8765
 
 On Windows, `launch-site.bat` starts that server if it isn't already running and opens the page in a normal Chrome window, so DevTools are available. `setup-desktop-shortcut.ps1` puts a "lucylu.org" shortcut on the Desktop (using `favicon.ico`) that runs the launcher.
 
+## Drawing style (branch `ink-skin`)
+
+A **Colour / Etching / Map** switch in the header redraws the same scene as ink on laid paper. `ink.js` is a single post-process pass over the existing render (no geometry or material changes): Sobel contours that wobble and "boil" six times a second, engraving hatches that swell with *local* shadow, horizontal ripple strokes on the water, an engraved sky (starry at night), and procedural paper with fibres, chain lines, foxing and a handled edge. **Map** adds a thin watercolour wash of the scene's own colours. The interface switches to IM Fell English and EB Garamond on paper. The choice is remembered per device; `?skin=color|ink|map` picks one from the URL.
+
 ## Sound
 
 The **Sound** button (on by default from the first tap, turning it off is remembered per device) loads the recordings in `audio/` and plays:
