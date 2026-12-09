@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #efe9dc;
@@ -231,6 +231,55 @@
     .pip { right: 16px; bottom: 76px; }
     .pip.big { left: 8px !important; top: 8px !important; right: 8px; bottom: 8px; }
   }
+
+  /* ── Ink skin: ink on laid paper. The scene is redrawn by ink.js; this restyles everything around it. ── */
+  html:has(body.skin-ink) { background: #ece2cc !important; }
+  body.skin-ink { --ink: #2a2019; --ink-dim: rgba(42, 32, 25, .74); --pill: rgba(239, 230, 210, .82); --pill-line: rgba(42, 32, 25, .38);
+    --accent: #2a2019; --accent-ink: #efe6d2; --rubric: #8c2f1f;
+    font-family: "EB Garamond", Georgia, serif; -webkit-font-smoothing: auto; }
+  body.skin-ink #bg, body.skin-ink #fx, body.skin-ink #under { display: none; }
+  body.skin-ink #fade { background: #ece2cc; }
+  body.skin-ink #tint { background: radial-gradient(ellipse at center, rgba(60,40,20,0) 40%, rgba(60,40,20,.35) 100%); }
+  body.skin-ink[data-time] :is(.brand, .crumb, .card h1, .card p, .kicker, .card a, .hint, .textlink) { text-shadow: none; }
+  body.skin-ink[data-time] .top::before { opacity: 1; background: linear-gradient(rgba(236,226,204,.92), rgba(236,226,204,.6) 60%, rgba(236,226,204,0)); }
+  /* the card sits in a clearing of bare paper, like a cartouche on an old map */
+  body.skin-ink[data-time] .card::before { opacity: 1;
+    background: radial-gradient(closest-side at 50% 55%, rgba(236,226,204,.96), rgba(236,226,204,.88) 55%, rgba(236,226,204,.4) 82%, rgba(236,226,204,0)); }
+  body.skin-ink .brand { font-family: "IM Fell English SC", "EB Garamond", serif; font-size: 15px; letter-spacing: .16em; text-transform: none; }
+  body.skin-ink .brand b { font-weight: 400; }
+  body.skin-ink[data-time] .brand .mark { background: none; border: 1px solid var(--ink); box-shadow: 0 0 0 2px #ece2cc, 0 0 0 3px var(--ink);
+    font-family: "IM Fell English", serif; font-style: italic; font-size: 18px; color: var(--rubric); }
+  body.skin-ink .crumb { font-family: "IM Fell English SC", serif; font-size: 14px; letter-spacing: .14em; text-transform: none; border-left-color: var(--pill-line); }
+  body.skin-ink .seg, body.skin-ink .pill, body.skin-ink .chapters, body.skin-ink .angle {
+    background: var(--pill); border: 1px solid var(--pill-line); border-radius: 2px; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink);
+    box-shadow: inset 0 0 0 2px #efe6d2, inset 0 0 0 3px rgba(42,32,25,.16); }
+  body.skin-ink .seg button, body.skin-ink .pill, body.skin-ink a.pill, body.skin-ink .chapters button {
+    color: var(--ink-dim); border-radius: 1px; font-family: "EB Garamond", serif; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
+  body.skin-ink .seg button:hover, body.skin-ink .pill:hover, body.skin-ink .chapters button:hover, body.skin-ink .chapters button[aria-current="true"] { color: var(--ink); }
+  body.skin-ink .seg button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); font-weight: 500; font-style: italic; }
+  body.skin-ink #soundBtn[aria-pressed="true"] { color: var(--ink); }
+  body.skin-ink .chapters button span { font-family: "IM Fell English", serif; font-style: italic; color: var(--rubric); opacity: 1; }
+  body.skin-ink .chapters button[aria-current="true"]::after { height: 1px; border-radius: 0; background: var(--ink); left: 20px; right: 20px; }
+  body.skin-ink .kicker { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 14px; letter-spacing: .18em; color: var(--rubric); }
+  body.skin-ink .kicker .line { background: var(--rubric); }
+  body.skin-ink .card h1 { font-family: "IM Fell English", "EB Garamond", serif; font-weight: 400; letter-spacing: 0; color: var(--ink); }
+  body.skin-ink .card p { font-size: 18px; line-height: 1.55; color: var(--ink); }
+  body.skin-ink[data-time] .card a, body.skin-ink .card .tiles-toggle { background: transparent; color: var(--ink); border: 1px solid var(--ink-dim); border-radius: 1px;
+    font-family: "EB Garamond", serif; font-size: 15px; font-weight: 500; padding: 6px 12px; }
+  body.skin-ink[data-time] :is(.card a, .card .tiles-toggle):hover { background: var(--ink); color: var(--accent-ink); }
+  body.skin-ink .hint, body.skin-ink .textlink { font-family: "EB Garamond", serif; font-style: italic; font-size: 15px; }
+  body.skin-ink .angle { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .12em; text-transform: none; }
+  body.skin-ink .pip, body.skin-ink .tile { background: rgba(239,230,210,.97); color: var(--ink); border: 1px solid var(--pill-line); border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(42,32,25,.15), 0 14px 40px rgba(60,40,20,.22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.skin-ink .pip-bar button, body.skin-ink .pip-bar a, body.skin-ink .pip-bar a#pipOut, body.skin-ink .tile .x { color: var(--ink-dim); }
+  body.skin-ink .pip-bar a#pipOut { background: rgba(42,32,25,.08); }
+  body.skin-ink :is(.pip-bar button, .pip-bar a, .tile .x):hover { background: rgba(42,32,25,.1); color: var(--ink); }
+  body.skin-ink :is(.tile span, .pip-profile span, .pip-status, .pip-form label) { color: var(--ink-dim); }
+  body.skin-ink :is(.tile .mono, .pip-profile .mono) { background: none; color: var(--rubric); border: 1px solid var(--ink); font-family: "IM Fell English", serif; font-style: italic; }
+  body.skin-ink .tile .go { color: var(--rubric); }
+  body.skin-ink :is(.pip-form input, .pip-form textarea) { color: var(--ink); background: rgba(255,250,238,.6); border: 1px solid var(--pill-line); border-radius: 1px; }
+  body.skin-ink :is(.pip-profile a, .pip-form button[type="submit"]) { border-radius: 1px; }
+  @media (max-width: 760px) { body.skin-ink .seg button { font-size: 13px; } }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -249,6 +298,9 @@
   <div class="spacer"></div>
   <div class="seg" id="timeSeg" role="group" aria-label="Time of day">
     <button data-time="day" aria-pressed="true">Sunrise</button><button data-time="dusk">Dusk</button><button data-time="rain">Rain</button><button data-time="night">Night</button>
+  </div>
+  <div class="seg" id="skinSeg" role="group" aria-label="Drawing style">
+    <button data-skin="color" aria-pressed="true">Colour</button><button data-skin="ink">Etching</button><button data-skin="map">Map</button>
   </div>
   <div class="seg" id="modeSeg" role="group" aria-label="Camera mode">
     <button data-mode="still" aria-pressed="true">Still</button><button data-mode="ride">Ride</button><button data-mode="fp">First person</button>
@@ -288,6 +340,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createInk } from './ink.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Site content: edit this block to make it yours.
@@ -2849,6 +2902,24 @@ $('links').addEventListener('click', e => { if (e.target.closest('a')) ui.tap();
 addEventListener('visibilitychange', () => { if (amb.ctx && !document.hidden && soundOn) amb.ctx.resume().catch(() => {}); });
 
 // ─────────────────────────────────────────────────────────────
+//  Drawing style: Colour (the painted scene), Etching (ink on paper), Map (ink over a thin wash)
+// ─────────────────────────────────────────────────────────────
+const ink = createInk(THREE, renderer);
+const SKINS = ['color', 'ink', 'map'];
+function setSkin(name, remember) {
+  if (!SKINS.includes(name)) name = 'color';
+  ink.on = name !== 'color';
+  ink.wash = name === 'map' ? 0.5 : 0;
+  document.body.classList.toggle('skin-ink', ink.on);
+  document.body.dataset.skin = name;
+  document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === name ? 'true' : 'false'));
+  if (remember) try { localStorage.setItem('lucylu.skin', name); } catch (e) {}
+}
+document.querySelectorAll('#skinSeg button').forEach(b => b.addEventListener('click', () => { setSkin(b.dataset.skin, true); ui.select(); }));
+{ let saved = null; try { saved = localStorage.getItem('lucylu.skin'); } catch (e) {}
+  setSkin(qs.get('skin') || saved || 'color'); }
+
+// ─────────────────────────────────────────────────────────────
 //  Main loop
 // ─────────────────────────────────────────────────────────────
 let last = performance.now() / 1000;
@@ -2877,6 +2948,7 @@ function frame(nowMs) {
   if (!fpOn) renderReflection();
   else renderReflection(fpCam, YW + L * Math.floor((fpEye.y - YW - 0.05) / L), true);   // the water level just below the eye
   renderer.shadowMap.needsUpdate = true;
+  if (ink.on) ink.begin();
   renderer.clear();
   if (fpOn) {
     renderer.render(scene, fpCam);
@@ -2888,14 +2960,18 @@ function frame(nowMs) {
     camera.layers.enableAll(); camera.layers.disable(PRIME); renderer.render(scene, camera);
   }
   if (!fpOn && (cur.rain > 0.01 || cur.puffs > 0.01)) { camera.layers.set(0); renderer.render(cloudScene, camera); }
-  // rain beads on the lens: always in first person, and over the whole still view while it rains
-  if (fpOn || cur.rain > 0.02) { drawBg(simT); renderLens(dt, fpOn); } else lens.on = false;
-  drawFx(simT);
+  if (ink.on) {
+    ink.end(simT, cur, fpOn); lens.on = false;   // the ink pass draws its own sky, paper and rain
+  } else {
+    // rain beads on the lens: always in first person, and over the whole still view while it rains
+    if (fpOn || cur.rain > 0.02) { drawBg(simT); renderLens(dt, fpOn); } else lens.on = false;
+    drawFx(simT);
+  }
   updateAmbience(dt, fpOn);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__iso = { HB, seaU, tapAt, reflRT, renderer, uPT, uPTY, lv0, amb, gullCall, sfx, splashdown, updateAmbience, fpCam, uReflOn, state, setTime, setMode, goChapter, goView, D, aim, tween, updateTween, timing: { SETTLE, ROUTE, TIP, FALL } };
+window.__iso = { ink, setSkin, HB, seaU, tapAt, reflRT, renderer, uPT, uPTY, lv0, amb, gullCall, sfx, splashdown, updateAmbience, fpCam, uReflOn, state, setTime, setMode, goChapter, goView, D, aim, tween, updateTween, timing: { SETTLE, ROUTE, TIP, FALL } };
 </script>
 </body>
 </html>
