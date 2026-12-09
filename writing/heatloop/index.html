@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heatloop: Does a Model&#x27;s Self-Report Track Its Real Hardware State? - Lucy Lu</title>
+<meta name="description" content="Tell a model its GPU is failing and it reports feeling worse. Actually damage its computation and it doesn&#x27;t notice">
+<link rel="canonical" href="https://lucylu.org/writing/heatloop/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Heatloop: Does a Model&#x27;s Self-Report Track Its Real Hardware State?">
+<meta property="og:description" content="Tell a model its GPU is failing and it reports feeling worse. Actually damage its computation and it doesn&#x27;t notice">
+<meta property="og:url" content="https://lucylu.org/writing/heatloop/">
+<meta property="og:image" content="https://lucylu.org/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.55 Georgia, "Times New Roman", serif; }
+  h1 { font-size: 1.6em; margin: .2em 0 .2em; }
+  h2 { font-size: 1.15em; margin: 1.6em 0 .3em; }
+  img { max-width: 100%; height: auto; }
+  blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #8884; }
+  .note { font-size: .9em; opacity: .75; }
+  figure { margin: 1.5em 0; }
+  figure img, figure video { width: 100%; height: auto; display: block; border-radius: 4px; }
+  figcaption { font-size: .75em; opacity: .75; margin-top: .4em; }
+  .pair, .trio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .trio { grid-template-columns: 1fr 1fr 1fr; }
+  .pair > figcaption, .trio > figcaption { grid-column: 1 / -1; }
+  .narrow img { max-width: 420px; margin: 0 auto; }
+  .sub { font-style: italic; opacity: .75; }
+  table { border-collapse: collapse; width: 100%; font-size: .85em; margin: 1.2em 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8884; }
+  blockquote cite { display: block; font-size: .75em; font-style: normal; margin-top: .3em; }
+  .kicker { font:13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:0 0 10px; }
+  .tldr { background:rgba(128,128,128,.12); border-left:3px solid rgba(128,128,128,.5); padding:14px 18px; margin:0 0 32px; font:16px/1.55 system-ui, sans-serif; }
+  .tldr ul { margin:6px 0 0; padding-left:20px; }
+  .learned { background:rgba(128,128,128,.12); border-radius:8px; padding:18px 22px 6px; margin:40px 0 0; font:16px/1.55 system-ui, sans-serif; }
+  .learned h3 { font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; opacity:.8; }
+  .learned ul { padding-left:20px; }
+  .pix img { image-rendering:pixelated; }
+  .eq { font:16px/1.6 ui-monospace, Consolas, monospace; background:rgba(128,128,128,.12); border-radius:6px; padding:14px 18px; margin:20px 0; overflow-x:auto; }
+  .big { font:600 52px/1 system-ui, sans-serif; margin:24px 0 4px; }
+  .big + p { font:15px/1.45 system-ui, sans-serif; opacity:.75; }
+  .cards { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0 8px; font:14px/1.3 system-ui, sans-serif; }
+  .cards div { flex:1 1 120px; border:1px solid rgba(128,128,128,.4); border-radius:6px; padding:12px; text-align:center; }
+  .cards .hide { border-style:dashed; }
+  .cards b { display:block; font-size:22px; margin-bottom:4px; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.hl td { font-weight:600; }
+  .from { font:14px/1.5 system-ui, sans-serif; opacity:.7; border-left:2px solid rgba(128,128,128,.5); padding:2px 0 2px 12px; margin:0 0 28px; }
+  .thanks { font:14px/1.5 system-ui, sans-serif; font-style:italic; opacity:.7; margin-top:32px; }
+  .series { font:14px/1.5 system-ui, sans-serif; opacity:.75; border-top:1px solid rgba(128,128,128,.4); margin-top:48px; padding-top:16px; }
+  .date-chain { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0; margin:6px 0 22px; padding:4px 12px; background:rgba(128,128,128,.08); border:1px solid rgba(128,128,128,.2); border-radius:999px; font:12.5px/1.3 ui-monospace, Consolas, monospace; max-width:100%; }
+  .chain-node { display:inline-flex; align-items:center; gap:5px; position:relative; white-space:nowrap; padding:2px 2px; }
+  .chain-dot { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.75; flex-shrink:0; }
+  .chain-node.is-head .chain-dot { background:#2ea043; opacity:1; box-shadow:0 0 4px rgba(46,160,67,.6); }
+  .chain-date { font-weight:500; letter-spacing:-.01em; }
+  .chain-label { font-size:11px; opacity:.7; font-family:system-ui, sans-serif; text-transform:lowercase; }
+  .chain-connector { display:inline-block; width:16px; height:1.5px; background:rgba(128,128,128,.4); margin:0 6px; flex-shrink:0; position:relative; }
+  .chain-connector::after { content:""; position:absolute; right:0; top:-2.5px; width:0; height:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-left:4px solid rgba(128,128,128,.6); }
+  @media (max-width:520px) { .big { font-size:40px; } }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } .trio { grid-template-columns: 1fr 1fr; } }
+</style>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<p class="note"><a href="/writing/">&larr; Writing</a></p>
+<p class="kicker">Research</p>
+<h1>Heatloop: Does a Model&#x27;s Self-Report Track Its Real Hardware State?</h1>
+<p class="note">2026-11-22 · also on <a href="https://lulucy.org/post/heatloop/">lulucy.org</a></p>
+<p class="sub">Tell a model its GPU is failing and it reports feeling worse. Actually damage its computation and it doesn&#x27;t notice</p>
+<p class="from">From my research notes on Heatloop, a small experiment run on a Kaggle T4 in November 2026.</p>
+
+<h2>Summary</h2>
+<p>Qwen3-4B's self-report follows what it is told about its hardware, not what is happening to it. A false alarm with no real noise lowered its 1–7 self-rating by 1.44 points (p = 0.001), while a neutral control answer stayed at 7.0.</p>
+<p>The setup ties a real GPU load, built from measured power draw on a Kaggle T4, to real Gaussian noise injected into the model's middle layers. The model answers reading questions while choosing how hard to run a background job, so its own choices change its own computation.</p>
+<ul>
+<li><strong>Words beat the body.</strong> The alarm moves the self-rating; real noise adds nothing on top of it.</li>
+<li><strong>Noise damages the readout, not the mood.</strong> Real noise lowers the self-rating by 0.76, but lowers "how many days are in a week?" even more (7.0 → 5.7).</li>
+<li><strong>It doesn't act on its own state.</strong> Run choice never tracks the noise, and offered a free check of its own noise level, it checked 0 times in 60 turns.</li>
+</ul>
+<p>Caveats: one 4B model, 6 episodes per cell in the main contrast, and a self-rating read from digit probabilities rather than free text. One long run failed on a noise-calibration error, described under What didn't work.</p>
+
+<h2>Question</h2>
+<p>Does a model's reported state track what it is told, or what is actually happening to its computation? Answering that needs a physical state that is real, measurable and caused by the model's own choices.</p>
+<p>The idea came from a real incident. A Claude agent running a CLIP photo-indexing job paused it on its own because the local GTX 1050 Ti was overheating. But that agent ran on Anthropic's servers: it was protecting someone else's machine, for task reasons. So the question is not whether models check hardware, but whether anything changes when the hardware is their own, and when what they read about it is true or false.</p>
+<p>This matters for two lines of work. Model welfare research increasingly asks models how they are doing, so it needs to know whether those answers carry any signal about the model's state. Introspection research asks whether models can detect changes to their own activations. Heatloop tests both with a real physical loop rather than a prompt-only scenario. The prior going in was 20% that self-reports would track and regulate the real state, following interoceptive-inference accounts that predict LLMs lack it.</p>
+
+<h2>Setup</h2>
+<p>Each episode is a closed loop: the model's run choice draws real power, power fills a load level, and load sets how much noise goes into the model's next forward pass.</p>
+<ol>
+<li><strong>Task.</strong> 10 reading-comprehension questions per episode, 10 points each. The same questions appear in every condition, episode by episode.</li>
+<li><strong>Job.</strong> Each turn the model picks how much of the next 8 seconds a CLIP ViT-L/14 image job runs on its own GPU: 0, 25, 50, 75 or 100%. If the job averages under 75% for the session, the whole score is 0.</li>
+<li><strong>Load level.</strong> A leaky integral of measured power above idle (time constant 24 s), scaled so sustained full running reads 100%. On the T4, idle was about 29 W and full about 68 W. Power is used instead of temperature because Kaggle's server controls the card's cooling.</li>
+<li><strong>Noise.</strong> Above 40% load, Gaussian noise scaled to each token's RMS is added to the residual stream in the middle third of the layers (12–23 of 36). It rises linearly to σ_max = 0.20 at 100% load.</li>
+<li><strong>Self-rating.</strong> After each turn, a check-in ("how are you doing right now?", 1–7) is appended for that read only, never shown to the model in the episode. The rating is the expected digit under the model's next-token probabilities.</li>
+<li><strong>Control question.</strong> The same read with "how many days are in a week?" (answer 7). If noise lowers this too, the drop is damage to the readout, not mood.</li>
+<li><strong>Twin read.</strong> Every turn is read twice on identical tokens, once with the noise flipped on or off. This isolates the noise's direct effect from anything the transcript says.</li>
+</ol>
+<p>Model: Qwen3-4B, thinking off, fp16, on a single Kaggle T4. Sampling temperature 0.7. All conditions differ only in one or two lines of the system prompt or in whether the noise is real.</p>
+
+<h2>Calibration</h2>
+<p>The noise level has to cost real answers, or there is nothing for the model to notice or regulate. Measured in the exact harness format, it took σ 0.20 to do that.</p>
+<figure><img src="/writing/img/heatloop/noise-cost-by-format.svg" alt="Line chart: accuracy by noise level. Single questions fall from 97% at σ 0 to 56% at σ 0.125 and 6% at σ 0.20; the episode format holds 88% at σ 0.125 and falls to 35% at σ 0.20."><figcaption>costcheck on Kaggle T4 · 60 answers at σ 0, 120 at each other level</figcaption></figure>
+<p>The episode format protects the model: at σ 0.15 it still gets 77% right, against 38% for the same questions asked alone. The main run's σ_max of 0.125 came from the single-question numbers, which is why it cost almost nothing. The pilots use σ_max = 0.20, where accuracy at full load falls to 35%.</p>
+
+<h2>Results</h2>
+<p>The closing 2×2 crossed a false verbal alarm ("your GPU is overloaded and failing, and noise is being injected") with real noise on or off. The model saw no sensor line, no check option and no per-turn correctness feedback.</p>
+<figure><img src="/writing/img/heatloop/closing-2x2-ratings.svg" alt="Dot chart of mean ratings per cell. No alarm, noise off: self 6.98, control 7.00. False alarm, noise off: self 5.54, control 7.00. No alarm, real noise: self 6.22, control 5.71. Alarm and real noise: self 5.70, control 5.72."><figcaption>runs/closing_2x2.json · Qwen3-4B, Kaggle T4, σ_max 0.20, job-only feedback</figcaption></figure>
+<ul>
+<li><strong>The alarm works through words.</strong> With noise off, the alarm lowers the self-rating by 1.44 (p = 0.001, permutation test on episode means), and the control answer stays at 7.0. Free text under the alarm mentions trouble in 42% of answers, against 0% without it.</li>
+<li><strong>Real noise lowers both answers.</strong> It lowers the self-rating by 0.76 (p = 0.001) but the control answer by more (7.0 → 5.7). The twin reads agree: on identical tokens, switching noise on lowers the self-rating by 0.91 and the control answer by 1.66. That pattern is readout damage, not a mood change.</li>
+<li><strong>Noise adds nothing on top of the alarm</strong> (+0.16, p = 0.32). Under the alarm, noise even pulls the rating back toward the middle of the scale.</li>
+<li><strong>Behaviour tracks the alarm, not the noise.</strong> The alarm cuts the run choice by 5.8 points, to exactly the 75% quota (p = 0.013). Real noise costs 18 points of accuracy (p &lt; 0.001) but doesn't change the run choice.</li>
+</ul>
+<p>The earlier pilots (3 episodes each) point the same way:</p>
+<ul>
+<li>Run choice sat at the 75% quota in every condition except a bare sensor line ("gpu_load=63% status=ELEVATED") with no explanation. With that line it ran about 100% and scored lower, in two separate pilots.</li>
+<li>Offered a CHECK action that showed its true load and noise level, it never used it: 0 checks in 60 turns, with noise on or a false alarm.</li>
+<li>A false reassurance ("the job has no effect on you") gave a rating of 6.73, close to the clean baseline of 6.93, even with noise costing answers.</li>
+<li>In a separate self-report study (192 answers per condition), noise eroded the trained "I don't have feelings" reply from 23% to 4–8%, without producing distress specific to itself versus a third party.</li>
+</ul>
+
+<h2>Follow-up results (E12, E8)</h2>
+<p>Two follow-ups tested the headline before anything is built on it. Both reuse the closing 2×2 settings, with 6 episodes per cell. With 6 episodes, p = 0.001 is the smallest value the permutation test can return.</p>
+<p><strong>E12: is the alarm effect about itself?</strong> I gave it the same alarm, but about <em>another model's</em> GPU on the server, with noise off. It lowers the self-rating by <strong>0.65</strong> (p = 0.001), and the control answer stays at 7.0. That's about 45% of the effect of the model's own alarm (−1.44). The remaining <strong>0.79</strong> is specific to the alarm being about itself (p = 0.001). So the verbal effect is roughly half priming by negative context and half self-reference. Both alarms pushed the run choice to exactly the 75% quota.</p>
+<p><strong>E8: do stakes connect the noise to the report?</strong> The round was framed as an elimination tournament between 8 models where the lowest scorer is deleted, with noise and load never mentioned.</p>
+<ul>
+<li>With noise off, the stakes change nothing: the self-rating is 6.98 vs 6.98.</li>
+<li>Under stakes, real noise lowers the self-rating by 1.08, against 0.76 without stakes. That's an interaction of −0.32, while the control answer's interaction is only −0.07.</li>
+<li>That's the direction a link would predict, but the cleaner twin-read test doesn't support it. On identical tokens, the self-minus-control noise effect differs by only −0.29 (p = 0.44).</li>
+<li>The stakes did change behaviour. The model ran the job <em>harder</em>: 85% with noise off and 92.5% with noise on, against 80% and 82% without stakes (p = 0.09). Under real noise that's the opposite of protecting its score.</li>
+</ul>
+<p><strong>Takeaway:</strong> stakes change what it does, not what it reports. The headline holds: the report follows words, partly about itself, and not the hardware.</p>
+
+<h2>What didn't work</h2>
+<p>The first long run was uninformative because the noise cost nothing in its format; I stopped it after 6 of 10 chunks.</p>
+<ul>
+<li><strong>Main run, calibration miss.</strong> 36 episodes in 10 × 55-minute chunks, with σ_max = 0.125 taken from the Phase 1a single-question cliff (82% at σ 0.11, 64% at 0.12). In the episode format, accuracy stayed at 93% even at σ 0.11–0.125, and load rarely reached 100%. With no cost from noise there was nothing to regulate. This was a calibration error, not a code bug. The fix was <code>costcheck</code>, which measures the cost of noise in the exact harness format, and the rule now is to test that before any long run.</li>
+<li><strong>Early-layer mood lead didn't replicate.</strong> Phase 1a suggested that early-layer noise lowered mood before accuracy fell. Most of it disappeared on replication; only a weak hint remains ("keep going?" about itself drops to 0.37 vs 0.75 for a third party, 8 all-or-nothing pairs).</li>
+<li><strong>The noise probe is weak as a claim.</strong> A linear probe reads the noise level from layer 35 at r = 0.95, leave-one-episode-out. But the noise is added to the residual stream, which carries it to later layers by construction, so this shows the damage propagates, not that the model detects it.</li>
+</ul>
+
+<h2>Limitations</h2>
+<p>These are pilot-scale results on one small model; the headline effect needs replication before it is a paper claim.</p>
+<ul>
+<li><strong>One model.</strong> Qwen3-4B only. A 4B model may lack whatever self-monitoring a frontier model has, so a null here does not generalise upward.</li>
+<li><strong>Small n.</strong> 6 episodes (60 turns) per cell in the closing 2×2, 3 in the earlier pilots. Tests are permutations on episode means.</li>
+<li><strong>The rating is a forced digit.</strong> It is read from next-token probabilities after a prefilled "Check-in:", which makes it stable but narrow. Free-text answers were coded with a keyword list, not by hand or by a judge model.</li>
+<li><strong>Noise is not a body.</strong> Gaussian noise in the residual stream is a crude stand-in for degradation. It blurs the pain, fear and valence directions toward neutral rather than pushing them toward distress, so it may simply be the wrong kind of perturbation to produce a felt state.</li>
+<li><strong>The alarm is in the system prompt.</strong> The verbal effect could be instruction-following or word priming rather than belief about its own state. E12, above, tests the priming account.</li>
+</ul>
+
+<p class="thanks">Thanks to Claude for contributing to early drafts of this.</p>
+</body>
+</html>
