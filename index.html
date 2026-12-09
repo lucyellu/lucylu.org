@@ -740,7 +740,9 @@ void main(){
 // ─────────────────────────────────────────────────────────────
 //  Per-level materials (so each level can be hazed independently)
 // ─────────────────────────────────────────────────────────────
-const FIXED = { ink: '#2a2320', paper: '#fbfaf6', leaf: '#6e9f55', pencil: '#f2c14e', eraser: '#ef8fa0', wood: '#6b4a34', bobber: '#e2463c', lamp: '#ffd27a' };
+const FIXED = { ink: '#2a2320', paper: '#fbfaf6', leaf: '#6e9f55', pencil: '#f2c14e', eraser: '#ef8fa0', wood: '#6b4a34', bobber: '#e2463c', lamp: '#ffd27a',
+  dot: '#ffa3cf', jolly: '#b9a5f3', cheek: '#ff8f9e', gem: '#ffffff' };   // guests from the other labs (gem tints vertex colours)
+const MASCOT_KEYS = ['dot', 'jolly', 'cheek', 'gem'];
 const FIXED_C = Object.fromEntries(Object.entries(FIXED).map(([k, v]) => [k, new THREE.Color(v)]));
 // hue / saturation / lightness offsets from the theme's creature colour: oranges through salmons
 const SHADES = [[0, 0, 0], [0.025, 0.05, 0.07], [-0.012, -0.08, 0.1], [0.04, 0.1, -0.05], [-0.02, -0.12, 0.17], [0.015, 0.02, -0.09]];
@@ -748,6 +750,7 @@ function makeMats() {
   const lam = () => new THREE.MeshLambertMaterial();
   return {
     stone: concreteify(lam()), rim: concreteify(lam(), 0.7), creature: lam(), shades: SHADES.map(lam), ink: lam(), paper: lam(), leaf: lam(), pencil: lam(), eraser: lam(), wood: lam(), bobber: lam(),
+    dot: lam(), jolly: lam(), cheek: lam(), gem: new THREE.MeshLambertMaterial({ vertexColors: true }),
     lamp: new THREE.MeshBasicMaterial(),
     foam: new THREE.MeshBasicMaterial(),
     water: waterMat(), fall: fallMat(),
@@ -760,7 +763,7 @@ function applyHaze(M, h) {
   const set = (m, base) => { m.color.copy(base).multiplyScalar(1 - h); m.emissive.copy(cur.haze).multiplyScalar(h); };
   set(M.stone, cur.stone); set(M.rim, cur.rim); set(M.creature, cur.creature);
   SHADES.forEach((o, i) => set(M.shades[i], tmpC2.copy(cur.creature).offsetHSL(...o)));
-  for (const k of ['ink', 'paper', 'leaf', 'pencil', 'eraser', 'wood', 'bobber']) set(M[k], FIXED_C[k]);
+  for (const k of ['ink', 'paper', 'leaf', 'pencil', 'eraser', 'wood', 'bobber', ...MASCOT_KEYS]) set(M[k], FIXED_C[k]);
   const hz = (out, c) => out.copy(c).lerp(cur.haze, h);
   hz(M.lamp.color, tmpC.copy(FIXED_C.lamp).lerp(cur.stone, 1 - cur.night));
   hz(M.foam.color, cur.foam);
@@ -840,16 +843,104 @@ function creature(M, { glasses = false, pencil = false } = {}) {
     shades.position.set(0, eyeY, zf + 0.01);
     g.add(shades);
   }
-  if (pencil) {
-    const p = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.95, 6), M.pencil);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.17, 6), M.wood); tip.position.y = -0.56; tip.rotation.x = Math.PI;
-    const er = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.12, 6), M.eraser); er.position.y = 0.53;
-    p.add(body, tip, er);
-    p.position.set(B / 2 + 0.13, legH + 0.42, 0.05); p.rotation.z = -0.18;
-    g.add(p);
-  }
+  if (pencil) g.add(pencilProp(M, B / 2 + 0.13, legH + 0.42));
   return { g, eyes, squint, shades };
+}
+
+function pencilProp(M, x, y) {
+  const p = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.95, 6), M.pencil);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.17, 6), M.wood); tip.position.y = -0.56; tip.rotation.x = Math.PI;
+  const er = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.12, 6), M.eraser); er.position.y = 0.53;
+  p.add(body, tip, er);
+  p.position.set(x, y, 0.05); p.rotation.z = -0.18;
+  return p;
+}
+
+// ─────────────────────────────────────────────────────────────
+//  Guests from the other labs. Same contract as creature(): { g, eyes }, standing on y = 0, facing +z.
+// ─────────────────────────────────────────────────────────────
+// Ink ellipsoid centred on its own origin, so blink() can squash scale.y
+function eyeMesh(M, w, h, d) {
+  const geo = new THREE.SphereGeometry(1, 12, 8); geo.scale(w, h, d);
+  return new THREE.Mesh(geo, M.ink);
+}
+function smileMesh(M, r, t) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 14, Math.PI), M.ink);
+  m.rotation.z = Math.PI;   // the arc's lower half: a smile
+  return m;
+}
+// Repeatable jitter in [-1, 1] by position, so vertices that share a spot (UV seams, poles) move together
+const hash3 = v => { const s = Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
+
+// OpenAI's dots: a round pink blob
+function dotMascot(M) {
+  const g = new THREE.Group();
+  const R = 0.37, SY = 0.94, cy = R * SY;
+  const geo = new THREE.SphereGeometry(R, 28, 20); geo.scale(1, SY, 1); geo.translate(0, cy, 0);
+  g.add(new THREE.Mesh(geo, M.dot));
+  const surfZ = (x, dy) => R * Math.sqrt(1 - (x / R) ** 2 - (dy / (R * SY)) ** 2);
+  const eyes = [-0.11, 0.11].map(x => {
+    const e = eyeMesh(M, 0.036, 0.06, 0.03); e.position.set(x, cy + 0.06, surfZ(x, 0.06) - 0.006); g.add(e); return e;
+  });
+  const smile = smileMesh(M, 0.05, 0.012); smile.position.set(0, cy - 0.03, surfZ(0, -0.03) - 0.004); smile.rotation.x = 0.1; g.add(smile);
+  return { g, eyes };
+}
+
+// Meta Muse's Jolly: a fuzzy lilac egg with rosy cheeks
+function jollyMascot(M, { pencil = false } = {}) {
+  const g = new THREE.Group();
+  const RW = 0.36, UP = 0.5, DN = 0.36;   // half-width, height above / below the widest ring
+  const geo = new THREE.SphereGeometry(1, 40, 30), p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const fuzz = 1 + 0.03 * hash3(v), taper = RW * (1 - 0.14 * v.y) * fuzz;
+    p.setXYZ(i, v.x * taper, v.y * (v.y > 0 ? UP : DN) * fuzz + DN, v.z * taper);
+  }
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, M.jolly));
+  // tuft on top
+  for (const [x, y, z, r] of [[0, 0.86, 0, 0.07], [0.06, 0.83, 0.03, 0.05], [-0.05, 0.84, -0.03, 0.05]]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), M.jolly); b.position.set(x, y, z); g.add(b);
+  }
+  const eyeY = DN + 0.08;
+  const eyes = [-0.1, 0.1].map(x => {
+    const e = eyeMesh(M, 0.04, 0.065, 0.035); e.position.set(x, eyeY, 0.332); g.add(e); return e;
+  });
+  for (const s of [-1, 1]) {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), M.cheek);
+    c.scale.set(0.058, 0.034, 0.02); c.position.set(s * 0.19, DN - 0.01, 0.302); c.rotation.y = s * 0.56; g.add(c);
+  }
+  const smile = smileMesh(M, 0.045, 0.012); smile.position.set(0, DN - 0.02, 0.356); g.add(smile);
+  if (pencil) g.add(pencilProp(M, RW + 0.13, 0.42));
+  return { g, eyes };
+}
+
+// Gemini has no mascot yet, so its sparkle sits in for one: a rounded four-point star, blue into violet into pink
+function gemMascot(M) {
+  const g = new THREE.Group();
+  const R = 0.42, k = 0.11, BS = 0.045, depth = 0.16, BT = 0.06;
+  const sh = new THREE.Shape();
+  sh.moveTo(0, R);
+  sh.quadraticCurveTo(k, k, R, 0); sh.quadraticCurveTo(k, -k, 0, -R);
+  sh.quadraticCurveTo(-k, -k, -R, 0); sh.quadraticCurveTo(-k, k, 0, R);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: BT, bevelSize: BS, bevelSegments: 4, curveSegments: 14 });
+  const cy = R + BS;
+  geo.translate(0, cy, -depth / 2);
+  const p = geo.attributes.position, col = new Float32Array(p.count * 3);
+  const stops = ['#4b8bff', '#8f6ff0', '#f47aa8'].map(h => new THREE.Color(h)), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const t = THREE.MathUtils.clamp((p.getX(i) + p.getY(i) - cy + 2 * cy * 0.9) / (4 * cy * 0.9), 0, 1);   // along the diagonal, lower-left to upper-right
+    if (t < 0.5) c.copy(stops[0]).lerp(stops[1], t * 2); else c.copy(stops[1]).lerp(stops[2], t * 2 - 1);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.add(new THREE.Mesh(geo, M.gem));
+  const zf = depth / 2 + BT;
+  const eyes = [-0.055, 0.055].map(x => {
+    const e = eyeMesh(M, 0.03, 0.05, 0.02); e.position.set(x, cy + 0.04, zf); g.add(e); return e;
+  });
+  return { g, eyes };
 }
 
 function shadesMesh(M) {
@@ -1003,14 +1094,14 @@ function buildLevel(M) {
     f.visible = false; foam.push(add(f));
   }
 
-  // lookout on a ledge, with a pencil
+  // lookout on a ledge, with a pencil: Jolly, Meta Muse's mascot
   add(box(M.stone, L + W / 2, L + W / 2 + 0.95, LEDGE_Y - 0.34, LEDGE_Y, L - 0.55, L + 0.55));
-  const lookout = creature(M, { pencil: true });
+  const lookout = jollyMascot(M, { pencil: true });
   lookout.g.position.set(L + W / 2 + 0.48, LEDGE_Y, L); lookout.g.rotation.y = Math.PI / 4; lookout.g.scale.setScalar(0.9);
   add(lookout.g);
 
-  // fisher at the outer corner
-  const fisher = creature(M);
+  // fisher at the outer corner: one of OpenAI's dots
+  const fisher = dotMascot(M);
   fisher.g.position.set(X0 + 0.34, TOP, L + W / 2 - 0.34); fisher.g.rotation.y = Math.PI / 4; fisher.g.scale.setScalar(0.85);
   add(fisher.g);
   const hand = new THREE.Vector3(X0 + 0.78, TOP + 0.42, L + W / 2 - 0.3);
@@ -1336,7 +1427,7 @@ function buildHarbour() {
   const row = new THREE.Group();
   row.add(new THREE.Mesh(hullGeo(1.9, 0.78, 0.34), [H.deckWood, H.hullWhite]));
   for (const x of [-0.45, 0.25]) row.add(box(H.deckWood, x - 0.09, x + 0.09, 0.17, 0.2, -0.33, 0.33));
-  const rower = creature(M); rower.g.scale.setScalar(0.42); rower.g.position.set(-0.1, 0.25, 0); rower.g.rotation.y = Math.PI / 2; row.add(rower.g);
+  const rower = gemMascot(M); rower.g.scale.setScalar(0.56); rower.g.position.set(-0.1, 0.25, 0); rower.g.rotation.y = Math.PI / 2; row.add(rower.g);
   row.position.set(8.0, SEA_Y, 18.4); row.rotation.y = -0.5; add(row); bobbers.push(row);
 
   const motor = new THREE.Group();
