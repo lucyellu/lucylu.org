@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,49 +16,71 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-  :root { color-scheme: light dark; }
-  body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.55 Georgia, "Times New Roman", serif; }
-  h1 { font-size: 1.6em; margin: .2em 0 .2em; }
-  h2 { font-size: 1.15em; margin: 1.6em 0 .3em; }
-  img { max-width: 100%; height: auto; }
-  blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #8884; }
-  .note { font-size: .9em; opacity: .75; }
-  figure { margin: 1.5em 0; }
-  figure img, figure video { width: 100%; height: auto; display: block; border-radius: 4px; }
-  figcaption { font-size: .75em; opacity: .75; margin-top: .4em; }
-  .pair, .trio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .trio { grid-template-columns: 1fr 1fr 1fr; }
-  .pair > figcaption, .trio > figcaption { grid-column: 1 / -1; }
-  .pair img, .pair video, .trio img { aspect-ratio: 3 / 4; object-fit: cover; height: 100%; }
-  .pair.wide img { aspect-ratio: 16 / 10; }
-  .tall img, .tall video { max-height: 80vh; object-fit: contain; }
-  .narrow img { max-width: 420px; margin: 0 auto; }
-  .sub { font-style: italic; opacity: .75; }
-  .lines { margin: 0 0 1.4em; }
-  .lines p { margin: 0; }
-  blockquote cite { display: block; font-size: .75em; font-style: normal; margin-top: .3em; }
-  .series-next { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid #8884; }
-  @media (max-width: 520px) {
-    .pair { grid-template-columns: 1fr; }
-    .pair img, .pair video { aspect-ratio: auto; }
-    .trio { grid-template-columns: 1fr 1fr; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/writing/reader.css">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/writing/reader.js" defer></script>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<p class="note"><a href="/writing/">&larr; Writing</a></p>
-<h1>It&#x27;s a Scroll World After All</h1>
-<p class="note">2026-10-19 · also on <a href="https://lulucy.org/post/its-a-scroll-world-after-all/">lulucy.org</a></p>
-<p class="sub">Building a DIY scanner to read 2,000-year-old scrolls that can't be unrolled</p><figure class="tall">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/writing/">&larr; Writing</a><span class="current">It&#x27;s a Scroll World After All</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
+</div>
+</header>
+<nav class="toc" id="toc" aria-label="Contents" hidden>
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#s1"><span>Opening</span><span class="toc-num">I</span></a></li>
+<li><a href="#s2"><span>The thing I couldn&#x27;t get past</span><span class="toc-num">II</span></a></li>
+<li><a href="#s3"><span>Papyrus, ink, reed pens</span><span class="toc-num">III</span></a></li>
+<li><a href="#s4"><span>What I wrote on it</span><span class="toc-num">IV</span></a></li>
+<li><a href="#s5"><span>The scanner</span><span class="toc-num">V</span></a></li>
+<li><a href="#s6"><span>What the light showed</span><span class="toc-num">VI</span></a></li>
+<li><a href="#s7"><span>Baking it</span><span class="toc-num">VII</span></a></li>
+<li><a href="#s8"><span>Trying to fake a CT scan</span><span class="toc-num">VIII</span></a></li>
+<li><a href="#s9"><span>Then I burned it</span><span class="toc-num">IX</span></a></li>
+<li><a href="#s10"><span>Back to the real ones</span><span class="toc-num">X</span></a></li>
+</ol>
+</nav>
+<main class="reader">
+<header class="masthead">
+<div class="masthead-meta">
+  <p class="kicker">Writing</p>
+  <p>Lucy Lu</p>
+  <p><time datetime="2026-10-19">19 October 2026</time></p>
+  <p>7 min read</p>
+  <p class="also">also on <a href="https://lulucy.org/post/its-a-scroll-world-after-all/">lulucy.org</a></p>
+</div>
+<div class="masthead-title">
+  <h1>It&#x27;s a Scroll World After All</h1>
+  <p class="dek">Building a DIY scanner to read 2,000-year-old scrolls that can't be unrolled</p>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Opening">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">I / X</span></div></aside>
+<div class="body">
+<figure class="tall">
   <video src="/writing/img/scroll-world/flyte_spin.mp4" poster="/writing/img/scroll-world/flyte_spin_poster.jpg" autoplay muted loop playsinline></video>
   <figcaption>My fake Herculaneum scroll, spinning on a levitating planter. More on that later.</figcaption>
 </figure><p>In AD 79 Vesuvius buried a library.</p>
 <p>About eighteen hundred scrolls, in a villa in Herculaneum that probably belonged to Julius Caesar's father-in-law. The heat didn't burn them so much as bake them. They turned to charcoal, still rolled up. Every time someone tries to unroll one, it crumbles.</p>
 <p>So for more than two hundred and fifty years since they were dug up, they've mostly just sat there. A library you can hold but can't read.</p>
 <p>The Vesuvius Challenge is the attempt to read them without opening them. You CT scan the scroll at a particle accelerator, follow each wrap of papyrus through the 3D volume, flatten it out, then train a model to spot where the ink is. In 2023 it worked well enough that people read whole columns of a scroll for the first time in two thousand years.</p>
-<p>From October 2023 to the end of that year, I spent almost all of my time on it, and I kept going back long after. (I wrote a short post about it back then: <a href="https://lulucy.org/post/vesuvius-scroll-challenge/">Ancient Scrolls</a>.)</p><h2>The thing I couldn't get past</h2>
+<p>From October 2023 to the end of that year, I spent almost all of my time on it, and I kept going back long after. (I wrote a short post about it back then: <a href="https://lulucy.org/post/vesuvius-scroll-challenge/">Ancient Scrolls</a>.)</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s2" data-label="The thing I couldn&#x27;t get past">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">II / X</span></div></aside>
+<div class="body">
+<h2>The thing I couldn't get past</h2>
 <div class="lines">
 <p>Everyone keeps saying the scroll is 3D.</p>
 <p>But it's really 2D.</p>
@@ -67,7 +89,14 @@
 </div>
 <p>And the fold isn't arbitrary. It isn't a symmetrical cylinder or a rolled-up carpet. There's one specific face we care about, and it's wrapped around itself hundreds of times.</p>
 <p>The deeper I got, the more my questions stopped being about code and started being about stuff. What does papyrus actually look like up close? Is the crackle in the scans ink, or just the fibres? Does ink sink into the next layer when it's heated? Do we even know what blank papyrus from back then looks like?</p>
-<p>Nobody could hand me a Herculaneum scroll to check. So I made one.</p><h2>Papyrus, ink, reed pens</h2>
+<p>Nobody could hand me a Herculaneum scroll to check. So I made one.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s3" data-label="Papyrus, ink, reed pens">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">III / X</span></div></aside>
+<div class="body">
+<h2>Papyrus, ink, reed pens</h2>
 <figure class="pair">
   <img src="/writing/img/scroll-world/papyrus_glow.jpg" alt="A sheet of papyrus held up in front of a lamp, its fibre grid glowing">
   <video src="/writing/img/scroll-world/ink_live.mp4" poster="/writing/img/scroll-world/ink_live_poster.jpg" autoplay muted loop playsinline></video>
@@ -79,7 +108,14 @@
   <img src="/writing/img/scroll-world/papyrus_roll.jpg" alt="Rolling a sheet of papyrus into a scroll">
   <img src="/writing/img/scroll-world/ink_jars.jpg" alt="Ink bottle, jars and a brush by the sink">
   <figcaption>Rolling the first test scroll, and the ink station by the sink.</figcaption>
-</figure><h2>What I wrote on it</h2>
+</figure>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s4" data-label="What I wrote on it">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IV / X</span></div></aside>
+<div class="body">
+<h2>What I wrote on it</h2>
 <p>Here's the slightly embarrassing part. I wrote nonsense.</p>
 <figure>
   <video src="/writing/img/scroll-world/kake_backlit.mp4" poster="/writing/img/scroll-world/kake_backlit_poster.jpg" autoplay muted loop playsinline></video>
@@ -97,7 +133,14 @@
   <img src="/writing/img/scroll-world/greek_letters.jpg" alt="Close-up of reed-pen Greek letters and pi symbols on papyrus">
   <img src="/writing/img/scroll-world/checker_sheet.jpg" alt="Backlit papyrus sheet with a big ink checkerboard">
   <figcaption>Greek alphabet drills, and the checkerboard sheet in the light box.</figcaption>
-</figure><h2>The scanner</h2>
+</figure>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s5" data-label="The scanner">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">V / X</span></div></aside>
+<div class="body">
+<h2>The scanner</h2>
 <p>I don't have a particle accelerator. I had an Amazon box, a SAD lamp, and a levitating planter.</p>
 <figure class="pair">
   <video src="/writing/img/scroll-world/box_live.mp4" poster="/writing/img/scroll-world/box_live_poster.jpg" autoplay muted loop playsinline></video>
@@ -114,7 +157,14 @@
 <figure>
   <img src="/writing/img/scroll-world/rig_night.jpg" alt="The camera on a tripod pointed into the glowing box at night">
   <figcaption>The whole rig at night. The camera goes through a hole cut in the box.</figcaption>
-</figure><h2>What the light showed</h2>
+</figure>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s6" data-label="What the light showed">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VI / X</span></div></aside>
+<div class="body">
+<h2>What the light showed</h2>
 <figure>
   <img src="/writing/img/scroll-world/scroll_backlit.jpg" alt="The rolled scroll standing in the light box, glowing">
 </figure>
@@ -128,7 +178,14 @@
 <figure>
   <img src="/writing/img/scroll-world/checker_lens.jpg" alt="Looking through a glass lens at the backlit checkerboard sheet">
   <figcaption>Looking through glass at the checkerboard: what the camera sees, distorted, with a known pattern behind it.</figcaption>
-</figure><h2>Baking it</h2>
+</figure>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s7" data-label="Baking it">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VII / X</span></div></aside>
+<div class="body">
+<h2>Baking it</h2>
 <p>A real scroll got hit by a pyroclastic surge at a few hundred degrees. I had an air fryer.</p>
 <figure class="trio">
   <img src="/writing/img/scroll-world/foil_fryer.jpg" alt="A foil-wrapped scroll in an air fryer basket">
@@ -153,8 +210,15 @@
   <img src="/writing/img/scroll-world/amber2.jpg" alt="Baked papyrus held up to a window, glowing deep amber">
   <figcaption>A baked sheet held up to the light goes this deep amber, like a cough drop. My favourite photo from the whole project.</figcaption>
 </figure>
-<p>The fryer didn't survive, sort of. It worked fine, but it smelled so strange afterwards that I didn't trust it with food again, so I bought a new one. If you're keeping score: one fake scroll, one air fryer.</p><h2>Trying to fake a CT scan</h2>
-<p>This was the actual point. The models learn from ground truth, places where we already know where the ink is, and there's very little of it. A handful of fragments and a few hand-labelled letters.</p>
+<p>The fryer didn't survive, sort of. It worked fine, but it smelled so strange afterwards that I didn't trust it with food again, so I bought a new one. If you're keeping score: one fake scroll, one air fryer.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s8" data-label="Trying to fake a CT scan">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VIII / X</span></div></aside>
+<div class="body">
+<h2>Trying to fake a CT scan</h2>
+<p class="lead">This was the actual point. The models learn from ground truth, places where we already know where the ink is, and there's very little of it. A handful of fragments and a few hand-labelled letters.</p>
 <p>So the idea was: if I wrote the scroll, I know exactly where every letter is. Take the photos, make them look like X-ray or CT slices, and you'd have as much ground truth as you can make in an afternoon.</p>
 <p>I swapped the phone for a DSLR, shot the sheets in the box, and pulled them into After Effects to grade them until they looked like slices from the scans.</p>
 <figure class="pair">
@@ -168,13 +232,27 @@
 </figure>
 <p>It didn't really work.</p>
 <p>Put them side by side and you can see why. In mine, the fibre grid takes over everything, and the letters are dark blobs sitting on top. In the real scan, the papyrus is a soft grey noise and the ink isn't a shape at all. It's a texture, a crackle, slightly different from the papyrus around it. I'd made a photo that looked like a scan. I hadn't made something with the same physics.</p>
-<p>I still think it was the right question to ask. And it changed how I looked at the real scans. The crackle wasn't just noise to me anymore. I'd watched my own papyrus do it.</p><h2>Then I burned it</h2>
+<p>I still think it was the right question to ask. And it changed how I looked at the real scans. The crackle wasn't just noise to me anymore. I'd watched my own papyrus do it.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s9" data-label="Then I burned it">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IX / X</span></div></aside>
+<div class="body">
+<h2>Then I burned it</h2>
 <figure class="pair">
   <img src="/writing/img/scroll-world/burn_before.jpg" alt="A small inked papyrus fragment, half painted in checkerboard">
   <img src="/writing/img/scroll-world/burn.jpg" alt="The same fragment with a match flame touching it">
   <figcaption>December. A fragment from the test sheet, and then a match.</figcaption>
 </figure>
-<p>The air fryer was a gentle bake. Vesuvius wasn't. I wanted to see what an actual flame does to carbon ink on papyrus.</p><h2>Back to the real ones</h2>
+<p>The air fryer was a gentle bake. Vesuvius wasn't. I wanted to see what an actual flame does to carbon ink on papyrus.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s10" data-label="Back to the real ones">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">X / X</span></div></aside>
+<div class="body">
+<h2>Back to the real ones</h2>
 <figure>
   <img src="/writing/img/scroll-world/projector.jpg" alt="A segment of Scroll 1 projected large across a wall, next to monitors of code">
   <figcaption>A segment of Scroll 1, projected across my wall.</figcaption>
@@ -186,6 +264,13 @@
 <p>Taught our languages, our stories, our data.</p>
 </div>
 <p>And it turns out the quickest way to understand what a model is looking at is to make the thing it's looking at. Badly, in an air fryer, with a cake joke on it.</p>
-<p>Maybe that's the whole lesson. When something seems stuck in three dimensions, go and make one yourself. You'll learn which parts are hard and which parts are just folded.</p><p class="series-next">Part 2: <a href="https://lulucy.org/post/its-a-scroll-world-after-all-part-2/">The Readers Before Us</a>, what I learned from the people who tried to read the scrolls before us.</p>
+<p>Maybe that's the whole lesson. When something seems stuck in three dimensions, go and make one yourself. You'll learn which parts are hard and which parts are just folded.</p>
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<p class="series-next">Part 2: <a href="https://lulucy.org/post/its-a-scroll-world-after-all-part-2/">The Readers Before Us</a>, what I learned from the people who tried to read the scrolls before us.</p>
+<a class="home" href="/writing/">&larr; All writing</a>
+</div></footer>
+</main>
 </body>
 </html>

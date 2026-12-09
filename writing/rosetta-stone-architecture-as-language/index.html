@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,22 +16,49 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-  :root { color-scheme: light dark; }
-  body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.55 Georgia, "Times New Roman", serif; }
-  h1 { font-size: 1.6em; margin: .2em 0 .2em; }
-  h2 { font-size: 1.15em; margin: 1.6em 0 .3em; }
-  img { max-width: 100%; height: auto; }
-  blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #8884; }
-  .note { font-size: .9em; opacity: .75; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/writing/reader.css">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/writing/reader.js" defer></script>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<p class="note"><a href="/writing/">&larr; Writing</a></p>
-<h1>Rosetta Stone: Architecture as Language</h1>
-<p class="note">2025-12-22</p>
-<p>While working on the <a href="https://scrollprize.org/">Vesuvius Challenge</a> to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as <em>systems</em>. The Rosetta Stone is the most famous example, yet I realized I had understood it mostly as a metaphor (“a Rosetta Stone for X”) rather than as an engineered artifact.</p>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/writing/">&larr; Writing</a><span class="current">Rosetta Stone: Architecture as Language</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
+</div>
+</header>
+<nav class="toc" id="toc" aria-label="Contents" hidden>
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#s1"><span>Opening</span><span class="toc-num">I</span></a></li>
+<li><a href="#s2"><span>The Multi-Architectural Analogy</span><span class="toc-num">II</span></a></li>
+<li><a href="#s3"><span>Sources</span><span class="toc-num">III</span></a></li>
+<li><a href="#s4"><span>Notes</span><span class="toc-num">IV</span></a></li>
+</ol>
+</nav>
+<main class="reader">
+<header class="masthead">
+<div class="masthead-meta">
+  <p class="kicker">Writing</p>
+  <p>Lucy Lu</p>
+  <p><time datetime="2025-12-22">22 December 2025</time></p>
+  <p>3 min read</p>
+</div>
+<div class="masthead-title">
+  <h1>Rosetta Stone: Architecture as Language</h1>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Opening">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">I / IV</span></div></aside>
+<div class="body">
+<p class="lead">While working on the <a href="https://scrollprize.org/">Vesuvius Challenge</a> to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as <em>systems</em>. The Rosetta Stone is the most famous example, yet I realized I had understood it mostly as a metaphor (“a Rosetta Stone for X”) rather than as an engineered artifact.</p>
 <p>The stone contains a decree issued in 196 BC affirming the cult of Ptolemy V. The content itself is administrative and unremarkable. What matters is how it is encoded.</p>
 <p>The same decree appears three times, representing three distinct data structures:</p>
 <ol>
@@ -42,8 +69,14 @@
 <p>This is usually framed as &quot;translation.&quot; But structurally, it is closer to <strong>representation learning</strong>.</p>
 <p>Each script encodes the same semantic content at a different level of abstraction, optimized for a different inference task and audience. Meaning is conserved, but the <em>affordances</em> change.</p>
 <p>Visually, the stone reads like a branching system: sparse symbolic forms at the top, dense explicit forms at the bottom. This is not unlike a modern model stack, where the same signal is re-expressed across layers—compressed, expanded, or reweighted depending on the goal.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s2" data-label="The Multi-Architectural Analogy">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">II / IV</span></div></aside>
+<div class="body">
 <h2>The Multi-Architectural Analogy</h2>
-<p>This is where the comparison to modern AI becomes concrete rather than poetic. In contemporary machine learning, we see a similar &quot;trilingual&quot; split in how we process information:</p>
+<p class="lead">This is where the comparison to modern AI becomes concrete rather than poetic. In contemporary machine learning, we see a similar &quot;trilingual&quot; split in how we process information:</p>
 <ul>
 <li><strong>Convolutional Networks (CNNs):</strong> Compress spatial information into invariant, symbolic features (similar to the structural permanence of <strong>Hieroglyphs</strong>).</li>
 <li><strong>Recurrent Models (RNNs):</strong> Preserve sequence and local context over time (similar to the running flow of <strong>Demotic</strong>).</li>
@@ -72,6 +105,12 @@
 </ul>
 <p>Download the original rosetta stone model <a href="https://sketchfab.com/3d-models/the-rosetta-stone-1e03509704a3490e99a173e53b93e282#download">here</a></p>
 <p><img src="/writing/img/acd371_4005ce6ce6d647e696fdff248ec4fec4_mv2.webp" alt=""></p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s3" data-label="Sources">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">III / IV</span></div></aside>
+<div class="body">
 <h2>Sources</h2>
 <p><strong>History / Writing Systems</strong></p>
 <ul>
@@ -91,6 +130,12 @@
 <li><strong>Mitchell, M. (2019):</strong> <em>Artificial Intelligence: A Guide for Thinking Humans</em></li>
 <li><strong>McLuhan, M. (1964):</strong> <em>Understanding Media</em></li>
 </ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s4" data-label="Notes">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IV / IV</span></div></aside>
+<div class="body">
 <h2>Notes</h2>
 <ul>
 <li><strong>Date Verified:</strong> 196 BC is the correct year for the Memphis Decree (the text on the stone).</li>
@@ -100,6 +145,11 @@
 </ul>
 <p><a href="https://www.youtube.com/watch?v=e5XMdsprAMo">How ancient Herculaneum papyrus scrolls were deciphered</a></p>
 <p>This video is relevant because it details the Vesuvius Challenge mentioned in your intro, showing how AI &quot;representation learning&quot; was literally used to uncover the ink in the carbonized Herculaneum scrolls.</p>
-
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<a class="home" href="/writing/">&larr; All writing</a>
+</div></footer>
+</main>
 </body>
 </html>
