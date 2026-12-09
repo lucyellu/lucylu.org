@@ -1155,7 +1155,7 @@ function buildLevel(M) {
 
   // fisher at the outer corner: one of OpenAI's dots
   const fisher = dotMascot(M);
-  fisher.g.position.set(X0 + 0.34, TOP, L + W / 2 - 0.34); fisher.g.rotation.y = Math.PI / 4; fisher.g.scale.setScalar(0.85);
+  fisher.g.position.set(X0 + 0.34, TOP, L + W / 2 - 0.34); fisher.g.rotation.y = Math.PI / 4; fisher.g.scale.setScalar(1.1);
   add(fisher.g);
   const hand = new THREE.Vector3(X0 + 0.78, TOP + 0.42, L + W / 2 - 0.3);
   const fisherAt = fisher.g.position;   // rod, line and bobber travel with the fisher
