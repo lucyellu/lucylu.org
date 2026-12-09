@@ -244,7 +244,7 @@
 <div class="veil" id="fade"></div>
 
 <header class="top">
-  <div class="brand"><span class="mark" id="brandMark">L</span><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">3D artist · engineer</span></div>
+  <div class="brand"><span class="mark" id="brandMark">L</span><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">- Creative Engineer</span></div>
   <div class="crumb">Personal website</div>
   <div class="spacer"></div>
   <div class="seg" id="timeSeg" role="group" aria-label="Time of day">
@@ -297,7 +297,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // focus ('loop', 'lookout', 'fisher' or 'rider').
 const SITE = {
   name: 'Lucy Lu',
-  role: '3D artist · engineer',
+  role: '- Creative Engineer',
   chapters: [
     { title: 'Hello', body: 'I’m a 3D animator and software developer. I animated on Beat Bugs (Netflix) and Little Charmers (Nick Jr., Treehouse TV), founded Paperbox Studio, a design studio that also released three iPad games, and now build web applications and interactive 3D. Studied biology at the University of Alberta and 3D animation at Vancouver Film School.',
       links: [{ label: 'Beat Bugs', href: 'https://www.imdb.com/title/tt4716268/', embed: 'https://youtu.be/K_Ev_Es7onw' },
@@ -2667,7 +2667,7 @@ function renderLens(dt, fpOn) {
 // remembered on this device, and then nothing is downloaded. Beds loop with a crossfade, so the MP3 padding never leaves a gap.
 const soundBtn = $('soundBtn');
 let soundOn = false;
-try { soundOn = localStorage.getItem('harbour-sound') !== 'off'; } catch (e) { soundOn = true; }
+try { soundOn = localStorage.getItem('harbour-sound-choice') === 'on'; } catch (e) { soundOn = false; }   // off until they turn it on
 const amb = { ctx: null, gain: 0, bufs: {}, beds: {}, layerW: {} };
 const SFX = ['tick', 'bubbles', 'drop1', 'drop2', 'drop3', 'bigsplash', 'swoosh1', 'swoosh2', 'swoosh3', 'swoosh4'];
 // time of day → its own bed under the sea and waterfall (rain gets synthesized rain instead)
@@ -2823,7 +2823,7 @@ function updateAmbience(dt, fpOn) {
 }
 function setSound(on, fromClick) {
   soundOn = on;
-  try { localStorage.setItem('harbour-sound', on ? 'on' : 'off'); } catch (e) {}
+  if (fromClick) try { localStorage.setItem('harbour-sound-choice', on ? 'on' : 'off'); } catch (e) {}   // only remember a choice made with the button
   soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   soundBtn.querySelector('.snd-lbl').textContent = on ? 'Sound on' : 'Sound off';
   if (on && !amb.ctx) startAmbience();
@@ -2831,7 +2831,7 @@ function setSound(on, fromClick) {
   if (on && fromClick) ui.on();
 }
 soundBtn.addEventListener('click', () => setSound(!soundOn, true));
-// sound is on unless they turned it off: browsers need a gesture first, so start on their first one
+// sound starts off; if they turned it on last visit, browsers need a gesture first, so start on their first one
 if (soundOn) {
   soundOn = false;
   soundBtn.setAttribute('aria-pressed', 'true');
