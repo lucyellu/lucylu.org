@@ -1,0 +1,93 @@
+/* The Writing index: the posts' paper-and-ink reader, laid out as a contents page. Used by /writing/ only. */
+
+.shelf-page .masthead { margin-bottom: 0; }
+.topbar .search-link { text-decoration: none; }
+.topbar .search-link:hover { color: var(--text); }
+
+/* rail | body, as in the posts */
+.lead, .shelf-head, .year { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--gap); }
+.shelf-page .rail { text-align: right; }
+.lead-body, .shelf-head-body, .year-body { min-width: 0; max-width: var(--measure); }
+
+/* ---- the newest post ---- */
+.lead { padding: 3.2rem 0 3.4rem; border-bottom: 1px solid var(--border-strong); }
+.lead-label { display: block; padding-top: .5rem; font: 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.lead-body { position: relative; }
+.lead-title { margin: 0; font: 400 clamp(2.1rem, 4.4vw, 3rem)/1.06 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+.lead-title a { text-decoration: none; }
+.lead-title a::after { content: ''; position: absolute; inset: 0; }
+.lead-dek { margin: .9rem 0 0; font: italic 400 1.25em/1.45 var(--font-display); color: var(--text-muted); text-wrap: pretty; }
+.lead-more { display: inline-block; margin-top: 1.4rem; font: 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lead-more .arrow { display: inline-block; transition: transform .2s ease; }
+.lead-body:hover .lead-title a { color: var(--accent); }
+.lead-body:hover .lead-more .arrow { transform: translateX(4px); }
+
+/* ---- a section (Essays and projects, Math) ---- */
+.shelf-section { padding-top: 4rem; }
+.shelf-head { margin-bottom: 1.6rem; }
+.shelf-head .rail-num { display: block; padding-top: .55rem; font: 11px var(--font-mono); letter-spacing: .14em; color: var(--accent); }
+.shelf-head h2 { margin: 0; font: italic 400 1.6em/1.2 var(--font-display); letter-spacing: -.005em; }
+.shelf-head-count { margin: .3rem 0 0; font: 10.5px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ---- a year ---- */
+.year { border-top: 1px solid var(--border-strong); }
+.year .rail-inner { position: sticky; top: calc(var(--bar) + 1.2rem); padding-top: 1.15rem; }
+.year-num { display: block; font: 400 2.1rem/1 var(--font-display); font-variant-numeric: oldstyle-nums; color: var(--text); }
+.year-count { display: block; margin-top: .45rem; font: 10.5px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ---- an entry ---- */
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry { position: relative; padding: 1.35rem 0 1.45rem; }
+.entry + .entry { border-top: 1px solid var(--border); }
+.entry-meta { margin: 0 0 .45rem; font: 10.5px/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.entry-meta .k { color: var(--accent); }
+.entry-meta .by { text-transform: none; letter-spacing: .02em; }
+.entry-meta > span + span::before { content: '·'; margin: 0 .6em; color: var(--border-strong); }
+.lead .entry-meta { margin-bottom: .8rem; }
+.entry-title { margin: 0; font: 400 1.5em/1.16 var(--font-display); letter-spacing: -.005em; text-wrap: balance; }
+.entry-title a { text-decoration: none; }
+.entry-title a::after { content: ''; position: absolute; inset: 0; }
+.entry-title .arrow { display: inline-block; margin-left: .3em; font-family: var(--font-body); font-size: .62em; vertical-align: .18em; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity .2s ease, transform .2s ease; }
+.entry:hover .entry-title a, .entry-title a:focus-visible { color: var(--accent); }
+.entry:hover .arrow, .entry-title a:focus-visible .arrow { opacity: 1; transform: none; }
+.entry-dek { margin: .45rem 0 0; font-size: .92em; line-height: 1.5; font-style: italic; color: var(--text-muted); text-wrap: pretty; }
+.fill { animation: fill-in .4s ease-out; }
+@keyframes fill-in { from { opacity: 0; } }
+
+.shelf-page .break { margin: 4.4rem 0 0; }
+.shelf-page .break + .shelf-section { padding-top: 2.6rem; }
+.shelf-page .colophon { margin-top: 4.4rem; }
+
+/* ---- before shelf.js runs, or without it: the plain lists ---- */
+.source { padding-left: calc(var(--rail) + var(--gap)); max-width: calc(var(--rail) + var(--gap) + var(--measure)); }
+.source h2 { margin: 3.4rem 0 1rem; font: italic 400 1.6em/1.2 var(--font-display); }
+.source ul { list-style: none; margin: 0; padding: 0; }
+.source li { padding: .75rem 0; border-top: 1px solid var(--border); }
+.source li a { font: 400 1.35em/1.2 var(--font-display); text-decoration: none; }
+.source li .note { display: block; margin-top: .2rem; font: 10.5px var(--font-mono); letter-spacing: .1em; color: var(--text-muted); }
+
+@media (max-width: 860px) {
+  .lead, .shelf-head, .year { grid-template-columns: minmax(0, 1fr); }
+  .shelf-page .rail { text-align: left; }
+  .lead { padding: 2.4rem 0 2.6rem; }
+  .lead-label { padding: 0 0 .7rem; }
+  .shelf-head .rail-num { padding: 0 0 .35rem; }
+  .year .rail-inner { position: static; display: flex; align-items: baseline; gap: .9rem; padding-top: 1.1rem; }
+  .year-num { font-size: 1.7rem; }
+  .year-count { margin: 0; }
+  .entry:first-child { padding-top: .8rem; }
+  .lead-body, .shelf-head-body, .year-body { max-width: none; }
+  .source { padding-left: 0; }
+}
+@media (max-width: 640px) {
+  .shelf-section { padding-top: 3rem; }
+  .entry-title { font-size: 1.38em; }
+}
+@media (max-width: 420px) {
+  .topbar .search-link { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill { animation: none; }
+  .entry-title .arrow, .lead-more .arrow { transition: none; }
+}
+.shelf-page .colophon-body { display: flex; justify-content: space-between; gap: 1rem; }
