@@ -41,7 +41,7 @@ At **Dusk** both printed styles take colour (the palette's `tint` weight): the e
 
 ## Loading and speed
 
-While the scene builds, a loader shows the LL monogram filling with water (CSS only, transforms and opacity, so it keeps moving even while the browser is busy). Before the first frame the shaders are compiled with `renderer.compileAsync`, which runs off the main thread where the browser supports `KHR_parallel_shader_compile`. The scene draws at up to 1.5 device pixels per CSS pixel and steps down a quarter at a time (to 1, or 0.75 on 1x screens) when frames run below about 40 fps, climbing back when there's room. `?hq` turns that off and draws at up to 2x, for screenshots.
+While the scene builds, a loader shows the LL monogram as a lava lamp: the two L's melt, drift past each other (one rising, one sinking) and re-form in each other's places, with loose wax floating around them. It's CSS only (transform, opacity and filter, which Chrome animates on the compositor), so it keeps moving even while the browser is busy. Before the first frame the shaders are compiled with `renderer.compileAsync`, which runs off the main thread where the browser supports `KHR_parallel_shader_compile`. The scene draws at up to 1.5 device pixels per CSS pixel and steps down a quarter at a time (to 1, or 0.75 on 1x screens) when frames run below about 40 fps, climbing back when there's room. `?hq` turns that off and draws at up to 2x, for screenshots.
 
 ## Sound
 
