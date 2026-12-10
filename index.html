@@ -22,16 +22,38 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="/vendor/three-r169-d7b3d9b141.min.js">
 <link rel="modulepreload" href="/ink.js">
 <link rel="modulepreload" href="/dither.js">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/fonts/agitan.css">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap"></noscript>
+<!-- Fonts are served from lucylu.org itself (fonts/google/, fonts/agitan/) and declared inline, so the first
+     paint waits on no stylesheet and the page opens no connection to Google. -->
+<style>
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/google/EBGaramond-italic-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/google/EBGaramond-italic-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/google/EBGaramond-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/google/IMFellEnglish-italic-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/IMFellEnglish-normal-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IM Fell English SC'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/IMFellEnglishSC-normal-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/google/InstrumentSerif-italic-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/google/InstrumentSerif-italic-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/InstrumentSerif-normal-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/InstrumentSerif-normal-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/Manrope-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/google/Manrope-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/google/Manrope-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/google/Manrope-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Agitan Display'; src: url('/fonts/agitan/AgitanDisplay-Regular.woff2') format('woff2'), url('/fonts/agitan/AgitanDisplay-Regular.woff') format('woff'), url('/fonts/agitan/AgitanDisplay-Regular.otf') format('opentype'); font-weight: 400 500;  font-style: normal; font-display: swap; }
+@font-face { font-family: 'Agitan Display'; src: url('/fonts/agitan/AgitanDisplay-Italic.woff2') format('woff2'), url('/fonts/agitan/AgitanDisplay-Italic.woff') format('woff'), url('/fonts/agitan/AgitanDisplay-Italic.otf') format('opentype'); font-weight: 400 500; font-style: italic; font-display: swap; }
+</style>
 <style>
   :root {
     --ink: #efe9dc;
@@ -287,7 +309,7 @@
   body.skin-dither[data-time="dusk"] .card::before {
     background: radial-gradient(closest-side at 50% 55%, rgba(14,24,70,.78), rgba(14,24,70,.6) 50%, rgba(14,24,70,.22) 78%, rgba(14,24,70,0)); }
 </style>
-<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- analytics (GoatCounter) is added by hideLoader() once the scene is on screen, so it never competes with it -->
 </head>
 <body data-time="day" data-mode="still">
 <style>
@@ -409,7 +431,7 @@
 <div class="fallback" id="fallback">This page needs WebGL to draw its 3D scene. <a href="text/">Read the text version</a>.</div>
 
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
+{ "imports": { "three": "/vendor/three-r169-d7b3d9b141.min.js", "three/addons/geometries/RoundedBoxGeometry.js": "/vendor/three-r169-d7b3d9b141.min.js" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -528,8 +550,18 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ─────────────────────────────────────────────────────────────
 const stage = document.getElementById('stage');
 let renderer;
+// Light mode for older phones and data savers: no antialiasing, lower resolution and a smaller shadow map
+// from the first frame, instead of finding the limits by stuttering. ?lite forces it, ?hq turns it off.
+const LITE = (() => {
+  const q = new URLSearchParams(location.search), c = navigator.connection || {};
+  if (q.has('hq')) return false;
+  if (q.has('lite') || c.saveData) return true;
+  const cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  return mem <= 2 || cores <= 2 || (coarse && (cores <= 4 || mem <= 3));
+})();
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer = new THREE.WebGLRenderer({ antialias: !LITE, alpha: true, powerPreference: 'high-performance' });
 } catch (e) {
   document.getElementById('fallback').style.display = 'grid';
   document.getElementById('loader').classList.add('done');
@@ -540,7 +572,8 @@ try {
 const RES = (() => {
   const q = new URLSearchParams(location.search), dpr = devicePixelRatio || 1;
   const max = q.has('hq') ? Math.min(dpr, 2) : Math.min(dpr, 1.5);
-  return { max, min: Math.min(max, dpr > 1 ? 1 : 0.75), cur: max, fixed: q.has('hq'), acc: 0, n: 0, calm: 0, wait: 0 };
+  const min = Math.min(max, dpr > 1 ? 1 : 0.75);
+  return { max, min, cur: LITE ? min : max, fixed: q.has('hq'), acc: 0, n: 0, calm: 0, wait: 0, shadowLow: false, reflHalf: false };
 })();
 renderer.setPixelRatio(RES.cur);
 renderer.setClearColor(0x000000, 0);
@@ -557,7 +590,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
 const SUN_DIR = new THREE.Vector3(0.35, 1, 0.72).normalize();
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); RES.shadowLow = LITE;
 Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 150 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 sun.shadow.camera.layers.enableAll(); sun.shadow.camera.layers.disable(PRIME); sun.shadow.camera.layers.disable(SEA);
@@ -3023,16 +3056,45 @@ function adaptRes(rawDt) {
   RES.acc += rawDt; RES.n++;
   if (RES.acc < 1) return;
   const avg = RES.acc / RES.n; RES.acc = 0; RES.n = 0;
-  let next = RES.cur;
-  if (avg > 1 / 40) { next = Math.max(RES.min, RES.cur - 0.25); RES.calm = 0; }
-  else if (avg < 1 / 55 && ++RES.calm >= 3) { next = Math.min(RES.max, RES.cur + 0.25); RES.calm = 0; }
-  if (next !== RES.cur) { RES.cur = next; renderer.setPixelRatio(next); resize(); RES.wait = 0.5; }
+  if (avg > 1 / 40) { RES.calm = 0; if (degrade()) RES.wait = 0.5; }
+  else if (avg < 1 / 55 && ++RES.calm >= 3) { RES.calm = 0; if (upgrade()) RES.wait = 0.5; }
+}
+// The ladder, cheapest loss first: resolution, then a 1024 shadow map, then the water reflection redrawn
+// every other frame. Climbing back undoes them in reverse.
+function setRes(r) { RES.cur = r; renderer.setPixelRatio(r); resize(); }
+function setShadow(n) {
+  sun.shadow.mapSize.set(n, n); RES.shadowLow = n < 2048;
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+}
+function degrade() {
+  if (RES.cur > RES.min) setRes(Math.max(RES.min, RES.cur - 0.25));
+  else if (!RES.shadowLow) setShadow(1024);
+  else if (!RES.reflHalf) RES.reflHalf = true;
+  else return false;
+  return true;
+}
+function upgrade() {
+  if (RES.reflHalf) RES.reflHalf = false;
+  else if (RES.shadowLow && !LITE) setShadow(2048);
+  else if (RES.cur < RES.max) setRes(Math.min(RES.max, RES.cur + 0.25));
+  else return false;
+  return true;
 }
 
 // Loader: hidden once two frames have drawn, so the scene is on screen before the LL drains away.
 const loaderEl = document.getElementById('loader');
 let framesDrawn = 0;
-function hideLoader() { loaderEl.classList.add('done'); loaderEl.setAttribute('aria-hidden', 'true'); RES.wait = 2; }
+function hideLoader() {
+  loaderEl.classList.add('done'); loaderEl.setAttribute('aria-hidden', 'true'); RES.wait = 2;
+  const gc = document.createElement('script');
+  gc.async = true; gc.src = 'https://gc.zgo.at/count.js'; gc.dataset.goatcounter = 'https://lucylu.goatcounter.com/count';
+  document.body.appendChild(gc);
+  // repeat visits: three.js, fonts and sounds come from the device instead of the network (see sw.js)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+    const urls = ['/', ...performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin))];
+    reg.active && reg.active.postMessage({ warm: urls });
+  }).catch(() => {});
+}
 
 let last = performance.now() / 1000;
 function frame(nowMs) {
@@ -3058,7 +3120,8 @@ function frame(nowMs) {
   updateAngleTag(fpOn);
   document.body.classList.toggle('close', !fpOn && state.zoom * (1 - state.ride) < 0.6);
 
-  if (!fpOn) renderReflection();
+  if (RES.reflHalf && (framesDrawn & 1)) { /* keep last frame's reflection */ }
+  else if (!fpOn) renderReflection();
   else renderReflection(fpCam, YW + L * Math.floor((fpEye.y - YW - 0.05) / L), true);   // the water level just below the eye
   renderer.shadowMap.needsUpdate = true;
   const post = ink.on ? ink : dither.on ? dither : null;
