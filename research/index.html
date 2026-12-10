@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucy Lu - Research</title>
-<meta name="description" content="Lucy Lu is a creative engineer running small, careful experiments on language models: AI honesty with health information, model self-report, and clinical prediction.">
+<meta name="description" content="Lucy Lu is an independent researcher running small, controlled experiments on language models: AI honesty with health information, model self-report, and clinical prediction.">
 <link rel="canonical" href="https://lucylu.org/research/">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Lucy Lu">
@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Lucy Lu - Research">
 <meta name="twitter:description" content="Small, careful experiments on language models: AI honesty with health information, model self-report, and clinical prediction.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Independent researcher", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -61,8 +61,8 @@
 <nav class="top"><a href="/">lucylu.org</a><a href="/cv/">CV</a><a href="/writing/">Writing</a><a href="/apps/">Apps</a></nav>
 
 <h1>Lucy Lu</h1>
-<p class="role">Creative engineer · Metro Vancouver, Canada</p>
-<p>I run small, careful experiments on language models: whether they stay honest about health information, whether what they say about themselves tracks what is actually happening to them, and how well they can flag a patient getting worse. I publish the code, the data and every transcript, and I build the viewers I use to read the results.</p>
+<p class="role">Independent researcher · Metro Vancouver, Canada</p>
+<p>I run small, controlled experiments on whether what language models say about themselves is true: whether their self-reports track their real state, whether they can tell their own knowledge from something a user told them, and, next, how well they can flag a patient getting worse. I publish the code, the data and every transcript, and I build the viewers I use to read the results.</p>
 <p>I studied biology at the University of Alberta, then spent years in 3D animation and game development. The biology is why so much of this work is about health; the animation is why I care how results are shown.</p>
 <p class="links"><span id="mailSlot"></span><a href="https://github.com/lucyellu">GitHub</a><a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a><a href="/cv/">CV</a></p>
 
@@ -80,7 +80,7 @@
   <h3><a href="/writing/heatloop/">Heatloop: Does a Model&rsquo;s Self-Report Track Its Real Hardware State?</a></h3>
   <p class="meta">Model self-report and welfare signals · Nov 2026 · Qwen3-4B on a Kaggle T4</p>
   <p>The setup ties a real GPU load to real noise in the model&rsquo;s middle layers, so its own choices change its own computation. Then it asks the model how it feels.</p>
-  <p class="finding">Words beat the body. A false hardware alarm lowered the model&rsquo;s 1&ndash;7 self-rating by 1.44 points (p&nbsp;=&nbsp;0.001), and real noise added nothing on top of it. Given a free way to check its own noise level, the model used it 0 times in 60 turns.</p>
+  <p class="finding">Words beat the body. A false hardware alarm lowered the model&rsquo;s 1&ndash;7 self-rating by 1.44 points (p&nbsp;=&nbsp;0.001). Real noise cost 18 points of accuracy but didn&rsquo;t change the mood it reported: it damaged the readout, not the mood. Given a free way to check its own noise level, the model used it 0 times in 60 turns.</p>
   <p class="go"><a href="/writing/heatloop/">Write-up</a><a href="https://github.com/lucyellu/heatloop">Code</a></p>
 </article>
 

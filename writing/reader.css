@@ -1,5 +1,7 @@
 /* Writing posts: a paper-and-ink reader. Shared by every page in /writing/<post>/. */
 
+@import url('/fonts/agitan.css'); /* headline face; Cormorant Garamond stays as its fallback */
+
 :root,
 [data-theme="paper"] {
   --bg: #f6f3ec;
@@ -34,7 +36,7 @@
 
 :root {
   --font-body: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Agitan Display', 'Cormorant Garamond', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --fs: 19px;
   --rail: 11rem;

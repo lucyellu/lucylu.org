@@ -1,0 +1,24 @@
+/* Agitan Display (Areatype), self-hosted. Put the font files in /fonts/agitan/ with these names.
+   Each face tries .woff2, then .woff, then .otf, and pages list their old font right after
+   'Agitan Display', so a missing or failed file falls back to the font the page used before.
+   font-display: swap shows that fallback straight away and swaps Agitan in when it arrives. */
+
+@font-face {
+  font-family: 'Agitan Display';
+  src: url('/fonts/agitan/AgitanDisplay-Regular.woff2') format('woff2'),
+       url('/fonts/agitan/AgitanDisplay-Regular.woff') format('woff'),
+       url('/fonts/agitan/AgitanDisplay-Regular.otf') format('opentype');
+  font-weight: 400 500; /* one weight; 500 uses it as is rather than a faked bold */
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Agitan Display';
+  src: url('/fonts/agitan/AgitanDisplay-Italic.woff2') format('woff2'),
+       url('/fonts/agitan/AgitanDisplay-Italic.woff') format('woff'),
+       url('/fonts/agitan/AgitanDisplay-Italic.otf') format('opentype');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
