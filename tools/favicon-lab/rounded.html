@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rounded LL tiles</title>
+<link rel="icon" id="fav" href="/assets/images/favicon-candidates/ll-terracotta.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f6f3ee; color: #1d1b18; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { color: #6a645a; margin: 0 0 24px; }
+  .cand { display: grid; grid-template-columns: 200px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid #d6ccb8; }
+  .cand > img { width: 200px; height: 200px; }
+  .tabs { border-radius: 8px; padding: 8px 8px 0; display: flex; gap: 2px; margin-bottom: 10px; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 13px; width: 200px; }
+  .tab img { width: 16px; height: 16px; }
+  .light { background: #dee1e6; } .light .tab.on { background: #fff; } .light .tab { color: #3c4043; }
+  .dark { background: #202124; } .dark .tab.on { background: #35363a; } .dark .tab { color: #e8eaed; }
+  .header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px; margin-top: 10px; }
+  .header img { width: 28px; height: 28px; } .header b { font: 600 18px Georgia, serif; }
+  .sizes { display: flex; align-items: end; gap: 14px; margin-top: 12px; color: #6a645a; font-size: 12px; }
+  .sizes figure { margin: 0; text-align: center; }
+  button { font: 500 13px system-ui; padding: 7px 12px; border-radius: 6px; border: 1px solid #1d1b18; background: #fff; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rounded LL tiles</h1>
+  <p class="sub">Built by <code>make_rounded.py</code> from the traced monograms. Files: <code>assets/images/favicon-candidates/</code>. “Try in this tab” swaps this page's real favicon.</p>
+  <div id="list"></div>
+</main>
+<script>
+const D = '/assets/images/favicon-candidates/';
+const C = [
+  { id: 'll-terracotta', name: 'Terracotta (oxblood on terracotta)' },
+  { id: 'll-bone', name: 'Bone (forest ink on bone)' },
+];
+document.getElementById('list').innerHTML = C.map(c => `
+  <section class="cand">
+    <img src="${D + c.id}.svg" alt="">
+    <div>
+      <b>${c.name}</b>
+      <div class="tabs light" style="margin-top:10px"><div class="tab on"><img src="${D + c.id}.svg" alt="">Lucy Lu</div><div class="tab"><img src="/favicon.svg" alt="">Current favicon</div></div>
+      <div class="tabs dark"><div class="tab on"><img src="${D + c.id}.svg" alt="">Lucy Lu</div><div class="tab"><img src="/favicon.svg" alt="">Current favicon</div></div>
+      <div class="header" style="background:#f3eee3"><img src="${D + c.id}.svg" alt=""><b>Lucy Lu</b></div>
+      <div class="header" style="background:#16181d;color:#ece5d6"><img src="${D + c.id}.svg" alt=""><b>Lucy Lu</b></div>
+      <div class="sizes">
+        <figure><img src="${D + c.id}-16.png" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+        <figure><img src="${D + c.id}-32.png" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="${D + c.id}-square-512.png" width="90" height="90" style="border-radius:20px" alt=""><figcaption>iPhone home screen</figcaption></figure>
+      </div>
+      <button onclick="document.getElementById('fav').href='${D + c.id}.svg?'+Date.now()">Try in this tab</button>
+    </div>
+  </section>`).join('');
+</script>
+</body>
+</html>

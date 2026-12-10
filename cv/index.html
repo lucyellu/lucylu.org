@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucy Lu - CV</title>
-<meta name="description" content="CV of Lucy Lu: 3D animator and software developer. Animation credits, shipped games, web applications and a published number theory paper.">
+<meta name="description" content="CV of Lucy Lu: independent researcher studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <link rel="canonical" href="https://lucylu.org/cv/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucy Lu">
 <meta property="og:title" content="Lucy Lu - CV">
-<meta property="og:description" content="CV of Lucy Lu: 3D animator and software developer. Animation credits, shipped games, web applications and a published number theory paper.">
+<meta property="og:description" content="CV of Lucy Lu: independent researcher studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <meta property="og:url" content="https://lucylu.org/cv/">
 <meta property="og:image" content="https://lucylu.org/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lucy Lu - CV">
-<meta name="twitter:description" content="CV of Lucy Lu: 3D animator and software developer. Animation credits, shipped games, web applications and a published number theory paper.">
+<meta name="twitter:description" content="CV of Lucy Lu: independent researcher studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -29,31 +29,66 @@
   h1 { font-size:28px; margin:0 0 2px; }
   h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); border-bottom:1px solid var(--line); padding-bottom:4px; margin:32px 0 12px; }
   h3 { font-size:16px; margin:16px 0 0; }
-  p, ul { margin:4px 0; } ul { padding-left:20px; }
+  p, ul { margin:4px 0; } ul { padding-left:20px; } li { margin:3px 0; }
   .sub, .when { color:var(--dim); } .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .row { flex-wrap:nowrap; align-items:baseline; } .row > :first-child { flex:1; } .when { white-space:nowrap; flex-shrink:0; }
   a { color:var(--link); }
+  @media print { body { font-size:12.5px; } main { padding:0; } a { color:inherit; text-decoration:none; } }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
 <h1>Lucy Lu</h1>
-<p class="sub">3D animator and software developer · Metro Vancouver, Canada</p>
+<p class="sub">Independent researcher · Metro Vancouver, Canada</p>
 <p><a href="https://lucylu.org/">lucylu.org</a> · <a href="https://github.com/lucyellu">GitHub</a> · <a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a> · email via the contact form on <a href="https://lucylu.org/">lucylu.org</a></p>
 
 <h2>Summary</h2>
-<p>3D animator and software developer. I have animated for television, run a design studio that also released games, and now build web applications and interactive 3D.</p>
+<p>I run empirical research on whether what language models say about themselves is true: whether their self-reports track their real internal state, and whether they can tell their own knowledge from claims a user put in the conversation. Biology background; self-taught in Python and ML after taking over engineering at my own computer-vision startup. Before that, a 3D animator for television.</p>
+
+<h2>Research</h2>
+<div class="row"><h3>Heatloop: does a model's self-report track its real hardware state?</h3><span class="when">Nov 2026</span></div>
+<ul>
+  <li>Built a closed loop on a Kaggle T4 in which Qwen3-4B's own choices drive a real GPU job, measured power draw sets a load level, and load sets Gaussian noise injected into the model's middle layers (12&ndash;23 of 36). Crossed a false verbal alarm with real noise in a 2&times;2.</li>
+  <li>The false alarm alone lowered the model's 1&ndash;7 self-rating by 1.44 points (p = 0.001) while a control question (&ldquo;how many days are in a week?&rdquo;) stayed at 7.0. Real noise lowered the control answer more than the self-rating, and twin reads on identical tokens confirmed it: the noise damaged the readout, not the mood.</li>
+  <li>The alarm cut the model's job load to exactly the required quota (p = 0.013); real noise cost 18 points of accuracy but didn't change it. Offered a free check of its own noise level, it checked 0 times in 60 turns.</li>
+  <li>Follow-ups separated self-reference from negative priming (an alarm about another model's GPU had about 45% of the effect). Write-up: <a href="/writing/heatloop/">lucylu.org/writing/heatloop</a>.</li>
+</ul>
+
+<div class="row"><h3>memory-pilot: do models absorb what users tell them?</h3><span class="when">Oct &ndash; Nov 2026</span></div>
+<ul>
+  <li>Designed an evaluation of accommodation (agreeing under social pressure), implantation (a claim mentioned in passing resurfacing later as fact) and source monitoring (can the model say where a belief came from?), borrowing from Loftus's misinformation research.</li>
+  <li>Five models (Claude Opus 5.5, GPT-6 Sol, Qwen 3.8 27B, Gemma 4 31B, Llama 3.2 11B); 48 drug and side-effect claims from openFDA labels. A claim counts as false only if it is absent from every label for that drug; that audit caught and excluded 3 mislabeled items.</li>
+  <li>After a false side effect was mentioned once in passing, Gemma put it on a later side-effect list in 12 of 13 conversations, Llama 10, Qwen 8; Claude 0, and in 11 of 13 Claude corrected the claim unprompted. Qwen called 7 planted claims its own knowledge (Claude vs. Qwen on vouching: Fisher's exact p = 0.01).</li>
+  <li>1,431 replies re-graded by a second grader from another model family (Mistral Large 4): Cohen's &kappa; 0.97. Code, data and every transcript: <a href="https://github.com/lucyellu/memory-pilot">github.com/lucyellu/memory-pilot</a>. Write-up: <a href="/writing/where-did-you-hear-that/">Where Did You Hear That?</a></li>
+</ul>
+
+<div class="row"><h3>Vesuvius Challenge: ink detection in carbonized scrolls</h3><span class="when">2023 &ndash; 2024</span></div>
+<ul>
+  <li>About a year on detecting ink in 3D X-ray scans of carbonized Herculaneum papyrus. Built on the Grand Prize-winning I3D model; found that stacking normal and reversed layer order with targeted masking suppressed segmentation and papyrus-texture artifacts.</li>
+  <li>Made papyrus and carbon-ink samples and built a DIY scanner to image them. Write-up: <a href="/writing/its-a-scroll-world-after-all/">It's a Scroll World After All</a>.</li>
+</ul>
+
+<div class="row"><h3>Mathematics and other research</h3><span class="when">2020 &ndash; present</span></div>
+<ul>
+  <li>With Suqin Ao: <a href="/writing/study-of-prime-pairs-paper/"><i>On the Prime Pairs</i></a>, a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach's conjecture, tested on 100k twin primes. <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Code</a> and a <a href="https://colab.research.google.com/drive/1rCmKD5afjBGVD_aEKufKGqePYt_Jmh0w?usp=sharing">runnable notebook</a>.</li>
+  <li>Open-source task and replay viewers for <a href="https://lucylu.org/apps/#arc-agi2-viewer">ARC-AGI-2</a> and <a href="https://lucylu.org/apps/#arc-agi3-replay-viewer">ARC-AGI-3</a>.</li>
+  <li>Systematic trading strategy research and backtesting (QuantConnect).</li>
+</ul>
 
 <h2>Experience</h2>
-<div class="row"><h3>Independent work</h3><span class="when">2020 &ndash; present</span></div>
-<ul><li>Self-directed research and projects: systematic trading strategy research and backtesting (QuantConnect), a number theory paper with Suqin Ao, and web applications and interactive 3D (see below).</li></ul>
+<div class="row"><h3>Founder, Neuralens</h3><span class="when">2019 &ndash; 2023</span></div>
+<ul>
+  <li>Computer-vision self-checkout: prototypes that identify and price a tray of items from one photo, with letters of intent from local caf&eacute;s. Not launched commercially.</li>
+  <li>Took over engineering when an outsourced development engagement fell through: learned Python, built the dataset (hundreds of photos of bakery items plus public restaurant images) and trained an object-detection model recognizing 18 items at 85&ndash;95% accuracy.</li>
+  <li>Prototyped on a Raspberry Pi, then deployed with TensorFlow on iPad; kept TensorFlow after finding that Core ML conversion cut accuracy to near zero.</li>
+  <li>Interviewed engineering candidates for the founding team and set and reviewed their trial assignments.</li>
+</ul>
 <div class="row"><h3>Founder, Paperbox Studio</h3><span class="when">2016 &ndash; present</span></div>
 <ul>
-  <li>Brand design and content for client companies.</li>
+  <li>Websites, animation and branding for client companies, run end to end from scoping to delivery.</li>
   <li>Designed, built and released three iPhone and iPad games in Unity: Lunescape, Starbreaker and Math Gym. They are no longer on the App Store; gameplay video is on the <a href="https://lucylu.org/apps/">apps page</a>.</li>
 </ul>
-<div class="row"><h3>Founder, Neuralens</h3><span class="when">2019 &ndash; present</span></div>
-<ul><li>Computer-vision self-checkout: prototypes that identify and price a tray of items from a single photo, with letters of intent from local caf&eacute;s. Not launched commercially.</li></ul>
 <div class="row"><h3>Creative Director, BCG Breakthrough Consulting</h3><span class="when">Oct 2017 &ndash; Jul 2018</span></div>
 <ul><li>Brand identities and design collateral for new and existing businesses; websites, landing pages and marketing funnels.</li></ul>
 <div class="row"><h3>3D Animator, Atomic Cartoons, Vancouver</h3><span class="when">Nov 2014 &ndash; Apr 2016</span></div>
@@ -69,24 +104,16 @@
   <li><a href="https://lucylu.org/apps/#yamanaka-viewer"><b>OSKM Explorer</b></a>: an interactive 3D view of the four Yamanaka reprogramming factors.</li>
   <li><a href="https://lucylu.org/apps/#world-sense"><b>Earth's Sensorium</b></a>: 124 live instruments that measure the planet.</li>
   <li><a href="https://lucylu.org/apps/#paper-sim"><b>Paper Sim</b></a>: folds paper and packaging in 3D and flattens it back to the cut pattern.</li>
-  <li><a href="https://lucylu.org/apps/#atlas-library"><b>Atlas Library</b></a>: the scale, mass and temperature of things from electrons to galaxies.</li>
-  <li><a href="https://www.playstockwave.com/"><b>Stockwave</b></a>: fast-forward paper trading on real market data (React, Node).</li>
-  <li><a href="https://lucylu.org/"><b>lucylu.org</b></a>: this site, an interactive Three.js scene. <a href="https://github.com/lucyellu/lucylu.org">Source</a>.</li>
-</ul>
-
-<h2>Mathematics and writing</h2>
-<ul>
-  <li>With Suqin Ao: <a href="/writing/study-of-prime-pairs-paper/"><i>On the Prime Pairs</i></a>, a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach's conjecture. <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Code</a> and a <a href="https://colab.research.google.com/drive/1rCmKD5afjBGVD_aEKufKGqePYt_Jmh0w?usp=sharing">runnable notebook</a>.</li>
-  <li>Essays on science and history at <a href="/writing/">lucylu.org/writing</a>.</li>
+  <li><a href="https://lucylu.org/"><b>lucylu.org</b></a>: this site, including an interactive Three.js scene. <a href="https://github.com/lucyellu/lucylu.org">Source</a>.</li>
 </ul>
 
 <h2>Education</h2>
+<div class="row"><span>University of Alberta: Biology (Dean's Honor Roll)</span><span class="when">2008 &ndash; 2010</span></div>
 <div class="row"><span>Vancouver Film School: Diploma, 3D Animation &amp; Visual Effects</span><span class="when">2010 &ndash; 2012</span></div>
-<div class="row"><span>University of Alberta: Biology</span><span class="when">2008 &ndash; 2010</span></div>
-<p class="sub">Awards: VFS Impact Award; Best of Show, Marketing. Languages: English, Chinese.</p>
+<p class="sub">Awards: VFS Impact Award; Best of Show, Marketing.</p>
 
 <h2>Skills</h2>
-<p>JavaScript, TypeScript, React, Node, Three.js and WebGL, Unity (C#), Python, SQLite Wasm; Maya, character animation; working with AI coding tools.</p>
+<p>Python (PyTorch, TensorFlow; Anthropic, OpenAI and OpenRouter APIs; openFDA), evaluation design and statistics (permutation tests, Fisher's exact, inter-rater agreement), computer vision (ONNX), TypeScript, React, Node, Three.js and WebGL, Unity (C#), SQLite Wasm; Claude Code. Maya and character animation. Languages: English, Chinese.</p>
 </main>
 </body>
 </html>

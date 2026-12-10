@@ -16,3 +16,6 @@ assets/*.md
 archive/
 apps/bulgari-ultra/
 apps/capture_*.png
+
+# Local Windows shortcuts (wix exports, lulucy.org rebuild)
+*.lnk
