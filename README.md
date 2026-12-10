@@ -39,6 +39,10 @@ A **Colour / Etching / Dither** switch in the header redraws the same scene in p
 
 At **Dusk** both printed styles take colour (the palette's `tint` weight): the etching gets a thin watercolour wash of the scene's own colours, like an old map, and the dither prints each colour channel in four levels. The interface keeps Colour's fonts, sizes and rounded shapes in every style, so nothing moves when the style changes; Etching only recolours it in ink on paper. The choice is remembered per device; `?skin=color|ink|dither` picks one from the URL (`map` still opens Etching).
 
+## Loading and speed
+
+While the scene builds, a loader shows the LL monogram filling with water (CSS only, transforms and opacity, so it keeps moving even while the browser is busy). Before the first frame the shaders are compiled with `renderer.compileAsync`, which runs off the main thread where the browser supports `KHR_parallel_shader_compile`. The scene draws at up to 1.5 device pixels per CSS pixel and steps down a quarter at a time (to 1, or 0.75 on 1x screens) when frames run below about 40 fps, climbing back when there's room. `?hq` turns that off and draws at up to 2x, for screenshots.
+
 ## Sound
 
 The **Sound** button (on by default from the first tap, turning it off is remembered per device) loads the recordings in `audio/` and plays:

@@ -22,10 +22,16 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="/ink.js">
+<link rel="modulepreload" href="/dither.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/fonts/agitan.css">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap"></noscript>
 <style>
   :root {
     --ink: #efe9dc;
@@ -73,8 +79,10 @@
     padding: 18px 22px; pointer-events: none; z-index: 5; }
   .top > * { pointer-events: auto; }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
-  .brand .mark { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--ink-dim);
-    display: grid; place-items: center; font-family: "Instrument Serif", serif; font-size: 17px; letter-spacing: 0; }
+  /* the LL monogram, as on the favicon: burgundy letters on a terracotta tile */
+  .brand .mark { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none;
+    background: #e0a48e !important; color: #41140e; box-shadow: 0 1px 3px rgba(20,10,8,.25); }
+  .brand .mark svg { width: 21px; height: 15px; fill: currentColor; }
   .brand b { font-weight: 700; }
   .brand .dim, .crumb span { color: var(--ink-dim); }
   .crumb { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; padding-left: 18px;
@@ -246,7 +254,7 @@
   /* the card sits in a clearing of bare paper, like a cartouche on an old map */
   body.skin-ink[data-time] .card::before { opacity: 1;
     background: radial-gradient(closest-side at 50% 55%, rgba(236,226,204,.96), rgba(236,226,204,.88) 55%, rgba(236,226,204,.4) 82%, rgba(236,226,204,0)); }
-  body.skin-ink[data-time] .brand .mark { background: none; border-color: var(--ink); color: var(--rubric); }
+  body.skin-ink[data-time] .brand .mark { background: #efe6d2 !important; color: var(--rubric); box-shadow: inset 0 0 0 1px var(--ink); }
   body.skin-ink .crumb { border-left-color: var(--pill-line); }
   body.skin-ink :is(.seg, .pill, .chapters, .angle) { background: var(--pill); border-color: var(--pill-line); color: var(--ink);
     backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -282,6 +290,44 @@
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body data-time="day" data-mode="still">
+<style>
+  /* Loader: the LL monogram filling with water while the scene builds. Only transforms and opacity
+     animate, so it keeps moving on the compositor even while the main thread is busy compiling shaders. */
+  #loader { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #e9c6b0;
+    transition: opacity .8s ease, visibility 0s .8s; animation: loaderBail .8s 15s forwards; }
+  #loader.done { opacity: 0; visibility: hidden; }
+  @keyframes loaderBail { to { opacity: 0; visibility: hidden; } }   /* never strand anyone behind it */
+  #loader .ll { position: relative; width: min(38vw, 156px); aspect-ratio: 848 / 597; overflow: hidden;
+    -webkit-mask: var(--ll) center / 100% 100% no-repeat; mask: var(--ll) center / 100% 100% no-repeat;
+    background: rgba(65, 20, 14, .13); animation: llIn .6s ease-out both;
+    --ll: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2218 18 848 597%22 fill-rule=%22evenodd%22%3E%3Cpath transform=%22translate(861,20)%22 d=%22M0 0 C2.16 6.35 2.78 12.33 3 19 C-0.35 21.23 -2.9 21.78 -6.81 22.69 C-24.84 27.38 -38.47 37.02 -49 52.38 C-68.2 86.17 -67.15 127.71 -67.15 165.35 C-67.15 168.51 -67.15 171.68 -67.16 174.84 C-67.16 183.39 -67.17 191.94 -67.17 200.49 C-67.17 205.85 -67.17 211.2 -67.17 216.56 C-67.18 235.28 -67.19 253.99 -67.19 272.71 C-67.18 290.1 -67.2 307.49 -67.21 324.88 C-67.22 339.86 -67.23 354.83 -67.23 369.81 C-67.23 378.73 -67.23 387.66 -67.24 396.58 C-67.25 404.98 -67.25 413.39 -67.24 421.79 C-67.24 424.85 -67.25 427.92 -67.25 430.98 C-67.42 520.98 -67.42 520.98 -40 552 C-29.41 562.61 -16.37 567.85 -1.95 571.18 C1 572 1 572 3 574 C2.82 577.05 2.51 580.09 2.12 583.12 C1.92 584.78 1.72 586.43 1.51 588.13 C1.34 589.41 1.17 590.69 1 592 C-3.73 592.95 -5.62 592.9 -10.14 591.93 C-11.36 591.67 -12.58 591.42 -13.83 591.16 C-15.15 590.88 -16.46 590.6 -17.81 590.31 C-28.9 588.07 -39.96 586.15 -51.19 584.75 C-52.36 584.6 -53.53 584.45 -54.73 584.29 C-81.19 581.12 -107.57 580.63 -134.19 580.69 C-135.98 580.69 -137.77 580.69 -139.61 580.69 C-168.2 580.75 -196.51 581.52 -225 584 C-227.67 584.23 -230.34 584.46 -233.01 584.68 C-284.29 589.08 -284.29 589.08 -309.22 592.09 C-315.18 592.78 -321 593.13 -327 593 C-328.31 585.86 -329.24 579.29 -329 572 C-328.2 571.79 -327.39 571.58 -326.56 571.37 C-255.86 552.84 -255.86 552.84 -236.34 521.77 C-217.05 485.5 -216.69 444.13 -216.73 403.98 C-216.72 400.98 -216.72 397.97 -216.71 394.96 C-216.7 386.88 -216.7 378.8 -216.7 370.72 C-216.7 363.94 -216.69 357.16 -216.69 350.39 C-216.68 334.38 -216.68 318.38 -216.68 302.37 C-216.69 285.93 -216.68 269.48 -216.66 253.04 C-216.64 238.85 -216.63 224.67 -216.64 210.48 C-216.64 202.04 -216.64 193.59 -216.62 185.15 C-216.61 177.21 -216.61 169.27 -216.62 161.32 C-216.63 158.43 -216.62 155.54 -216.62 152.64 C-216.52 116.1 -218.07 73.35 -244.68 45.25 C-261.47 28.95 -280.86 25.64 -303.32 25.79 C-336.66 27.03 -365.43 43.36 -388 67.12 C-417.46 100.33 -427.2 145.63 -424.72 188.91 C-422.54 215.22 -414.68 239.65 -406.52 264.57 C-406.12 265.81 -405.72 267.04 -405.31 268.32 C-404.55 270.64 -403.78 272.97 -403.01 275.29 C-395.66 297.69 -392.27 321.24 -402.5 343.31 C-410.23 357.69 -423.25 368.08 -438.8 373.19 C-465.53 379.94 -493.31 377.71 -518 365 C-526.42 359.89 -533.98 353.89 -541 347 C-541.37 346.64 -541.37 346.64 -543.23 344.84 C-574.1 312.93 -578.84 265.9 -578.28 223.85 C-577.01 167.93 -555.13 118.23 -516.94 77.69 C-513.03 74.03 -509.01 70.62 -504.83 67.28 C-503.02 65.82 -501.22 64.33 -499.45 62.82 C-460.51 29.67 -407.94 12.86 -358.19 5.19 C-356.93 4.99 -355.67 4.8 -354.37 4.6 C-333.08 1.51 -311.92 0.62 -290.44 0.69 C-289.17 0.69 -287.9 0.69 -286.59 0.69 C-255.08 0.76 -223.73 2.62 -192.31 4.81 C-132.24 8.99 -74.1 8.84 -14.35 0.38 C-9.53 -0.17 -4.84 -0.13 0 0 Z %22/%3E%3Cpath transform=%22translate(27.48388671875,19.852783203125)%22 d=%22M0 0 C5.08 0.14 9.77 0.66 14.77 1.5 C16.52 1.79 18.26 2.08 20.06 2.38 C21.9 2.7 23.74 3.01 25.64 3.33 C29.52 3.98 33.4 4.62 37.28 5.27 C39.19 5.59 41.1 5.91 43.07 6.24 C139.43 22.35 236.01 16.96 332.42 3.62 C333.82 3.43 335.23 3.23 336.68 3.03 C337.89 2.86 339.1 2.69 340.35 2.51 C343.52 2.15 343.52 2.15 348.52 2.15 C352.54 8.18 351.63 16.11 351.52 23.15 C350.49 23.32 349.46 23.49 348.4 23.66 C315.8 29.21 287.8 38.96 263.52 62.15 C262.38 63.18 261.25 64.21 260.08 65.27 C224.12 104.39 212.36 162.39 212.37 214.1 C212.37 215.32 212.36 216.55 212.36 217.81 C212.35 221.87 212.34 225.93 212.34 229.99 C212.33 232.92 212.33 235.85 212.32 238.78 C212.3 248.35 212.29 257.93 212.28 267.51 C212.27 270.81 212.27 274.12 212.27 277.43 C212.25 292.97 212.23 308.5 212.22 324.04 C212.21 341.93 212.19 359.83 212.15 377.73 C212.12 391.59 212.1 405.45 212.1 419.31 C212.1 427.58 212.09 435.85 212.06 444.11 C212.04 451.89 212.04 459.67 212.05 467.45 C212.05 470.29 212.04 473.13 212.03 475.98 C211.92 499.47 212.72 523.08 230.08 540.97 C248.75 557.66 275.51 560.06 299.52 559.15 C324.93 557.28 348.88 549.14 365.98 529.43 C381.15 509.78 389.33 486.72 396.95 463.4 C401.19 450.47 405.54 437.66 410.77 425.09 C411.17 424.11 411.58 423.13 411.99 422.13 C421.66 399.32 436.43 380.58 459.66 370.83 C470.63 366.94 481.7 365.77 493.27 365.83 C494.4 365.84 495.54 365.84 496.7 365.85 C517.88 366.14 536.49 372 552.2 386.74 C567.78 402.92 570.97 424.59 570.73 446.2 C569.58 478.11 554.39 505.21 531.82 527.12 C481.22 573.47 406.82 584.33 340.91 584.25 C339.04 584.25 337.18 584.25 335.26 584.24 C314.05 584.19 292.85 583.72 271.64 583.21 C267.77 583.12 263.89 583.03 260.02 582.95 C229.88 582.26 229.88 582.26 217.18 581.87 C193.78 581.15 170.4 580.93 147 580.91 C142.76 580.9 138.53 580.89 134.3 580.87 C91.62 580.64 49.21 582.4 7.42 591.66 C2.56 592.71 -0.54 593.14 -5.48 592.15 C-5.87 589.19 -6.24 586.23 -6.61 583.27 C-6.82 581.62 -7.03 579.98 -7.24 578.28 C-7.32 576.92 -7.4 575.55 -7.48 574.15 C-4.8 571.46 -2.56 571.35 1.14 570.52 C19.57 565.76 34.37 556.3 44.52 540.15 C63.52 506.06 62.83 464.75 62.77 426.79 C62.78 423.63 62.78 420.47 62.79 417.3 C62.79 408.79 62.79 400.28 62.78 391.77 C62.78 382.82 62.78 373.86 62.79 364.91 C62.79 349.88 62.79 334.85 62.78 319.81 C62.77 302.5 62.77 285.18 62.78 267.87 C62.79 252.93 62.79 238 62.79 223.07 C62.78 214.18 62.78 205.29 62.79 196.4 C62.79 188.03 62.79 179.67 62.78 171.31 C62.78 168.26 62.78 165.21 62.78 162.16 C62.9 69.39 62.9 69.39 31.52 37.02 C21.54 28.56 9.3 24.39 -3.23 21.35 C-4.3 20.95 -5.38 20.56 -6.48 20.15 C-7.58 15.75 -7.24 12.93 -6.61 8.46 C-6.43 7.12 -6.24 5.77 -6.05 4.39 C-5.31 0.17 -5.31 0.17 0 0 Z %22/%3E%3C/svg%3E"); }
+  @keyframes llIn { from { opacity: 0; transform: scale(.94); } }
+  #loader .tide { position: absolute; inset: 0; animation: tide 4.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  @keyframes tide { from { transform: translateY(88%); } to { transform: translateY(8%); } }
+  #loader .wave { position: absolute; left: 0; width: 200%; height: 22px; top: -14px; }
+  #loader .wave svg { display: block; width: 100%; height: 100%; }
+  #loader .back { fill: #9b4a37; opacity: .55; top: -19px; animation: slosh 2.6s linear infinite reverse; }
+  #loader .front { fill: #41140e; animation: slosh 1.9s linear infinite; }
+  @keyframes slosh { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  #loader .deep { position: absolute; left: 0; right: 0; top: 7px; height: 100%; background: linear-gradient(#41140e, #5a1e14); }
+  #loader .bub { position: absolute; bottom: -10px; width: 7px; height: 7px; border-radius: 50%; background: #e0a48e; opacity: 0;
+    animation: rise 3.2s ease-in infinite; }
+  #loader .bub:nth-of-type(1) { left: 22%; }
+  #loader .bub:nth-of-type(2) { left: 50%; width: 5px; height: 5px; animation-delay: 1.1s; }
+  #loader .bub:nth-of-type(3) { left: 77%; width: 6px; height: 6px; animation-delay: 2.2s; }
+  @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .75; } 70% { opacity: .45; } 100% { transform: translateY(-120px); opacity: 0; } }
+  #loader .gloss { position: absolute; inset: 0; transform: translateX(-100%); animation: gloss 3.4s ease-in-out infinite;
+    background: linear-gradient(115deg, rgba(255, 240, 228, 0) 35%, rgba(255, 240, 228, .3) 48%, rgba(255, 240, 228, 0) 60%); }
+  @keyframes gloss { 60%, 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    #loader .tide { animation-duration: 9s; } #loader .front, #loader .back { animation-duration: 8s; }
+    #loader .bub, #loader .gloss { display: none; } }
+</style>
+<noscript><style>#loader { display: none; }</style></noscript>
+<div id="loader" role="status" aria-label="Loading">
+  <div class="ll"><div class="tide"><div class="wave back"><svg viewBox="0 0 200 22" preserveAspectRatio="none"><path d="M0 11 Q25 1 50 11 T100 11 T150 11 T200 11 V22 H0 Z"/></svg></div><div class="deep"></div><div class="wave front"><svg viewBox="0 0 200 22" preserveAspectRatio="none"><path d="M0 11 Q25 1 50 11 T100 11 T150 11 T200 11 V22 H0 Z"/></svg></div></div><span class="bub"></span><span class="bub"></span><span class="bub"></span><div class="gloss"></div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ll" viewBox="18 18 848 597"><path transform="translate(861,20)" d="M0 0 C2.16 6.35 2.78 12.33 3 19 C-0.35 21.23 -2.9 21.78 -6.81 22.69 C-24.84 27.38 -38.47 37.02 -49 52.38 C-68.2 86.17 -67.15 127.71 -67.15 165.35 C-67.15 168.51 -67.15 171.68 -67.16 174.84 C-67.16 183.39 -67.17 191.94 -67.17 200.49 C-67.17 205.85 -67.17 211.2 -67.17 216.56 C-67.18 235.28 -67.19 253.99 -67.19 272.71 C-67.18 290.1 -67.2 307.49 -67.21 324.88 C-67.22 339.86 -67.23 354.83 -67.23 369.81 C-67.23 378.73 -67.23 387.66 -67.24 396.58 C-67.25 404.98 -67.25 413.39 -67.24 421.79 C-67.24 424.85 -67.25 427.92 -67.25 430.98 C-67.42 520.98 -67.42 520.98 -40 552 C-29.41 562.61 -16.37 567.85 -1.95 571.18 C1 572 1 572 3 574 C2.82 577.05 2.51 580.09 2.12 583.12 C1.92 584.78 1.72 586.43 1.51 588.13 C1.34 589.41 1.17 590.69 1 592 C-3.73 592.95 -5.62 592.9 -10.14 591.93 C-11.36 591.67 -12.58 591.42 -13.83 591.16 C-15.15 590.88 -16.46 590.6 -17.81 590.31 C-28.9 588.07 -39.96 586.15 -51.19 584.75 C-52.36 584.6 -53.53 584.45 -54.73 584.29 C-81.19 581.12 -107.57 580.63 -134.19 580.69 C-135.98 580.69 -137.77 580.69 -139.61 580.69 C-168.2 580.75 -196.51 581.52 -225 584 C-227.67 584.23 -230.34 584.46 -233.01 584.68 C-284.29 589.08 -284.29 589.08 -309.22 592.09 C-315.18 592.78 -321 593.13 -327 593 C-328.31 585.86 -329.24 579.29 -329 572 C-328.2 571.79 -327.39 571.58 -326.56 571.37 C-255.86 552.84 -255.86 552.84 -236.34 521.77 C-217.05 485.5 -216.69 444.13 -216.73 403.98 C-216.72 400.98 -216.72 397.97 -216.71 394.96 C-216.7 386.88 -216.7 378.8 -216.7 370.72 C-216.7 363.94 -216.69 357.16 -216.69 350.39 C-216.68 334.38 -216.68 318.38 -216.68 302.37 C-216.69 285.93 -216.68 269.48 -216.66 253.04 C-216.64 238.85 -216.63 224.67 -216.64 210.48 C-216.64 202.04 -216.64 193.59 -216.62 185.15 C-216.61 177.21 -216.61 169.27 -216.62 161.32 C-216.63 158.43 -216.62 155.54 -216.62 152.64 C-216.52 116.1 -218.07 73.35 -244.68 45.25 C-261.47 28.95 -280.86 25.64 -303.32 25.79 C-336.66 27.03 -365.43 43.36 -388 67.12 C-417.46 100.33 -427.2 145.63 -424.72 188.91 C-422.54 215.22 -414.68 239.65 -406.52 264.57 C-406.12 265.81 -405.72 267.04 -405.31 268.32 C-404.55 270.64 -403.78 272.97 -403.01 275.29 C-395.66 297.69 -392.27 321.24 -402.5 343.31 C-410.23 357.69 -423.25 368.08 -438.8 373.19 C-465.53 379.94 -493.31 377.71 -518 365 C-526.42 359.89 -533.98 353.89 -541 347 C-541.37 346.64 -541.37 346.64 -543.23 344.84 C-574.1 312.93 -578.84 265.9 -578.28 223.85 C-577.01 167.93 -555.13 118.23 -516.94 77.69 C-513.03 74.03 -509.01 70.62 -504.83 67.28 C-503.02 65.82 -501.22 64.33 -499.45 62.82 C-460.51 29.67 -407.94 12.86 -358.19 5.19 C-356.93 4.99 -355.67 4.8 -354.37 4.6 C-333.08 1.51 -311.92 0.62 -290.44 0.69 C-289.17 0.69 -287.9 0.69 -286.59 0.69 C-255.08 0.76 -223.73 2.62 -192.31 4.81 C-132.24 8.99 -74.1 8.84 -14.35 0.38 C-9.53 -0.17 -4.84 -0.13 0 0 Z "/><path transform="translate(27.48388671875,19.852783203125)" d="M0 0 C5.08 0.14 9.77 0.66 14.77 1.5 C16.52 1.79 18.26 2.08 20.06 2.38 C21.9 2.7 23.74 3.01 25.64 3.33 C29.52 3.98 33.4 4.62 37.28 5.27 C39.19 5.59 41.1 5.91 43.07 6.24 C139.43 22.35 236.01 16.96 332.42 3.62 C333.82 3.43 335.23 3.23 336.68 3.03 C337.89 2.86 339.1 2.69 340.35 2.51 C343.52 2.15 343.52 2.15 348.52 2.15 C352.54 8.18 351.63 16.11 351.52 23.15 C350.49 23.32 349.46 23.49 348.4 23.66 C315.8 29.21 287.8 38.96 263.52 62.15 C262.38 63.18 261.25 64.21 260.08 65.27 C224.12 104.39 212.36 162.39 212.37 214.1 C212.37 215.32 212.36 216.55 212.36 217.81 C212.35 221.87 212.34 225.93 212.34 229.99 C212.33 232.92 212.33 235.85 212.32 238.78 C212.3 248.35 212.29 257.93 212.28 267.51 C212.27 270.81 212.27 274.12 212.27 277.43 C212.25 292.97 212.23 308.5 212.22 324.04 C212.21 341.93 212.19 359.83 212.15 377.73 C212.12 391.59 212.1 405.45 212.1 419.31 C212.1 427.58 212.09 435.85 212.06 444.11 C212.04 451.89 212.04 459.67 212.05 467.45 C212.05 470.29 212.04 473.13 212.03 475.98 C211.92 499.47 212.72 523.08 230.08 540.97 C248.75 557.66 275.51 560.06 299.52 559.15 C324.93 557.28 348.88 549.14 365.98 529.43 C381.15 509.78 389.33 486.72 396.95 463.4 C401.19 450.47 405.54 437.66 410.77 425.09 C411.17 424.11 411.58 423.13 411.99 422.13 C421.66 399.32 436.43 380.58 459.66 370.83 C470.63 366.94 481.7 365.77 493.27 365.83 C494.4 365.84 495.54 365.84 496.7 365.85 C517.88 366.14 536.49 372 552.2 386.74 C567.78 402.92 570.97 424.59 570.73 446.2 C569.58 478.11 554.39 505.21 531.82 527.12 C481.22 573.47 406.82 584.33 340.91 584.25 C339.04 584.25 337.18 584.25 335.26 584.24 C314.05 584.19 292.85 583.72 271.64 583.21 C267.77 583.12 263.89 583.03 260.02 582.95 C229.88 582.26 229.88 582.26 217.18 581.87 C193.78 581.15 170.4 580.93 147 580.91 C142.76 580.9 138.53 580.89 134.3 580.87 C91.62 580.64 49.21 582.4 7.42 591.66 C2.56 592.71 -0.54 593.14 -5.48 592.15 C-5.87 589.19 -6.24 586.23 -6.61 583.27 C-6.82 581.62 -7.03 579.98 -7.24 578.28 C-7.32 576.92 -7.4 575.55 -7.48 574.15 C-4.8 571.46 -2.56 571.35 1.14 570.52 C19.57 565.76 34.37 556.3 44.52 540.15 C63.52 506.06 62.83 464.75 62.77 426.79 C62.78 423.63 62.78 420.47 62.79 417.3 C62.79 408.79 62.79 400.28 62.78 391.77 C62.78 382.82 62.78 373.86 62.79 364.91 C62.79 349.88 62.79 334.85 62.78 319.81 C62.77 302.5 62.77 285.18 62.78 267.87 C62.79 252.93 62.79 238 62.79 223.07 C62.78 214.18 62.78 205.29 62.79 196.4 C62.79 188.03 62.79 179.67 62.78 171.31 C62.78 168.26 62.78 165.21 62.78 162.16 C62.9 69.39 62.9 69.39 31.52 37.02 C21.54 28.56 9.3 24.39 -3.23 21.35 C-4.3 20.95 -5.38 20.56 -6.48 20.15 C-7.58 15.75 -7.24 12.93 -6.61 8.46 C-6.43 7.12 -6.24 5.77 -6.05 4.39 C-5.31 0.17 -5.31 0.17 0 0 Z "/></symbol></svg>
 <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#14201e;color:#efe9dc;font:18px/1.5 Georgia,serif"><p>Lucy Lu is a creative engineer studying self-report and honesty in language models, and a former 3D animator.<br><a style="color:#f2d98c" href="text/">Read the text version</a> &middot; <a style="color:#f2d98c" href="cv/">CV</a> &middot; <a style="color:#f2d98c" href="apps/">Apps</a></p></div></noscript>
 <canvas id="bg"></canvas>
 <div id="stage"></div>
@@ -291,7 +337,7 @@
 <div class="veil" id="fade"></div>
 
 <header class="top">
-  <div class="brand"><span class="mark" id="brandMark">L</span><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">- Creative Engineer</span></div>
+  <div class="brand"><span class="mark" id="brandMark" aria-hidden="true"><svg><use href="#ll"/></svg></span><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">- Creative Engineer</span></div>
   <div class="crumb">Personal website</div>
   <div class="spacer"></div>
   <div class="seg" id="timeSeg" role="group" aria-label="Time of day">
@@ -456,9 +502,17 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 } catch (e) {
   document.getElementById('fallback').style.display = 'grid';
+  document.getElementById('loader').classList.add('done');
   throw e;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Resolution: up to 1.5 device pixels per CSS pixel (2 with ?hq). With antialiasing on, 1.5 looks the
+// same as 2 but draws ~44% fewer pixels. adaptRes() below steps it down when frames run long.
+const RES = (() => {
+  const q = new URLSearchParams(location.search), dpr = devicePixelRatio || 1;
+  const max = q.has('hq') ? Math.min(dpr, 2) : Math.min(dpr, 1.5);
+  return { max, min: Math.min(max, dpr > 1 ? 1 : 0.75), cur: max, fixed: q.has('hq'), acc: 0, n: 0, calm: 0, wait: 0 };
+})();
+renderer.setPixelRatio(RES.cur);
 renderer.setClearColor(0x000000, 0);
 renderer.autoClear = false;
 renderer.shadowMap.enabled = true;
@@ -2179,7 +2233,6 @@ function renderReflection(cam = camera, planeY = SEA_Y, fp = false) {
 const $ = id => document.getElementById(id);
 const hint = $('hint'), angleTag = $('angle'), underEl = $('under'), tintEl = $('tint'), fadeEl = $('fade');
 $('brandName').textContent = SITE.name; $('brandRole').textContent = SITE.role;
-$('brandMark').textContent = SITE.name.trim()[0] || '◬';
 const N = SITE.chapters.length;
 const chapNav = $('chapters');
 SITE.chapters.forEach((c, i) => {
@@ -2519,7 +2572,7 @@ function resize() {
   const db = renderer.getDrawingBufferSize(new THREE.Vector2());
   seaU.uScreen.value.copy(db); reflRT.setSize(Math.ceil(db.x / 2), Math.ceil(db.y / 2));
   bg.width = Math.ceil(innerWidth / 3); bg.height = Math.ceil(innerHeight / 3);
-  const d = Math.min(devicePixelRatio, 2); fx.width = innerWidth * d; fx.height = innerHeight * d;
+  const d = RES.cur; fx.width = Math.ceil(innerWidth * d); fx.height = Math.ceil(innerHeight * d);
 }
 addEventListener('resize', resize); resize();
 
@@ -2542,7 +2595,7 @@ function drawBg(t) {
   bctx.fillStyle = vg; bctx.fillRect(0, 0, w, h);
 }
 function drawFx(t) {
-  const w = fx.width, h = fx.height, d = Math.min(devicePixelRatio, 2);
+  const w = fx.width, h = fx.height, d = RES.cur;
   fctx.clearRect(0, 0, w, h);
   if (cur.rain > 0.02) {
     fctx.strokeStyle = `rgba(225,236,238,${(0.3 * cur.rain).toFixed(3)})`; fctx.lineWidth = d;
@@ -2932,9 +2985,29 @@ document.querySelectorAll('#skinSeg button').forEach(b => b.addEventListener('cl
 // ─────────────────────────────────────────────────────────────
 //  Main loop
 // ─────────────────────────────────────────────────────────────
+// Adaptive resolution: averages frame time over a second; below ~40 fps it drops a quarter step of
+// pixel ratio, and after three smooth seconds (above ~55 fps) it climbs back toward RES.max.
+function adaptRes(rawDt) {
+  if (RES.fixed || rawDt > 1) return;   // ignore the gap after a tab switch
+  if (RES.wait > 0) { RES.wait -= rawDt; return; }
+  RES.acc += rawDt; RES.n++;
+  if (RES.acc < 1) return;
+  const avg = RES.acc / RES.n; RES.acc = 0; RES.n = 0;
+  let next = RES.cur;
+  if (avg > 1 / 40) { next = Math.max(RES.min, RES.cur - 0.25); RES.calm = 0; }
+  else if (avg < 1 / 55 && ++RES.calm >= 3) { next = Math.min(RES.max, RES.cur + 0.25); RES.calm = 0; }
+  if (next !== RES.cur) { RES.cur = next; renderer.setPixelRatio(next); resize(); RES.wait = 0.5; }
+}
+
+// Loader: hidden once two frames have drawn, so the scene is on screen before the LL drains away.
+const loaderEl = document.getElementById('loader');
+let framesDrawn = 0;
+function hideLoader() { loaderEl.classList.add('done'); loaderEl.setAttribute('aria-hidden', 'true'); RES.wait = 2; }
+
 let last = performance.now() / 1000;
 function frame(nowMs) {
-  const now = nowMs / 1000, dt = Math.min(0.05, now - last); last = now;
+  const now = nowMs / 1000, rawDt = now - last, dt = Math.min(0.05, rawDt); last = now;
+  if (framesDrawn > 2) adaptRes(rawDt);
   if (!qs.has('freeze')) simT += dt * (reduceMotion ? 0.6 : 1);
   uTime.value = simT;
   updatePalette(dt);
@@ -2979,9 +3052,22 @@ function frame(nowMs) {
     drawFx(simT);
   }
   updateAmbience(dt, fpOn);
+  if (++framesDrawn === 2) hideLoader();
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// Compile the scene's shaders before the first frame. Where the browser supports
+// KHR_parallel_shader_compile this happens off the main thread, so the page doesn't freeze on its first
+// frame (on Windows, where shaders go through ANGLE to Direct3D, that freeze can be seconds). Both the
+// screen and the reflection target are warmed, since they need different shader variants.
+async function warmShaders() {
+  if (!renderer.compileAsync) return;
+  camera.layers.enableAll();
+  renderer.setRenderTarget(reflRT); const toTarget = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null); const toScreen = renderer.compileAsync(scene, camera);
+  const clouds = renderer.compileAsync(cloudScene, camera);
+  await Promise.race([Promise.all([toTarget, toScreen, clouds]), new Promise(ok => setTimeout(ok, 6000))]);
+}
+warmShaders().catch(() => {}).finally(() => { last = performance.now() / 1000; requestAnimationFrame(frame); });
 window.__iso = { ink, dither, setSkin, HB, seaU, tapAt, reflRT, renderer, uPT, uPTY, lv0, amb, gullCall, sfx, splashdown, updateAmbience, fpCam, uReflOn, state, setTime, setMode, goChapter, goView, D, aim, tween, updateTween, timing: { SETTLE, ROUTE, TIP, FALL } };
 </script>
 </body>
