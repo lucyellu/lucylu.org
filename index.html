@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucy Lu - Personal Website</title>
-<meta name="description" content="Lucy Lu is a 3D animator and software developer. Credits on Beat Bugs and Little Charmers, three released games, and web apps including a private offline genome comparison.">
+<meta name="description" content="Lucy Lu is a creative engineer running small, careful experiments on language models (AI honesty with health information, model self-report, clinical prediction), with a background in biology and 3D animation.">
 <link rel="canonical" href="https://lucylu.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucy Lu">
 <meta property="og:title" content="Lucy Lu - Personal Website">
-<meta property="og:description" content="Lucy Lu is a 3D animator and software developer. Credits on Beat Bugs and Little Charmers, three released games, and web apps including a private offline genome comparison.">
+<meta property="og:description" content="Lucy Lu is a creative engineer running small, careful experiments on language models (AI honesty with health information, model self-report, clinical prediction), with a background in biology and 3D animation.">
 <meta property="og:url" content="https://lucylu.org/">
 <meta property="og:image" content="https://lucylu.org/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lucy Lu - Personal Website">
-<meta name="twitter:description" content="Lucy Lu is a 3D animator and software developer. Credits on Beat Bugs and Little Charmers, three released games, and web apps including a private offline genome comparison.">
+<meta name="twitter:description" content="Lucy Lu is a creative engineer running small, careful experiments on language models (AI honesty with health information, model self-report, clinical prediction), with a background in biology and 3D animation.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "3D animator and software developer", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -350,8 +350,9 @@ const SITE = {
   name: 'Lucy Lu',
   role: '- Creative Engineer',
   chapters: [
-    { title: 'Hello', body: 'I’m a 3D animator and software developer. I animated on Beat Bugs (Netflix) and Little Charmers (Nick Jr., Treehouse TV), founded Paperbox Studio, a design studio that also released three iPad games, and now build web applications and interactive 3D. Studied biology at the University of Alberta and 3D animation at Vancouver Film School.',
-      links: [{ label: 'Beat Bugs', href: 'https://www.imdb.com/title/tt4716268/', embed: 'https://youtu.be/K_Ev_Es7onw' },
+    { title: 'Hello', body: 'I’m a creative engineer. I run small, careful experiments on language models, about honesty with health information, self-report and clinical prediction, and I build the tools to read the results. Before that I studied biology at the University of Alberta, animated on Beat Bugs (Netflix) and Little Charmers at Atomic Cartoons, and shipped three iPad games with Paperbox Studio.',
+      links: [{ label: 'Research', href: 'research/' },
+              { label: 'Beat Bugs', href: 'https://www.imdb.com/title/tt4716268/', embed: 'https://youtu.be/K_Ev_Es7onw' },
               { label: 'Little Charmers', href: 'https://tv.apple.com/ca/show/little-charmers/umc.cmc.42f7s22iilj9baf1briddwzu8', embed: 'https://youtu.be/3yhwtlq6M1Y' },
               { label: 'Freelance reel', href: 'https://vimeo.com/lucylu' },
               { label: 'CV', href: 'cv/', embed: 'cv/', kind: 'doc' }],
@@ -363,20 +364,23 @@ const SITE = {
               { label: 'Starbreaker', href: 'apps/#starbreaker', embed: 'https://youtu.be/ELOKL_uuzIE' },
               { label: 'Lunescape', href: 'apps/#lunescape', embed: 'https://youtu.be/8Jjn_P_nJzQ' }],
       view: { yaw: 0.42, pitch: 0.06 } },
-    { title: 'Writing', body: 'Lately: building a DIY scanner for the Herculaneum scrolls and reading the people who tried before us, the Rosetta Stone read as engineering rather than metaphor, the Geminids as a yearly delivery of space dust we barely measure, and a slider that rewrites any article at your reading level.',
-      links: [{ label: 'Scroll World', href: 'writing/its-a-scroll-world-after-all/' },
-              { label: 'Rosetta Stone', href: 'writing/rosetta-stone-architecture-as-language/' },
-              { label: 'The Geminids', href: 'writing/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/' },
-              { label: 'Reading Level Slider', href: 'writing/reading-level-slider/' },
+    { title: 'Writing', body: 'Lately: why sepsis, a leading cause of death, is missing from the usual lists; AI read as money rather than as a Ring; what it will mean when machines start getting dressed; and a DIY scanner for the Herculaneum scrolls.',
+      links: [{ label: 'Sepsis', href: 'writing/sepsis-the-missing-killer/' },
+              { label: 'Meditations on Mammon', href: 'writing/meditations-on-mammon/' },
+              { label: 'When They Get Dressed', href: 'writing/well-know-when-they-get-dressed/' },
+              { label: 'Scroll World', href: 'writing/its-a-scroll-world-after-all/' },
               { label: 'All posts', href: 'writing/' }],
       view: { yaw: -0.25, pitch: 0.48, zoom: 1.32 } },
-    { title: 'Math', body: 'On the Prime Pairs, with Suqin Ao: a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach’s. Loops that almost close, one prime at a time.',
-      links: [{ label: 'Read the paper', href: 'writing/study-of-prime-pairs-paper/' },
-              { label: 'Colab', href: 'https://colab.research.google.com/drive/1rCmKD5afjBGVD_aEKufKGqePYt_Jmh0w?usp=sharing' },
-              { label: 'Code on GitHub', href: 'https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers' }],
+    { title: 'Research', body: 'Small studies with the code and every transcript published. Some models will write a user’s made-up side effect onto a medication list as fact. A model’s self-report follows what it is told about its hardware, not what is happening to it. Next: sepsis early warning, post-trained.',
+      links: [{ label: 'All research', href: 'research/' },
+              { label: 'Where Did You Hear That?', href: 'writing/where-did-you-hear-that/' },
+              { label: 'Heatloop', href: 'writing/heatloop/' },
+              { label: 'ARC-AGI viewers', href: 'apps/#arc-agi2-viewer' },
+              { label: 'Prime pairs (math)', href: 'writing/study-of-prime-pairs-paper/' }],
       view: { yaw: -0.3, pitch: -0.25 } },
     { title: 'Contact', body: '',
       links: [{ label: 'Email', href: '#message', form: true },
+              { label: ['hello', 'lucylu.org'].join('@'), href: 'mailto:' + ['hello', 'lucylu.org'].join('@') },
               { label: 'GitHub', href: 'https://github.com/lucyellu', profile: 'lucyellu' },
               { label: 'Instagram', href: 'https://instagram.com/lucyellu', profile: '@lucyellu' },
               { label: 'YouTube', href: 'https://www.youtube.com/@lucyxlu', profile: '@lucyxlu' },

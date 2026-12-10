@@ -1,14 +1,14 @@
 # lucylu.org
 
-The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is an interactive 3D scene (also kept at `3d.html`) built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `apps/`, `cv/`, `text/` (a plain-text version) and `writing/`.
+The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is an interactive 3D scene (also kept at `3d.html`) built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `research/` (the plain page to link in applications), `apps/`, `cv/`, `text/` (a plain-text version) and `writing/`.
 
 ## Sections
 
-1. **Hello:** 3D animation work on Beat Bugs (Netflix) and Little Charmers (Nick Jr., Treehouse TV)
+1. **Hello:** who I am now, with links to research, the CV and the animation work
 2. **Apps:** links to the app store at `apps/`
 3. **Writing:** recent posts from lulucy.org
-4. **Math:** *On the Prime Pairs*, with Suqin Ao
-5. **Contact:** email form, GitHub, YouTube, X, Instagram, LinkedIn
+4. **Research:** the studies (memory-pilot, Heatloop), ARC-AGI tools and *On the Prime Pairs*
+5. **Contact:** email form and address, GitHub, YouTube, X, Instagram, LinkedIn
 
 ## Controls
 
