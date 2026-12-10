@@ -232,11 +232,11 @@
     .pip.big { left: 8px !important; top: 8px !important; right: 8px; bottom: 8px; }
   }
 
-  /* ── Ink skin: ink on laid paper. The scene is redrawn by ink.js; this restyles everything around it. ── */
+  /* ── Ink skin: ink on laid paper. The scene is redrawn by ink.js; this recolours everything around it.
+        Only colours change: fonts, sizes and the rounded shapes stay as in Colour, so nothing moves when the style switches. ── */
   html:has(body.skin-ink) { background: #ece2cc !important; }
   body.skin-ink { --ink: #2a2019; --ink-dim: rgba(42, 32, 25, .74); --pill: rgba(239, 230, 210, .82); --pill-line: rgba(42, 32, 25, .38);
-    --accent: #2a2019; --accent-ink: #efe6d2; --rubric: #8c2f1f;
-    font-family: "EB Garamond", Georgia, serif; -webkit-font-smoothing: auto; }
+    --accent: #2a2019; --accent-ink: #efe6d2; --rubric: #8c2f1f; }
   body.skin-ink #bg, body.skin-ink #fx, body.skin-ink #under { display: none; }
   body.skin-ink #fade { background: #ece2cc; }
   body.skin-ink #tint { background: radial-gradient(ellipse at center, rgba(60,40,20,0) 40%, rgba(60,40,20,.35) 100%); }
@@ -245,41 +245,36 @@
   /* the card sits in a clearing of bare paper, like a cartouche on an old map */
   body.skin-ink[data-time] .card::before { opacity: 1;
     background: radial-gradient(closest-side at 50% 55%, rgba(236,226,204,.96), rgba(236,226,204,.88) 55%, rgba(236,226,204,.4) 82%, rgba(236,226,204,0)); }
-  body.skin-ink .brand { font-family: "IM Fell English SC", "EB Garamond", serif; font-size: 15px; letter-spacing: .16em; text-transform: none; }
-  body.skin-ink .brand b { font-weight: 400; }
-  body.skin-ink[data-time] .brand .mark { background: none; border: 1px solid var(--ink); box-shadow: 0 0 0 2px #ece2cc, 0 0 0 3px var(--ink);
-    font-family: "IM Fell English", serif; font-style: italic; font-size: 18px; color: var(--rubric); }
-  body.skin-ink .crumb { font-family: "IM Fell English SC", serif; font-size: 14px; letter-spacing: .14em; text-transform: none; border-left-color: var(--pill-line); }
-  body.skin-ink .seg, body.skin-ink .pill, body.skin-ink .chapters, body.skin-ink .angle {
-    background: var(--pill); border: 1px solid var(--pill-line); border-radius: 2px; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink);
-    box-shadow: inset 0 0 0 2px #efe6d2, inset 0 0 0 3px rgba(42,32,25,.16); }
-  body.skin-ink .seg button, body.skin-ink .pill, body.skin-ink a.pill, body.skin-ink .chapters button {
-    color: var(--ink-dim); border-radius: 1px; font-family: "EB Garamond", serif; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
-  body.skin-ink .seg button:hover, body.skin-ink .pill:hover, body.skin-ink .chapters button:hover, body.skin-ink .chapters button[aria-current="true"] { color: var(--ink); }
-  body.skin-ink .seg button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); font-weight: 500; font-style: italic; }
+  body.skin-ink[data-time] .brand .mark { background: none; border-color: var(--ink); color: var(--rubric); }
+  body.skin-ink .crumb { border-left-color: var(--pill-line); }
+  body.skin-ink :is(.seg, .pill, .chapters, .angle) { background: var(--pill); border-color: var(--pill-line); color: var(--ink);
+    backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.skin-ink :is(.seg button, .pill, a.pill, .chapters button) { color: var(--ink-dim); }
+  body.skin-ink :is(.seg button:hover, .pill:hover, .chapters button:hover, .chapters button[aria-current="true"]) { color: var(--ink); }
+  body.skin-ink .seg button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); }
   body.skin-ink #soundBtn[aria-pressed="true"] { color: var(--ink); }
-  body.skin-ink .chapters button span { font-family: "IM Fell English", serif; font-style: italic; color: var(--rubric); opacity: 1; }
-  body.skin-ink .chapters button[aria-current="true"]::after { height: 1px; border-radius: 0; background: var(--ink); left: 20px; right: 20px; }
-  body.skin-ink .kicker { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 14px; letter-spacing: .18em; color: var(--rubric); }
+  body.skin-ink .chapters button span { color: var(--rubric); opacity: 1; }
+  body.skin-ink .chapters button[aria-current="true"]::after { background: var(--ink); }
+  body.skin-ink .kicker { color: var(--rubric); }
   body.skin-ink .kicker .line { background: var(--rubric); }
-  body.skin-ink .card h1 { font-family: "IM Fell English", "EB Garamond", serif; font-weight: 400; letter-spacing: 0; color: var(--ink); }
-  body.skin-ink .card p { font-size: 18px; line-height: 1.55; color: var(--ink); }
-  body.skin-ink[data-time] .card a, body.skin-ink .card .tiles-toggle { background: transparent; color: var(--ink); border: 1px solid var(--ink-dim); border-radius: 1px;
-    font-family: "EB Garamond", serif; font-size: 15px; font-weight: 500; padding: 6px 12px; }
+  body.skin-ink :is(.card h1, .card p) { color: var(--ink); }
+  body.skin-ink[data-time] :is(.card a, .card .tiles-toggle) { background: transparent; color: var(--ink); border-color: var(--ink-dim); }
   body.skin-ink[data-time] :is(.card a, .card .tiles-toggle):hover { background: var(--ink); color: var(--accent-ink); }
-  body.skin-ink .hint, body.skin-ink .textlink { font-family: "EB Garamond", serif; font-style: italic; font-size: 15px; }
-  body.skin-ink .angle { font-family: "IM Fell English SC", serif; font-size: 13px; letter-spacing: .12em; text-transform: none; }
-  body.skin-ink .pip, body.skin-ink .tile { background: rgba(239,230,210,.97); color: var(--ink); border: 1px solid var(--pill-line); border-radius: 2px;
+  body.skin-ink :is(.pip, .tile) { background: rgba(239,230,210,.97); color: var(--ink); border-color: var(--pill-line);
     box-shadow: 0 1px 0 rgba(42,32,25,.15), 0 14px 40px rgba(60,40,20,.22); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  body.skin-ink .pip-bar button, body.skin-ink .pip-bar a, body.skin-ink .pip-bar a#pipOut, body.skin-ink .tile .x { color: var(--ink-dim); }
+  body.skin-ink :is(.pip-bar button, .pip-bar a, .pip-bar a#pipOut, .tile .x) { color: var(--ink-dim); }
   body.skin-ink .pip-bar a#pipOut { background: rgba(42,32,25,.08); }
   body.skin-ink :is(.pip-bar button, .pip-bar a, .tile .x):hover { background: rgba(42,32,25,.1); color: var(--ink); }
   body.skin-ink :is(.tile span, .pip-profile span, .pip-status, .pip-form label) { color: var(--ink-dim); }
-  body.skin-ink :is(.tile .mono, .pip-profile .mono) { background: none; color: var(--rubric); border: 1px solid var(--ink); font-family: "IM Fell English", serif; font-style: italic; }
+  body.skin-ink :is(.tile .mono, .pip-profile .mono) { background: none; color: var(--rubric); border-color: var(--ink); }
   body.skin-ink .tile .go { color: var(--rubric); }
-  body.skin-ink :is(.pip-form input, .pip-form textarea) { color: var(--ink); background: rgba(255,250,238,.6); border: 1px solid var(--pill-line); border-radius: 1px; }
-  body.skin-ink :is(.pip-profile a, .pip-form button[type="submit"]) { border-radius: 1px; }
-  @media (max-width: 760px) { body.skin-ink .seg button { font-size: 13px; } }
+  body.skin-ink :is(.pip-form input, .pip-form textarea) { color: var(--ink); background: rgba(255,250,238,.6); border-color: var(--pill-line); }
+
+  /* ── Dither skin: the scene is printed by dither.js; the interface stays exactly as in Colour. ── */
+  body.skin-dither #bg, body.skin-dither #fx, body.skin-dither #under { display: none; }
+  /* light text over the busy screen at Dusk, Rain and Night: a dark clearing behind the card, as Sunrise has a light one */
+  body.skin-dither:not([data-time="day"]) .card::before { opacity: 1;
+    background: radial-gradient(closest-side at 50% 55%, rgba(14,13,22,.72), rgba(14,13,22,.55) 50%, rgba(14,13,22,.2) 78%, rgba(14,13,22,0)); }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -300,7 +295,7 @@
     <button data-time="day" aria-pressed="true">Sunrise</button><button data-time="dusk">Dusk</button><button data-time="rain">Rain</button><button data-time="night">Night</button>
   </div>
   <div class="seg" id="skinSeg" role="group" aria-label="Drawing style">
-    <button data-skin="color" aria-pressed="true">Colour</button><button data-skin="ink">Etching</button><button data-skin="map">Map</button>
+    <button data-skin="color" aria-pressed="true">Colour</button><button data-skin="ink">Etching</button><button data-skin="dither">Dither</button>
   </div>
   <div class="seg" id="modeSeg" role="group" aria-label="Camera mode">
     <button data-mode="still" aria-pressed="true">Still</button><button data-mode="ride">Ride</button><button data-mode="fp">First person</button>
@@ -341,6 +336,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createInk } from './ink.js';
+import { createDither } from './dither.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Site content: edit this block to make it yours.
@@ -417,19 +413,19 @@ const PALETTES = {
   // Sunrise: low gold sun from the left, lavender shade, a peach horizon and a glitter path on the sea
   day:   { bgTop: '#9fb3d4', bgBot: '#f6c7a0', bokeh: ['#ffe2c4', '#f7b98e', '#c9d3ec', '#fff1dc'], stone: '#e9dccb', rim: '#f2e6d6', creature: '#ea7158',
            water: '#7f9fb4', waterDeep: '#4d6a83', foam: '#fff4ea', sun: '#ffc28a', sunI: 2.1, sky: '#f4d6c4', ground: '#5d6a8a', hemiI: 1.0, haze: '#e7cfc4', night: 0.22,
-           sea: '#7d98b0', seaDeep: '#46617e', seaFog: '#c4bfd6', seaFog2: '#ffcf9c', rain: 0, puffs: 0, dawn: 1, sunDir: [-0.66, 0.5, 0.56] },
+           sea: '#7d98b0', seaDeep: '#46617e', seaFog: '#c4bfd6', seaFog2: '#ffcf9c', rain: 0, puffs: 0, dawn: 1, tint: 0, sunDir: [-0.66, 0.5, 0.56] },
   dusk:  { bgTop: '#5b7671', bgBot: '#3e5653', bokeh: ['#7f9a92', '#a8b8a4', '#f2d9a0', '#5d7a74'], stone: '#a9b0a3', rim: '#bdc2b4', creature: '#e0705a',
            water: '#4f8a82', waterDeep: '#2b5652', foam: '#dcefe8', sun: '#ffe1c0', sunI: 1.55, sky: '#c4d8d1', ground: '#3a4b47', hemiI: 1.2, haze: '#4f6b67', night: 0.85,
-           sea: '#4b6a65', seaDeep: '#304b47', seaFog: '#5b7671', seaFog2: '#5b7671', rain: 0, puffs: 1, dawn: 0, sunDir: [0.35, 1, 0.72] },
+           sea: '#4b6a65', seaDeep: '#304b47', seaFog: '#5b7671', seaFog2: '#5b7671', rain: 0, puffs: 1, dawn: 0, tint: 1, sunDir: [0.35, 1, 0.72] },
   rain:  { bgTop: '#8c9d9a', bgBot: '#6f817e', bokeh: ['#a9b7b4', '#c9d3d0', '#f1e3c0', '#8a9c98'], stone: '#adb3ab', rim: '#c1c5bb', creature: '#d96c57',
            water: '#5c847e', waterDeep: '#3b5c58', foam: '#e3eeea', sun: '#eef2f2', sunI: 0.65, sky: '#d2dcda', ground: '#56635f', hemiI: 1.45, haze: '#8c9d9a', night: 0.5,
-           sea: '#6a7f7b', seaDeep: '#4a5e5b', seaFog: '#8c9d9a', seaFog2: '#8c9d9a', rain: 1, puffs: 0, dawn: 0, sunDir: [0.35, 1, 0.72] },
+           sea: '#6a7f7b', seaDeep: '#4a5e5b', seaFog: '#8c9d9a', seaFog2: '#8c9d9a', rain: 1, puffs: 0, dawn: 0, tint: 0, sunDir: [0.35, 1, 0.72] },
   night: { bgTop: '#102030', bgBot: '#16293a', bokeh: ['#2e4b8a', '#f6c86b', '#3b6aa6', '#8a7cff'], stone: '#6f7d88', rim: '#84919b', creature: '#cf6450',
            water: '#285668', waterDeep: '#12313e', foam: '#b9e3f0', sun: '#9fb3ff', sunI: 0.5, sky: '#4c6a8a', ground: '#101a24', hemiI: 0.8, haze: '#18234a', night: 1,
-           sea: '#1b3341', seaDeep: '#0e202d', seaFog: '#14283a', seaFog2: '#14283a', rain: 0, puffs: 0, dawn: 0, sunDir: [0.35, 1, 0.72] },
+           sea: '#1b3341', seaDeep: '#0e202d', seaFog: '#14283a', seaFog2: '#14283a', rain: 0, puffs: 0, dawn: 0, tint: 0, sunDir: [0.35, 1, 0.72] },
 };
 const COLOR_KEYS = ['bgTop', 'bgBot', 'stone', 'rim', 'creature', 'water', 'waterDeep', 'foam', 'sun', 'sky', 'ground', 'haze', 'sea', 'seaDeep', 'seaFog', 'seaFog2'];
-const NUM_KEYS = ['sunI', 'hemiI', 'night', 'rain', 'puffs', 'dawn'];
+const NUM_KEYS = ['sunI', 'hemiI', 'night', 'rain', 'puffs', 'dawn', 'tint'];   // tint: the printed styles take colour (Dusk)
 function toPalette(p) {
   const o = {};
   for (const k of COLOR_KEYS) o[k] = new THREE.Color(p[k]);
@@ -2902,15 +2898,21 @@ $('links').addEventListener('click', e => { if (e.target.closest('a')) ui.tap();
 addEventListener('visibilitychange', () => { if (amb.ctx && !document.hidden && soundOn) amb.ctx.resume().catch(() => {}); });
 
 // ─────────────────────────────────────────────────────────────
-//  Drawing style: Colour (the painted scene), Etching (ink on paper), Map (ink over a thin wash)
+//  Drawing style: Colour (the painted scene), Etching (ink on paper), Dither (a two-tone screen print;
+//  ?pattern=cross|dots|bayer8|bayer4|noise picks the screen). At Dusk both printed styles take colour:
+//  the etching gets a watercolour wash (the old Map style) and the dither prints in colour.
 // ─────────────────────────────────────────────────────────────
 const ink = createInk(THREE, renderer);
-const SKINS = ['color', 'ink', 'map'];
+const dither = createDither(THREE, renderer);
+if (qs.get('pattern')) dither.pattern = qs.get('pattern');
+const SKINS = ['color', 'ink', 'dither'];
 function setSkin(name, remember) {
+  if (name === 'map') name = 'ink';   // Map is now the etching at Dusk
   if (!SKINS.includes(name)) name = 'color';
-  ink.on = name !== 'color';
-  ink.wash = name === 'map' ? 0.5 : 0;
-  document.body.classList.toggle('skin-ink', ink.on);
+  ink.on = name === 'ink';
+  dither.on = name === 'dither';
+  document.body.classList.toggle('skin-ink', ink.on);   // the paper interface goes with the etching
+  document.body.classList.toggle('skin-dither', dither.on);
   document.body.dataset.skin = name;
   document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === name ? 'true' : 'false'));
   if (remember) try { localStorage.setItem('lucylu.skin', name); } catch (e) {}
@@ -2948,7 +2950,8 @@ function frame(nowMs) {
   if (!fpOn) renderReflection();
   else renderReflection(fpCam, YW + L * Math.floor((fpEye.y - YW - 0.05) / L), true);   // the water level just below the eye
   renderer.shadowMap.needsUpdate = true;
-  if (ink.on) ink.begin();
+  const post = ink.on ? ink : dither.on ? dither : null;
+  if (post) post.begin();
   renderer.clear();
   if (fpOn) {
     renderer.render(scene, fpCam);
@@ -2960,8 +2963,8 @@ function frame(nowMs) {
     camera.layers.enableAll(); camera.layers.disable(PRIME); renderer.render(scene, camera);
   }
   if (!fpOn && (cur.rain > 0.01 || cur.puffs > 0.01)) { camera.layers.set(0); renderer.render(cloudScene, camera); }
-  if (ink.on) {
-    ink.end(simT, cur, fpOn); lens.on = false;   // the ink pass draws its own sky, paper and rain
+  if (post) {
+    post.end(simT, cur, fpOn); lens.on = false;   // the ink and dither passes draw their own sky, paper and rain
   } else {
     // rain beads on the lens: always in first person, and over the whole still view while it rains
     if (fpOn || cur.rain > 0.02) { drawBg(simT); renderLens(dt, fpOn); } else lens.on = false;
@@ -2971,7 +2974,7 @@ function frame(nowMs) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__iso = { ink, setSkin, HB, seaU, tapAt, reflRT, renderer, uPT, uPTY, lv0, amb, gullCall, sfx, splashdown, updateAmbience, fpCam, uReflOn, state, setTime, setMode, goChapter, goView, D, aim, tween, updateTween, timing: { SETTLE, ROUTE, TIP, FALL } };
+window.__iso = { ink, dither, setSkin, HB, seaU, tapAt, reflRT, renderer, uPT, uPTY, lv0, amb, gullCall, sfx, splashdown, updateAmbience, fpCam, uReflOn, state, setTime, setMode, goChapter, goView, D, aim, tween, updateTween, timing: { SETTLE, ROUTE, TIP, FALL } };
 </script>
 </body>
 </html>

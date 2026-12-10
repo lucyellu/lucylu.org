@@ -10,7 +10,8 @@
 //   · the sky as horizontal engraved lines, thicker toward the top, solid-ish at night with stars left
 //     as bare paper; rain as short diagonal strokes
 //   · laid paper: mottling, fibres, chain lines, foxing spots and a burnt edge
-// "Map" adds a thin watercolour wash of the scene's own colours under the ink, for a Tolkien-map feel.
+// At Dusk (the palette's tint weight) a thin watercolour wash of the scene's own colours goes under the ink,
+// for a Tolkien-map feel.
 //
 // Usage: const ink = createInk(THREE, renderer);
 //        each frame: ink.begin() before the scene renders, ink.end(time, palette) after them.
@@ -182,7 +183,7 @@ export function createInk(THREE, renderer) {
         paper *= mix(vec3(1.0), vec3(1.03, 0.98, 0.92), uDusk * 0.6);
         paper = mix(paper, paper * vec3(0.86, 0.87, 0.90), uNight * 0.5);
 
-        // ── watercolour wash (Map) ──────────────────────────────
+        // ── watercolour wash (Dusk) ──────────────────────────────
         vec3 hue = pow(max(c.rgb / max(cover, 1e-3), 0.0), vec3(1.0 / 2.2));
         float hl = dot(hue, vec3(0.333));
         vec3 wash = mix(vec3(hl), hue, 1.4);                 // a little more saturated than the scene
@@ -210,7 +211,6 @@ export function createInk(THREE, renderer) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ink = {
     on: false,
-    wash: 0,
     rt,
     begin() {
       renderer.getDrawingBufferSize(db);
@@ -225,7 +225,7 @@ export function createInk(THREE, renderer) {
       u.uNight.value = cur.night || 0;
       u.uDusk.value = cur.dawn || 0;   // the warm hours
       u.uRain.value = cur.rain || 0;
-      u.uWash.value += (ink.wash - u.uWash.value) * 0.12;
+      u.uWash.value = (cur.tint || 0) * 0.5;   // the palette already eases between times of day
       u.uFirst.value = firstPerson ? 1 : 0;
       if (cur.sea) u.uSea.value.copy(cur.sea);
       renderer.setRenderTarget(null);
