@@ -41,7 +41,7 @@
 <main>
 <h1>Lucy Lu</h1>
 <p class="sub">Independent researcher · Metro Vancouver, Canada</p>
-<p><a href="https://lucylu.org/">lucylu.org</a> · <a href="https://github.com/lucyellu">GitHub</a> · <a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a> · email via the contact form on <a href="https://lucylu.org/">lucylu.org</a></p>
+<p><a href="https://lucylu.org/research/">lucylu.org/research</a> · <a href="https://github.com/lucyellu">GitHub</a> · <a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a> · <span id="mailSlot">hello at lucylu.org</span></p>
 
 <h2>Summary</h2>
 <p>I run empirical research on whether what language models say about themselves is true: whether their self-reports track their real internal state, and whether they can tell their own knowledge from claims a user put in the conversation. Biology background; self-taught in Python and ML after taking over engineering at my own computer-vision startup. Before that, a 3D animator for television.</p>
@@ -115,5 +115,11 @@
 <h2>Skills</h2>
 <p>Python (PyTorch, TensorFlow; Anthropic, OpenAI and OpenRouter APIs; openFDA), evaluation design and statistics (permutation tests, Fisher's exact, inter-rater agreement), computer vision (ONNX), TypeScript, React, Node, Three.js and WebGL, Unity (C#), SQLite Wasm; Claude Code. Maya and character animation. Languages: English, Chinese.</p>
 </main>
+<script>
+  // address assembled here so it isn't sitting in the HTML for scrapers
+  var at = ['hello', 'lucylu.org'].join('@'), a = document.createElement('a');
+  a.href = 'mailto:' + at; a.textContent = at;
+  document.getElementById('mailSlot').replaceWith(a);
+</script>
 </body>
 </html>
