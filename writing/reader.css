@@ -208,6 +208,27 @@ figcaption { margin-top: .7em; font-size: .78em; line-height: 1.5; color: var(--
 .colophon .home { font: 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--text-muted); }
 
 /* ---- narrow screens: one column, the rail becomes a line above each chapter ---- */
+/* Post components from Blog Studio (tables, In short, What I learned, cards...), set in ink on paper.
+   Scoped under .body so they win over the studio's neutral defaults on the page. */
+.body table { border-collapse: collapse; width: 100%; margin: 1.6em 0; font: .78em/1.45 var(--font-mono); }
+.body th, .body td { text-align: left; padding: .55em .7em; border-bottom: 1px solid var(--border); vertical-align: top; }
+.body thead th { border-bottom: 1px solid var(--border-strong); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-size: .9em; color: var(--text-muted); }
+.body .tldr, .body .learned, .body .eq { background: var(--bg-elevated); border: 0; border-left: 2px solid var(--accent); border-radius: 0; font: .86em/1.55 var(--font-body); }
+.body .learned h3 { font: 500 .72em/1.4 var(--font-mono); letter-spacing: .14em; color: var(--accent); opacity: 1; }
+.body .eq { font: .8em/1.6 var(--font-mono); }
+.body .from, .body .thanks, .body .series, .body .note, .body .sub { font-family: var(--font-body); color: var(--text-muted); opacity: 1; }
+.body .from { border-left: 1px solid var(--border-strong); font-size: .86em; }
+.body .thanks { font-size: .86em; }
+.body .series { border-top: 1px solid var(--border); font-size: .86em; }
+.body .big { font: 400 3.2em/1 var(--font-display); color: var(--accent); }
+.body .big + p { font: .82em/1.45 var(--font-mono); color: var(--text-muted); opacity: 1; }
+.body .cards { font: .72em/1.3 var(--font-mono); }
+.body .cards div { border: 1px solid var(--border-strong); border-radius: 0; background: var(--bg-elevated); }
+.body .cards b { font: 400 2em/1.1 var(--font-display); color: var(--text); }
+.masthead-meta .kicker { font-family: inherit; font-size: inherit; line-height: inherit; opacity: 1; }
+.masthead-meta .date-chain { background: none; border: 0; padding: 0; margin: 0; font: inherit; display: inline-flex; }
+.masthead-meta .chain-node.is-head .chain-dot { background: var(--accent); box-shadow: none; }
+
 @media (max-width: 860px) {
   :root { --gap: 0px; }
   .masthead, .chapter, .colophon { grid-template-columns: minmax(0, 1fr); }

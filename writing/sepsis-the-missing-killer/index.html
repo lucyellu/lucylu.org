@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,72 +16,103 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/writing/reader.css">
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.55 Georgia, "Times New Roman", serif; }
-  h1 { font-size: 1.6em; margin: .2em 0 .2em; }
-  h2 { font-size: 1.15em; margin: 1.6em 0 .3em; }
-  img { max-width: 100%; height: auto; }
-  blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #8884; }
-  .note { font-size: .9em; opacity: .75; }
-  figure { margin: 1.5em 0; }
-  figure img, figure video { width: 100%; height: auto; display: block; border-radius: 4px; }
-  figcaption { font-size: .75em; opacity: .75; margin-top: .4em; }
-  .pair, .trio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .trio { grid-template-columns: 1fr 1fr 1fr; }
-  .pair > figcaption, .trio > figcaption { grid-column: 1 / -1; }
-  .narrow img { max-width: 420px; margin: 0 auto; }
-  .sub { font-style: italic; opacity: .75; }
-  table { border-collapse: collapse; width: 100%; font-size: .85em; margin: 1.2em 0; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8884; }
-  blockquote cite { display: block; font-size: .75em; font-style: normal; margin-top: .3em; }
-  .kicker { font:13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:0 0 10px; }
-  .tldr { background:rgba(128,128,128,.12); border-left:3px solid rgba(128,128,128,.5); padding:14px 18px; margin:0 0 32px; font:16px/1.55 system-ui, sans-serif; }
-  .tldr ul { margin:6px 0 0; padding-left:20px; }
-  .learned { background:rgba(128,128,128,.12); border-radius:8px; padding:18px 22px 6px; margin:40px 0 0; font:16px/1.55 system-ui, sans-serif; }
-  .learned h3 { font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; opacity:.8; }
-  .learned ul { padding-left:20px; }
-  .pix img { image-rendering:pixelated; }
-  .eq { font:16px/1.6 ui-monospace, Consolas, monospace; background:rgba(128,128,128,.12); border-radius:6px; padding:14px 18px; margin:20px 0; overflow-x:auto; }
-  .big { font:600 52px/1 system-ui, sans-serif; margin:24px 0 4px; }
-  .big + p { font:15px/1.45 system-ui, sans-serif; opacity:.75; }
-  .cards { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0 8px; font:14px/1.3 system-ui, sans-serif; }
-  .cards div { flex:1 1 120px; border:1px solid rgba(128,128,128,.4); border-radius:6px; padding:12px; text-align:center; }
-  .cards .hide { border-style:dashed; }
-  .cards b { display:block; font-size:22px; margin-bottom:4px; }
-  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-  tr.hl td { font-weight:600; }
-  .from { font:14px/1.5 system-ui, sans-serif; opacity:.7; border-left:2px solid rgba(128,128,128,.5); padding:2px 0 2px 12px; margin:0 0 28px; }
-  .thanks { font:14px/1.5 system-ui, sans-serif; font-style:italic; opacity:.7; margin-top:32px; }
-  .series { font:14px/1.5 system-ui, sans-serif; opacity:.75; border-top:1px solid rgba(128,128,128,.4); margin-top:48px; padding-top:16px; }
-  .date-chain { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0; margin:6px 0 22px; padding:4px 12px; background:rgba(128,128,128,.08); border:1px solid rgba(128,128,128,.2); border-radius:999px; font:12.5px/1.3 ui-monospace, Consolas, monospace; max-width:100%; }
-  .chain-node { display:inline-flex; align-items:center; gap:5px; position:relative; white-space:nowrap; padding:2px 2px; }
-  .chain-dot { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.75; flex-shrink:0; }
-  .chain-node.is-head .chain-dot { background:#2ea043; opacity:1; box-shadow:0 0 4px rgba(46,160,67,.6); }
-  .chain-date { font-weight:500; letter-spacing:-.01em; }
-  .chain-label { font-size:11px; opacity:.7; font-family:system-ui, sans-serif; text-transform:lowercase; }
-  .chain-connector { display:inline-block; width:16px; height:1.5px; background:rgba(128,128,128,.4); margin:0 6px; flex-shrink:0; position:relative; }
-  .chain-connector::after { content:""; position:absolute; right:0; top:-2.5px; width:0; height:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-left:4px solid rgba(128,128,128,.6); }
-  @media (max-width:520px) { .big { font-size:40px; } }
-  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } .trio { grid-template-columns: 1fr 1fr; } }
+.kicker { font:13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:0 0 10px; }
+.tldr { background:rgba(128,128,128,.12); border-left:3px solid rgba(128,128,128,.5); padding:14px 18px; margin:0 0 32px; font:16px/1.55 system-ui, sans-serif; }
+.tldr ul { margin:6px 0 0; padding-left:20px; }
+.learned { background:rgba(128,128,128,.12); border-radius:8px; padding:18px 22px 6px; margin:40px 0 0; font:16px/1.55 system-ui, sans-serif; }
+.learned h3 { font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; opacity:.8; }
+.learned ul { padding-left:20px; }
+.pix img { image-rendering:pixelated; }
+.eq { font:16px/1.6 ui-monospace, Consolas, monospace; background:rgba(128,128,128,.12); border-radius:6px; padding:14px 18px; margin:20px 0; overflow-x:auto; }
+.big { font:600 52px/1 system-ui, sans-serif; margin:24px 0 4px; }
+.big + p { font:15px/1.45 system-ui, sans-serif; opacity:.75; }
+.cards { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0 8px; font:14px/1.3 system-ui, sans-serif; }
+.cards div { flex:1 1 120px; border:1px solid rgba(128,128,128,.4); border-radius:6px; padding:12px; text-align:center; }
+.cards .hide { border-style:dashed; }
+.cards b { display:block; font-size:22px; margin-bottom:4px; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+tr.hl td { font-weight:600; }
+.from { font:14px/1.5 system-ui, sans-serif; opacity:.7; border-left:2px solid rgba(128,128,128,.5); padding:2px 0 2px 12px; margin:0 0 28px; }
+.thanks { font:14px/1.5 system-ui, sans-serif; font-style:italic; opacity:.7; margin-top:32px; }
+.series { font:14px/1.5 system-ui, sans-serif; opacity:.75; border-top:1px solid rgba(128,128,128,.4); margin-top:48px; padding-top:16px; }
+.date-chain { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0; margin:6px 0 22px; padding:4px 12px; background:rgba(128,128,128,.08); border:1px solid rgba(128,128,128,.2); border-radius:999px; font:12.5px/1.3 ui-monospace, Consolas, monospace; max-width:100%; }
+.chain-node { display:inline-flex; align-items:center; gap:5px; position:relative; white-space:nowrap; padding:2px 2px; }
+.chain-dot { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.75; flex-shrink:0; }
+.chain-node.is-head .chain-dot { background:#2ea043; opacity:1; box-shadow:0 0 4px rgba(46,160,67,.6); }
+.chain-date { font-weight:500; letter-spacing:-.01em; }
+.chain-label { font-size:11px; opacity:.7; font-family:system-ui, sans-serif; text-transform:lowercase; }
+.chain-connector { display:inline-block; width:16px; height:1.5px; background:rgba(128,128,128,.4); margin:0 6px; flex-shrink:0; position:relative; }
+.chain-connector::after { content:""; position:absolute; right:0; top:-2.5px; width:0; height:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-left:4px solid rgba(128,128,128,.6); }
+@media (max-width:520px) { .big { font-size:40px; } }
 </style>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/writing/reader.js" defer></script>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<p class="note"><a href="/writing/">&larr; Writing</a></p>
-<p class="kicker">Essay</p>
-<h1>Sepsis: The Leading Killer Missing From the Lists</h1>
-<p class="note">2026-12-08 · also on <a href="https://lulucy.org/post/sepsis-the-missing-killer/">lulucy.org</a></p>
-<p class="sub">It plays a part in nearly one death in three, and almost no ranking counts it</p>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/writing/">&larr; Writing</a><span class="current">Sepsis: The Leading Killer Missing From the Lists</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
+</div>
+</header>
+<nav class="toc" id="toc" aria-label="Contents" hidden>
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#s1"><span>Opening</span><span class="toc-num">I</span></a></li>
+<li><a href="#s2"><span>The counting trick</span><span class="toc-num">II</span></a></li>
+<li><a href="#s3"><span>What sepsis is</span><span class="toc-num">III</span></a></li>
+<li><a href="#s4"><span>The numbers</span><span class="toc-num">IV</span></a></li>
+<li><a href="#s5"><span>Why timing is everything</span><span class="toc-num">V</span></a></li>
+<li><a href="#s6"><span>What&#x27;s changing: software that notices sooner</span><span class="toc-num">VI</span></a></li>
+<li><a href="#s7"><span>The point</span><span class="toc-num">VII</span></a></li>
+<li><a href="#s8"><span>Sources</span><span class="toc-num">VIII</span></a></li>
+</ol>
+</nav>
+<main class="reader">
+<header class="masthead">
+<div class="masthead-meta">
+  <p class="kicker">Essay</p>
+  <p>Lucy Lu</p>
+  <p><time datetime="2026-12-08">8 December 2026</time></p>
+  <p>7 min read</p>
+  <p class="also">also on <a href="https://lulucy.org/post/sepsis-the-missing-killer/">lulucy.org</a></p>
+</div>
+<div class="masthead-title">
+  <h1>Sepsis: The Leading Killer Missing From the Lists</h1>
+  <p class="dek">It plays a part in nearly one death in three, and almost no ranking counts it</p>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Opening">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">I / VIII</span></div></aside>
+<div class="body">
 <p class="from">From the Global Burden of Disease sepsis studies, CDC guidance, and published trials of hospital sepsis alerts. Every figure links to its source.</p>
 <p>Sepsis played a part in an estimated 21.4 million deaths in 2021, about 31.5% of all deaths on Earth (<a href="https://doi.org/10.1016/S2214-109X(25)00356-0">GBD 2021 Sepsis Collaborators, 2025</a>). That is close to one death in three. Yet it appears on almost no list of the world's top killers.</p>
 <figure><img src="/writing/img/sepsis-the-missing-killer/sepsis-share-of-deaths.svg" alt="Grid of 100 squares, 31.5 filled: in 2021, 21.4 million sepsis-related deaths, 31.5% of all deaths worldwide."><figcaption>GBD 2021 Global Sepsis Collaborators, <i>Lancet Global Health</i> 2025 · global, 2021</figcaption></figure>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s2" data-label="The counting trick">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">II / VIII</span></div></aside>
+<div class="body">
 <h2>The counting trick</h2>
 <p>Sepsis is missing from the familiar lists because of how deaths are recorded. A death certificate names one <b>underlying cause</b>: the disease that started the chain, such as cancer, a stroke or pneumonia. Sepsis is usually the <b>intermediate cause</b>, the final process that actually shuts the body down.</p>
 <p>The Global Burden of Disease (GBD) study, which produces most "leading causes of death" rankings, scores 282 underlying causes and treats sepsis as intermediate, so it is not ranked at all (<a href="https://newsroom.uw.edu/news/sepsis-associated-1-5-deaths-globally">University of Washington, 2020</a>). A cancer patient whose weakened immune system lets an infection run out of control is counted as a cancer death.</p>
 <p>None of this is a cover-up. It is a bookkeeping rule. But it hides the one step in the chain that medicine can often interrupt.</p>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s3" data-label="What sepsis is">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">III / VIII</span></div></aside>
+<div class="body">
 <h2>What sepsis is</h2>
 <p>Sepsis is an infection that the body fights so hard it damages its own organs. The formal definition is organ dysfunction that can kill, caused by a dysregulated response to infection (<a href="https://pubmed.ncbi.nlm.nih.gov/26903338/">Singer et al., JAMA 2016</a>). Almost any infection can trigger it: pneumonia, a urinary tract infection, an infected cut, the flu or COVID-19 (Coronavirus Disease 2019).</p>
 <p>The worst stage is <b>septic shock</b>: blood pressure stays dangerously low even after fluids, and cells stop using oxygen properly.</p>
@@ -92,7 +123,12 @@
 <li><b>People with chronic illness or weak immunity</b>, such as diabetes, lung or kidney disease, cancer, or a recent hospital stay (<a href="https://www.cdc.gov/sepsis/what-is-sepsis.html">CDC</a>).</li>
 </ul>
 <p>Most cases do not start in hospital. Over 80% of US sepsis is already present when the patient arrives (<a href="https://www.healio.com/news/primary-care/20230825/cdc-launches-antisepsis-program-for-us-hospitals">Healio, 2023</a>).</p>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s4" data-label="The numbers">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IV / VIII</span></div></aside>
+<div class="body">
 <h2>The numbers</h2>
 <p>The newest global estimate nearly doubles the old one. Two GBD analyses, four years of data apart:</p>
 <table>
@@ -114,7 +150,12 @@
 <tr><td>Hospital-treated sepsis, worldwide</td><td>about 1 in 4 die before discharge</td><td><a href="https://link.springer.com/article/10.1007/s00134-020-06151-x">Fleischmann-Struzek et al., 2020</a></td></tr>
 <tr><td>Septic shock</td><td>about 39% in hospital</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6545004">Vincent et al., Crit Care 2019</a></td></tr>
 </table>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s5" data-label="Why timing is everything">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">V / VIII</span></div></aside>
+<div class="body">
 <h2>Why timing is everything</h2>
 <p>The treatment for sepsis is not exotic. It is antibiotics, IV (intravenous) fluids, drugs that hold blood pressure up, and finding and removing the source of infection. What decides survival is how fast those arrive.</p>
 <p>In New York, where hospitals must follow sepsis protocols, a study of 49,331 patients at 149 hospitals found that each hour of delay in antibiotics raised the odds of dying in hospital by about 4% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5538258">Seymour et al., NEJM 2017</a>). A Kaiser Permanente study found the hourly cost was steepest in septic shock: 1.8 percentage points of absolute mortality per hour (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5649973">Liu et al., AJRCCM 2017</a>).</p>
@@ -132,7 +173,12 @@
 <p><b>Not just delaying the inevitable.</b> A common worry is that sepsis only takes people who were about to die anyway. Survivors do carry extra risk: 73.8% were readmitted to hospital at least once within a year in a French national cohort, and many live with new physical, psychological or cognitive problems (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9710072">Pandolfi et al., Critical Care 2022</a>). But most are not on borrowed time.</p>
 <figure><img src="/writing/img/sepsis-the-missing-killer/survivors-one-year.svg" alt="100 dots, 22 grey: 77.7% of 178,017 sepsis survivors in France (2018) were alive a year after discharge; 13.3% were readmitted with sepsis again."><figcaption>Pandolfi et al., <i>Critical Care</i> 2022 · French national cohort, sepsis survivors discharged in 2018</figcaption></figure>
 <p>For most survivors, sepsis does not come back within the year. Each case caught in time can give back a year of life, or many years.</p>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s6" data-label="What&#x27;s changing: software that notices sooner">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VI / VIII</span></div></aside>
+<div class="body">
 <h2>What's changing: software that notices sooner</h2>
 <p>If the drugs work and speed decides who lives, the bottleneck is noticing. That is a job software can help with, and two hospital systems have results:</p>
 <table>
@@ -141,10 +187,20 @@
 <tr><td>COMPOSER</td><td>2 UC San Diego emergency departments; 6,217 septic adults</td><td>Before-and-after study of a nurse-facing alert</td><td>17% relative (1.9-point absolute) drop in in-hospital sepsis deaths; 5-point rise in sepsis bundle compliance (<a href="https://www.nature.com/articles/s41746-023-00986-6">Boussina et al., npj Digital Medicine 2024</a>)</td></tr>
 </table>
 <p>Neither was a randomized trial, so other changes over the same period could account for part of the effect. And not every tool works. The widely deployed Epic Sepsis Model missed about two-thirds of sepsis cases and alerted on nearly 1 in 5 patients in an independent test at Michigan Medicine (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8218233">Wong et al., JAMA Internal Medicine 2021</a>). Too many false alarms, and staff learn to ignore the alert.</p>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s7" data-label="The point">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VII / VIII</span></div></aside>
+<div class="body">
 <h2>The point</h2>
 <p>Sepsis is not a mystery disease with no treatment. It is a race against the clock that we lose millions of times a year, often because nobody realized the race had started. Hiding it behind other causes on death certificates keeps that race out of public view. Counting it honestly, teaching people the warning signs, and building alerts that clinicians trust are three ways to win more of those races.</p>
-
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s8" data-label="Sources">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VIII / VIII</span></div></aside>
+<div class="body">
 <h2>Sources</h2>
 <ol>
 <li>GBD 2021 Global Sepsis Collaborators. Global, regional, and national sepsis incidence and mortality, 1990–2021: a systematic analysis. <i>Lancet Global Health</i> 2025;13(12):e2013–26. <a href="https://doi.org/10.1016/S2214-109X(25)00356-0">doi:10.1016/S2214-109X(25)00356-0</a></li>
@@ -167,5 +223,11 @@
 <li>Wong A, et al. External validation of a widely implemented proprietary sepsis prediction model in hospitalized patients. <i>JAMA Internal Medicine</i> 2021;181(8):1065–70. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8218233">PMC8218233</a></li>
 </ol>
 <p class="thanks">Thanks to Claude for contributing to early drafts of this.</p>
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<a class="home" href="/writing/">&larr; All writing</a>
+</div></footer>
+</main>
 </body>
 </html>
