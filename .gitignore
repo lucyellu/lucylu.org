@@ -19,3 +19,6 @@ apps/capture_*.png
 
 # Local Windows shortcuts (wix exports, lulucy.org rebuild)
 *.lnk
+
+# Favicon lab: local tool only
+tools/favicon-lab/
