@@ -120,8 +120,8 @@ export function createDither(THREE, renderer) {
 
         // a touch of barrel, and the slow drift of a projector gate
         float r2 = dot(ca, ca);
-        vec2 uv = 0.5 + c * (1.0 + BARREL * r2);
-        uv += vec2(sin(uTime * 1.7) * 0.0005, cos(uTime * 1.31) * 0.0004);
+        vec2 uv = 0.5 + c * (1.0 + BARREL * (1.0 - uColor) * r2);
+        uv += vec2(sin(uTime * 1.7) * 0.0005, cos(uTime * 1.31) * 0.0004) * (1.0 - uColor);
         uv = clamp(uv, 0.001, 0.999);
 
         // snap to the resolution cell
@@ -134,22 +134,18 @@ export function createDither(THREE, renderer) {
 
         vec4 near = colAt(puv, texel * BLUR * (0.22 + (1.0 - focus) * 1.9));
         float lum = near.a;
-        vec3 rgb = near.rgb;
         float wide = colAt(puv, texel * BLUR * 5.0).a;
         float bloom = max(wide - 0.66, 0.0) * BLOOM;
-        lum += bloom; rgb += bloom;
+        lum += bloom;
 
         // night: lift the levels so the harbour still reads
-        float lo = 0.06 * uNight, hi = mix(1.0, 0.55, uNight);
+        float nl = uNight * (1.0 - 0.6 * uColor);       // the colour print needs less lift
+        float lo = 0.06 * nl, hi = mix(1.0, 0.55, nl);
         lum = clamp((lum - lo) / (hi - lo), 0.0, 1.4);
         lum = clamp(lum * EXPOSURE, 0.0, 1.4);
         lum = clamp((lum - 0.5) * CONTRAST + 0.5, 0.0, 1.0);
         float vig = mix(1.0, smoothstep(1.25, 0.25, d), VIGNETTE);
         lum *= vig;
-        // the colour print: gentler levels, a little more saturation
-        rgb = clamp((rgb - lo * 0.5) / mix(1.0, 0.8, uNight), 0.0, 1.4);
-        rgb = clamp((rgb - 0.5) * 1.3 + 0.5, 0.0, 1.0);
-        rgb = clamp(mix(vec3(dot(rgb, vec3(0.299, 0.587, 0.114))), rgb, 1.15), 0.0, 1.0) * vig;
 
         // stars: single cells of bare paper in the night sky
         vec4 raw = texture2D(tScene, puv);
@@ -188,9 +184,6 @@ export function createDither(THREE, renderer) {
         float gb = texture2D(tScene, puv + vec2(0.0, o.y)).a - texture2D(tScene, puv - vec2(0.0, o.y)).a;
         float edge = max(smoothstep(0.16, 0.38, length(vec2(gx, gy))), smoothstep(0.3, 0.8, length(vec2(ga, gb))));
         lum = mix(lum, 0.0, edge * focus * mix(0.85, 0.35, uNight));
-        rgb = mix(rgb, rgb * 0.15, edge * focus * 0.7);
-        rgb = max(rgb, vec3(star * uNight * skyHere));
-        rgb = mix(rgb, mix(vec3(0.92), rgb * 0.4, step(0.5, dot(rgb, vec3(0.333)))), drop * uRain);
 
         float qd = clamp(floor(lum * (LEVELS - 1.0) + th) / (LEVELS - 1.0), 0.0, 1.0);
         float v = mix(lum, qd, focus);
@@ -199,12 +192,17 @@ export function createDither(THREE, renderer) {
         v += (g - 0.5) * GRAIN;
 
         vec3 col = mix(uInk, uPaper, clamp(v, 0.0, 1.0));
-        // colour: each channel screened on its own into four levels
+        // colour: the same two-tone screen, but ink and paper are tinted by the scene underneath,
+        // like a hand-coloured print rather than an RGB screen
         if (uColor > 0.001) {
-          const float CL = 4.0;
-          vec3 qc = clamp(floor(rgb * (CL - 1.0) + th) / (CL - 1.0), 0.0, 1.0);
-          vec3 cc = mix(rgb, qc, focus) + (g - 0.5) * GRAIN * 0.8;
-          col = mix(col, clamp(cc, 0.0, 1.0), uColor);
+          // 1-bit colour: one ink and one ground, shaded only by a
+          // crisp 4x4 ordered grid of single pixels (no grain, no blending)
+          vec3 DK = vec3(0.10, 0.16, 0.44), LT = vec3(0.94, 0.95, 0.97);    // cobalt on porcelain, like blue-and-white china
+          float tb = bayer4(floor(px)) * 1.07;                         // one-pixel dots
+          float on = step(tb, clamp(lum, 0.0, 1.0));
+          on = max(on, star * uNight * skyHere);
+          vec3 cc = mix(DK, LT, on);
+          col = mix(col, cc, uColor);
         }
         col *= mix(1.0, smoothstep(1.45, 0.42, d), VIGNETTE * 0.5);
         gl_FragColor = vec4(col, 1.0);

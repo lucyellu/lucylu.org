@@ -275,6 +275,8 @@
   /* light text over the busy screen at Dusk, Rain and Night: a dark clearing behind the card, as Sunrise has a light one */
   body.skin-dither:not([data-time="day"]) .card::before { opacity: 1;
     background: radial-gradient(closest-side at 50% 55%, rgba(14,13,22,.72), rgba(14,13,22,.55) 50%, rgba(14,13,22,.2) 78%, rgba(14,13,22,0)); }
+  body.skin-dither[data-time="dusk"] .card::before {
+    background: radial-gradient(closest-side at 50% 55%, rgba(14,24,70,.78), rgba(14,24,70,.6) 50%, rgba(14,24,70,.22) 78%, rgba(14,24,70,0)); }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
