@@ -351,14 +351,20 @@
   #loader .stage { animation-name: melt, pulse; }   #loader .ring { animation-name: spin; }
   #loader .L { animation-name: slideL; }   #loader .R { animation-name: slideR; }
   #loader .u1 { animation-name: bud-u1; }  #loader .c { animation-name: bud-c; }  #loader .y { animation-name: bud-y; }  #loader .u2 { animation-name: bud-u2; }
-  /* 0-8% LL  |  8-34% L's swing onto the ring  |  22-46% letters slide out  |  46-64% "Lucy Lu"  |  64-80% letters slide back  |  72-92% L's fold in  |  92-100% LL */
-  /* the wax never fully sets between leaving the LL and coming back, so the letters keep flowing into each other */
-  @keyframes melt { 0%, 5% { filter: blur(0); } 16%, 40% { filter: blur(3px); } 47%, 63% { filter: blur(2px); } 70%, 84% { filter: blur(3px); } 95%, 100% { filter: blur(0); } }
-  /* the ball never stops turning between leaving the LL and coming back to it */
-  @keyframes spin { 0%, 6% { transform: rotate(0deg); } 94%, 100% { transform: rotate(720deg); } }
-  /* the beat: the whole ball thumps on every eighth of the loop (0.7 s) while the name is formed */
-  @keyframes pulse { 0%, 37% { transform: scale(1); } 39% { transform: scale(1.07); } 43%, 49.5% { transform: scale(1); } 51.5% { transform: scale(1.07); }
-    55.5%, 62% { transform: scale(1); } 64% { transform: scale(1.07); } 68%, 100% { transform: scale(1); } }
+  /* 0-5% LL  |  5-22% swoop into a whirl  |  22-40% whirl opens into the letters  |  40-60% "Lucy Lu" ball  |  60-76% swoop back into a whirl  |  76-95% whirl closes into the LL  |  95-100% LL */
+  /* the swoops: on the way out of the LL and on the way back in, everything pulls toward the middle,
+     spins fast and blurs into one fluid whirl, then spins back out and separates. In between, the wax
+     stays soft so the letters keep flowing into each other. (Blur is drawn before the stage's scale, so
+     6px here is about 5px on screen at the tightest point of the whirl.) At each whirl every shape
+     gathers on the centre, so they overlap into one dense blob instead of thinning out. */
+  @keyframes melt { 0%, 5% { filter: blur(0); } 16%, 22% { filter: blur(6px); } 38%, 60% { filter: blur(2px); } 71%, 77% { filter: blur(6px); } 95%, 100% { filter: blur(0); } }
+  /* three full turns per loop, fastest through the whirls, slow while the name is formed */
+  @keyframes spin { 0%, 5% { transform: rotate(0deg); } 22% { transform: rotate(330deg); } 38% { transform: rotate(420deg); }
+    60% { transform: rotate(480deg); } 76% { transform: rotate(800deg); } 95%, 100% { transform: rotate(1080deg); } }
+  /* the pinch into each whirl, and the beat: the ball thumps on every eighth of the loop (0.7 s) while formed */
+  @keyframes pulse { 0%, 5% { transform: scale(1); } 17%, 21% { transform: scale(.92); } 37% { transform: scale(1); }
+    42% { transform: scale(1.07); } 46%, 49.5% { transform: scale(1); } 54.5% { transform: scale(1.07); } 58.5%, 62% { transform: scale(1); }
+    72%, 76% { transform: scale(.92); } 93%, 100% { transform: scale(1); } }
   /* every letter squashes and stretches like wax on the 0.7 s beat, each a little out of step, so they
      bulge into each other; the L's move less, so they stay the shapes you notice */
   #loader .p .g { animation: squish 1.4s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
@@ -368,16 +374,16 @@
   #loader .R .g { animation-delay: -.7s; }
   @keyframes squish { from { transform: scale(1.04, .96); } to { transform: scale(.97, 1.03); } }
   @keyframes blob { 0% { transform: rotate(-10deg) translate(-3%, 2%) scale(1.16, .86); } 50% { transform: rotate(2deg) scale(.94, 1.08); } 100% { transform: rotate(9deg) translate(3%, -2%) scale(.86, 1.16); } }
-  @keyframes slideL { 0%, 8% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } 32%, 72% { transform: rotate(-147.0deg) translate(8.63%, -49.00%) scale(0.55) rotate(0deg); } 92%, 100% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } }
-  @keyframes slideR { 0%, 8% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } 34%, 72% { transform: rotate(86.1deg) translate(8.52%, -49.10%) scale(0.55) rotate(180deg); } 92%, 100% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(360deg); } }
-  @keyframes bud-u1 { 0%, 21% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 22% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); }
-    36%, 70% { opacity: 1; transform: rotate(-86.3deg) translate(0, -23.38%) scale(0.94); } 80% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 81%, 100% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } }
-  @keyframes bud-c { 0%, 25% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 26% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); }
-    41%, 68% { opacity: 1; transform: rotate(-33.2deg) translate(0, -23.38%) scale(0.94); } 78% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 79%, 100% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } }
-  @keyframes bud-y { 0%, 29% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 30% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); }
-    46%, 66% { opacity: 1; transform: rotate(19.9deg) translate(0, -23.38%) scale(0.94); } 76% { opacity: 1; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } 77%, 100% { opacity: 0; transform: rotate(-118.1deg) translate(0, -23.38%) scale(0.08); } }
-  @keyframes bud-u2 { 0%, 27% { opacity: 0; transform: rotate(115.2deg) translate(0, -23.38%) scale(0.08); } 28% { opacity: 1; transform: rotate(115.2deg) translate(0, -23.38%) scale(0.08); }
-    42%, 68% { opacity: 1; transform: rotate(147.0deg) translate(0, -23.38%) scale(0.94); } 78% { opacity: 1; transform: rotate(115.2deg) translate(0, -23.38%) scale(0.08); } 79%, 100% { opacity: 0; transform: rotate(115.2deg) translate(0, -23.38%) scale(0.08); } }
+  @keyframes slideL { 0%, 5% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } 19% { transform: rotate(-73.5deg) translate(0%, 0%) scale(.9) rotate(0deg); } 38%, 62% { transform: rotate(-147.0deg) translate(8.63%, -49.00%) scale(0.55) rotate(0deg); } 74% { transform: rotate(-73.5deg) translate(0%, 0%) scale(.9) rotate(0deg); } 94%, 100% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } }
+  @keyframes slideR { 0%, 5% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(0deg); } 20% { transform: rotate(43.0deg) translate(0%, 0%) scale(.9) rotate(90deg); } 40%, 62% { transform: rotate(86.1deg) translate(8.52%, -49.10%) scale(0.55) rotate(180deg); } 74% { transform: rotate(43.0deg) translate(0%, 0%) scale(.9) rotate(270deg); } 94%, 100% { transform: rotate(0deg) translate(0%, 0%) scale(1) rotate(360deg); } }
+  @keyframes bud-u1 { 0%, 14% { opacity: 0; transform: rotate(-226.3deg) translate(0, 0%) scale(.6); } 15% { opacity: 1; transform: rotate(-226.3deg) translate(0, 0%) scale(.6); }
+    36%, 62% { opacity: 1; transform: rotate(-86.3deg) translate(0, -23.38%) scale(0.94); } 74% { opacity: 1; transform: rotate(53.7deg) translate(0, 0%) scale(.6); } 75%, 100% { opacity: 0; transform: rotate(53.7deg) translate(0, 0%) scale(.6); } }
+  @keyframes bud-c { 0%, 15% { opacity: 0; transform: rotate(-173.2deg) translate(0, 0%) scale(.6); } 16% { opacity: 1; transform: rotate(-173.2deg) translate(0, 0%) scale(.6); }
+    38%, 60% { opacity: 1; transform: rotate(-33.2deg) translate(0, -23.38%) scale(0.94); } 73% { opacity: 1; transform: rotate(106.8deg) translate(0, 0%) scale(.6); } 74%, 100% { opacity: 0; transform: rotate(106.8deg) translate(0, 0%) scale(.6); } }
+  @keyframes bud-y { 0%, 16% { opacity: 0; transform: rotate(-120.1deg) translate(0, 0%) scale(.6); } 17% { opacity: 1; transform: rotate(-120.1deg) translate(0, 0%) scale(.6); }
+    40%, 58% { opacity: 1; transform: rotate(19.9deg) translate(0, -23.38%) scale(0.94); } 72% { opacity: 1; transform: rotate(159.9deg) translate(0, 0%) scale(.6); } 73%, 100% { opacity: 0; transform: rotate(159.9deg) translate(0, 0%) scale(.6); } }
+  @keyframes bud-u2 { 0%, 15% { opacity: 0; transform: rotate(7.0deg) translate(0, 0%) scale(.6); } 16% { opacity: 1; transform: rotate(7.0deg) translate(0, 0%) scale(.6); }
+    38%, 60% { opacity: 1; transform: rotate(147.0deg) translate(0, -23.38%) scale(0.94); } 73% { opacity: 1; transform: rotate(287.0deg) translate(0, 0%) scale(.6); } 74%, 100% { opacity: 0; transform: rotate(287.0deg) translate(0, 0%) scale(.6); } }
   @media (prefers-reduced-motion: reduce) { #loader .stage, #loader .ring, #loader .p { animation-duration: 12s; } #loader .g { animation: none !important; } }
 </style>
 <noscript><style>#loader { display: none; }</style></noscript>
