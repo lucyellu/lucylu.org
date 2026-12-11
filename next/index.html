@@ -41,7 +41,7 @@ a:hover { color: var(--cobalt); }
 header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
 header.top .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
-.name { font-weight: 600; font-size: 19px; text-decoration: none; white-space: nowrap; }
+.name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 19px; text-decoration: none; white-space: nowrap; }
 nav { display: flex; gap: 18px; margin-left: auto; font: 14px var(--mono); }
 nav a { text-decoration: none; color: var(--dim); }
 nav a:hover { color: var(--ink); }
@@ -168,7 +168,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
 
 <header class="top">
   <div class="wrap">
-    <a class="name" href="#">Lucy Lu</a>
+    <a class="name" href="#"><img src="/favicon.svg" alt="" width="30" height="30">Lucy Lu</a>
     <nav aria-label="Sections">
       <a href="#research">Research</a>
       <a href="#errata">What didn't work</a>
@@ -321,6 +321,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
 <footer>
   <div class="wrap">
     <div class="col">
+      <a href="/" aria-label="Lucy Lu home"><img src="/favicon.svg" alt="" width="32" height="32"></a>
       <div class="links">
         <a id="mail" href="/cv/">Email</a>
         <a href="https://github.com/lucyellu">GitHub</a>

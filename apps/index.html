@@ -157,8 +157,9 @@
   .pill[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
   footer { max-width: 1240px; margin: 46px auto 0; padding: 22px var(--gut) 40px; border-top: 1px solid var(--line); color: var(--ink-3);
-    display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
   footer a { color: var(--ink-2); }
+  .footer-home { display: inline-flex; gap: 8px; align-items: center; }
 
   /* ── details sheet ── */
   dialog { width: min(920px, 100vw - 24px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 22px; border: 1px solid var(--line); background: var(--card-solid);
@@ -236,7 +237,7 @@
 </head>
 <body>
 <header>
-  <a class="back mono" href="../">← The harbour</a>
+  <a class="back mono" href="../"><img src="/favicon.svg" alt="" width="22" height="22"> The harbour</a>
   <span class="spacer"></span>
   <a class="back mono" href="../search/">⌕ Search</a>
   <nav class="tabs mono" aria-label="Show"></nav>
@@ -261,7 +262,7 @@
 
 <footer class="mono">
   <span>© Lucy Lu</span>
-  <a href="../">lucylu.org</a>
+  <a class="footer-home" href="../"><img src="/favicon.svg" alt="" width="24" height="24">lucylu.org</a>
   <a href="../search/">Search</a>
   <a href="https://github.com/lucyellu">GitHub</a>
   <a href="https://www.youtube.com/@lucyxlu">YouTube</a>

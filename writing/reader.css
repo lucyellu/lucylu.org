@@ -86,6 +86,10 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 }
 .topbar-left { display: flex; align-items: center; gap: 1.1rem; min-width: 0; }
 .topbar .back { text-decoration: none; white-space: nowrap; }
+.topbar .back::before, .colophon .home:first-of-type::before {
+  content: ""; display: inline-block; vertical-align: middle; width: 22px; height: 22px;
+  margin-inline-end: .45rem; background: url("/favicon.svg") center / contain no-repeat;
+}
 .topbar .current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); opacity: .8; }
 .topbar .back + .current::before { content: '/'; margin-right: 1.1rem; color: var(--border-strong); }
 .topbar-right { display: flex; align-items: center; gap: 1.4rem; flex-shrink: 0; }

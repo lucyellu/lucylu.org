@@ -23,3 +23,6 @@ apps/capture_*.png
 # Favicon lab: local tool only
 tools/favicon-lab/
 tools/node_modules/
+
+# Resume folder (contains a personal email); never publish
+assets/resume/
