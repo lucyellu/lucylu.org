@@ -39,6 +39,18 @@ A **Colour / Etching / Dither** switch in the header redraws the same scene in p
 
 At **Dusk** both printed styles take colour (the palette's `tint` weight): the etching gets a thin watercolour wash of the scene's own colours, like an old map, and the dither prints each colour channel in four levels. The interface keeps Colour's fonts, sizes and rounded shapes in every style, so nothing moves when the style changes; Etching only recolours it in ink on paper. The choice is remembered per device; `?skin=color|ink|dither` picks one from the URL (`map` still opens Etching).
 
+## Loading and speed
+
+The homepage is built to open quickly on a slow phone connection and an older device.
+
+- **Everything comes from lucylu.org itself.** three.js is a trimmed, minified bundle in `vendor/` (only the classes the page uses), and the fonts (Instrument Serif, Manrope, EB Garamond, IM Fell) are in `fonts/google/` with their `@font-face` rules inline in the page. The first paint waits on no stylesheet and the page opens no connection to a CDN (content delivery network) or to Google. Analytics (GoatCounter) loads only once the scene is on screen.
+- **After using a new `THREE.Something`,** rebuild the bundle: `cd tools && npm i --no-save three@0.169.0 esbuild && node build-three.mjs`. It writes a new hashed file to `vendor/` and updates the import map. A GitHub Action (`.github/workflows/check-three.yml`) fails if the page uses a class the bundle is missing.
+- **Loader:** while the scene builds, the LL monogram swoops into a spinning whirl of wax, which spirals out into a tight ball of "Lucy Lu" (every letter the height of the L's), then swoops back into the whirl and out as the LL (a 5.6-second loop). As a ball it keeps turning, thumps on a 0.7-second beat, and each letter squashes and stretches like wax, out of step with the others. It's a vibe rather than something to read. The lowercase letters are thick rounded strokes, so they melt like the L's. It's CSS only (transform, opacity and filter, which Chrome animates on the compositor), so it keeps moving even while the browser is busy.
+- **Shaders** are compiled with `renderer.compileAsync` before the first frame, off the main thread where the browser supports `KHR_parallel_shader_compile`.
+- **Adaptive quality:** the scene draws at up to 1.5 device pixels per CSS pixel. When frames run below about 40 fps it steps down: resolution a quarter at a time (to 1, or 0.75 on 1x screens), then a 1024 shadow map, then the water reflection redrawn every other frame. It climbs back when there's room.
+- **Light mode** starts on those lower settings, with antialiasing off, for phones with 4 or fewer cores or 3 GB or less memory, devices with 2 cores or 2 GB, and browsers with Data Saver on. `?lite` forces it; `?hq` turns all of this off and draws at up to 2x, for screenshots.
+- **Repeat visits:** `sw.js` (a service worker) keeps three.js, the fonts, sounds and images on the device. The page itself is always fetched fresh first, so a new deploy shows up on the next visit, and the cached copy is used if the network is down or takes over 4 seconds. It only touches the homepage and its files; other pages go straight to the network.
+
 ## Sound
 
 The **Sound** button (on by default from the first tap, turning it off is remembered per device) loads the recordings in `audio/` and plays:
