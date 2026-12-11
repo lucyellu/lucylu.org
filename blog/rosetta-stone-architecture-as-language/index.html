@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosetta Stone: Architecture as Language - Lucy Lu</title>
+<meta name="description" content="While working on the Vesuvius Challenge to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as systems . The Ros">
+<link rel="canonical" href="https://lucylu.org/blog/rosetta-stone-architecture-as-language/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Rosetta Stone: Architecture as Language">
+<meta property="og:description" content="While working on the Vesuvius Challenge to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as systems . The Ros">
+<meta property="og:url" content="https://lucylu.org/blog/rosetta-stone-architecture-as-language/">
+<meta property="og:image" content="https://lucylu.org/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="/blog/reader.css">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/blog/reader.js" defer></script>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/blog/">&larr; Blog</a><span class="current">Rosetta Stone: Architecture as Language</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
+</div>
+</header>
+<nav class="toc" id="toc" aria-label="Contents" hidden>
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#s1"><span>Opening</span><span class="toc-num">I</span></a></li>
+<li><a href="#s2"><span>The Multi-Architectural Analogy</span><span class="toc-num">II</span></a></li>
+<li><a href="#s3"><span>Sources</span><span class="toc-num">III</span></a></li>
+<li><a href="#s4"><span>Notes</span><span class="toc-num">IV</span></a></li>
+</ol>
+</nav>
+<main class="reader">
+<header class="masthead">
+<div class="masthead-meta">
+  <p class="kicker">Blog</p>
+  <p>Lucy Lu</p>
+  <p><time datetime="2025-12-22">22 December 2025</time></p>
+  <p>3 min read</p>
+</div>
+<div class="masthead-title">
+  <h1>Rosetta Stone: Architecture as Language</h1>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Opening">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">I / IV</span></div></aside>
+<div class="body">
+<p class="lead">While working on the <a href="https://scrollprize.org/">Vesuvius Challenge</a> to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as <em>systems</em>. The Rosetta Stone is the most famous example, yet I realized I had understood it mostly as a metaphor (“a Rosetta Stone for X”) rather than as an engineered artifact.</p>
+<p>The stone contains a decree issued in 196 BC affirming the cult of Ptolemy V. The content itself is administrative and unremarkable. What matters is how it is encoded.</p>
+<p>The same decree appears three times, representing three distinct data structures:</p>
+<ol>
+<li><strong>Hieroglyphs</strong> — Ceremonial, invariant, optimized for permanence and ritual context.</li>
+<li><strong>Demotic Egyptian</strong> — Compressed, operational, optimized for everyday administration and speed.</li>
+<li><strong>Ancient Greek</strong> — Explicit, linear, optimized for precision and governmental interoperability.</li>
+</ol>
+<p>This is usually framed as &quot;translation.&quot; But structurally, it is closer to <strong>representation learning</strong>.</p>
+<p>Each script encodes the same semantic content at a different level of abstraction, optimized for a different inference task and audience. Meaning is conserved, but the <em>affordances</em> change.</p>
+<p>Visually, the stone reads like a branching system: sparse symbolic forms at the top, dense explicit forms at the bottom. This is not unlike a modern model stack, where the same signal is re-expressed across layers—compressed, expanded, or reweighted depending on the goal.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s2" data-label="The Multi-Architectural Analogy">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">II / IV</span></div></aside>
+<div class="body">
+<h2>The Multi-Architectural Analogy</h2>
+<p class="lead">This is where the comparison to modern AI becomes concrete rather than poetic. In contemporary machine learning, we see a similar &quot;trilingual&quot; split in how we process information:</p>
+<ul>
+<li><strong>Convolutional Networks (CNNs):</strong> Compress spatial information into invariant, symbolic features (similar to the structural permanence of <strong>Hieroglyphs</strong>).</li>
+<li><strong>Recurrent Models (RNNs):</strong> Preserve sequence and local context over time (similar to the running flow of <strong>Demotic</strong>).</li>
+<li><strong>Transformers:</strong> Expose global structure explicitly via attention mechanisms, allowing for precise alignment (similar to the explicit clarity of <strong>Greek</strong>).</li>
+</ul>
+<p>All three architectures can operate on the same input. What differs is not the data, but how it is represented and navigated.</p>
+<p>Seen this way, the Rosetta Stone is not just multilingual. It is <strong>multi-architectural</strong>.</p>
+<p>It demonstrates something humans figured out early and AI is now rediscovering: <strong>the hard part is not generating content, but choosing the right representation for the reader, the task, and the medium.</strong></p>
+<p>This is why architecture and language keep converging—whether in temples, administrative scrolls, or neural networks. Each is an attempt to stabilize meaning while allowing it to travel across contexts.</p>
+<p>The Rosetta Stone worked because it did not privilege a single encoding. It accepted redundancy as the price of understanding.</p>
+<p>That remains true.</p>
+<p><img src="/blog/img/acd371_d6e19f7d1876450cba1ff3c8c913becb_mv2.webp" alt=""></p>
+<p><strong>Gallery (3-col):</strong></p>
+<ul>
+<li>acd371_1872392fb54446eaa272d6365308aad7~mv2.jpg</li>
+<li>acd371_76f85021078d4095aeb59530f4d62edf~mv2.jpg</li>
+<li>acd371_3093c5fefcbf4cbbbc44dc2b67637ff4~mv2.jpg</li>
+</ul>
+<p><img src="/blog/img/acd371_5a12e667685f453fbb68e45ff732ab05_mv2.webp" alt=""></p>
+<p>I thought it&#39;d be fun to recreate this but representing the common neural networks CNN, RNN, and transformers.</p>
+<p><strong>Gallery (3-col):</strong></p>
+<ul>
+<li>acd371_3aa2de3936f54b90ba8d236f25128364~mv2.jpg</li>
+<li>acd371_e81a39bb97324cefa8e14e2d7590d3a1~mv2.png</li>
+<li>acd371_38a452713bbb4f38b7dd5d1fc1d43715~mv2.png</li>
+</ul>
+<p>Download the original rosetta stone model <a href="https://sketchfab.com/3d-models/the-rosetta-stone-1e03509704a3490e99a173e53b93e282#download">here</a></p>
+<p><img src="/blog/img/acd371_4005ce6ce6d647e696fdff248ec4fec4_mv2.webp" alt=""></p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s3" data-label="Sources">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">III / IV</span></div></aside>
+<div class="body">
+<h2>Sources</h2>
+<p><strong>History / Writing Systems</strong></p>
+<ul>
+<li><strong>British Museum:</strong> <a href="https://www.britishmuseum.org/collection/egypt/explore-rosetta-stone">Explore the Rosetta Stone</a></li>
+<li><strong>Parkinson, R. (1999):</strong> <em>Cracking Codes: The Rosetta Stone and Decipherment</em></li>
+<li><strong>Allen, J. P. (2013):</strong> <em>Middle Egyptian: An Introduction to the Language and Culture of Hieroglyphs</em></li>
+</ul>
+<p><strong>Representation &amp; AI</strong></p>
+<ul>
+<li><strong>Bengio, Y., Courville, A., Vincent, P. (2013):</strong> <a href="https://arxiv.org/abs/1206.5538">Representation Learning: A Review and New Perspectives</a></li>
+<li><strong>LeCun, Y., Bengio, Y., Hinton, G. (2015):</strong> <a href="https://www.nature.com/articles/nature14539">Deep Learning</a></li>
+<li><strong>Vaswani et al. (2017):</strong> <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li>
+</ul>
+<p><strong>AI &amp; Art / Systems Thinking</strong></p>
+<ul>
+<li><strong>Manovich, L. (2018):</strong> <em>AI Aesthetics</em></li>
+<li><strong>Mitchell, M. (2019):</strong> <em>Artificial Intelligence: A Guide for Thinking Humans</em></li>
+<li><strong>McLuhan, M. (1964):</strong> <em>Understanding Media</em></li>
+</ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s4" data-label="Notes">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IV / IV</span></div></aside>
+<div class="body">
+<h2>Notes</h2>
+<ul>
+<li><strong>Date Verified:</strong> 196 BC is the correct year for the Memphis Decree (the text on the stone).</li>
+<li><strong>Vesuvius Challenge:</strong> I linked explicitly to the Vesuvius Challenge (Herculaneum scrolls) in the intro to ground your &quot;work on the scrolls&quot; comment.</li>
+<li><strong>Script Functions:</strong> The characterization of Demotic as &quot;everyday/administrative&quot; vs Hieroglyphs as &quot;priestly/ritual&quot; is historically accurate and strengthens your &quot;compression vs. symbol&quot; argument.</li>
+<li><strong>Links:</strong> The links provided are the canonical sources (ArXiv for the papers, British Museum for the artifact).</li>
+</ul>
+<p><a href="https://www.youtube.com/watch?v=e5XMdsprAMo">How ancient Herculaneum papyrus scrolls were deciphered</a></p>
+<p>This video is relevant because it details the Vesuvius Challenge mentioned in your intro, showing how AI &quot;representation learning&quot; was literally used to uncover the ink in the carbonized Herculaneum scrolls.</p>
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<a class="home" href="/blog/">&larr; All writing</a>
+</div></footer>
+</main>
+</body>
+</html>

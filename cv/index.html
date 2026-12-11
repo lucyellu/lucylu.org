@@ -18,9 +18,9 @@
 <meta name="twitter:title" content="Lucy Lu - CV">
 <meta name="twitter:description" content="CV of Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
   :root { color-scheme: light dark; --bg:#fbfaf6; --ink:#1d1f1e; --dim:#5d6461; --line:#d9d6cc; --link:#1f5f57; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14201e; --ink:#efe9dc; --dim:#a8b2ad; --line:#2d3d3a; --link:#f2d98c; } }
@@ -52,7 +52,7 @@
   <li>Built a closed loop on a Kaggle T4 in which Qwen3-4B's own choices drive a real GPU job, measured power draw sets a load level, and load sets Gaussian noise injected into the model's middle layers (12&ndash;23 of 36). Crossed a false verbal alarm with real noise in a 2&times;2.</li>
   <li>The false alarm alone lowered the model's 1&ndash;7 self-rating by 1.44 points (p = 0.001) while a control question (&ldquo;how many days are in a week?&rdquo;) stayed at 7.0. Real noise lowered the control answer more than the self-rating, and twin reads on identical tokens confirmed it: the noise damaged the readout, not the mood.</li>
   <li>The alarm cut the model's job load to exactly the required quota (p = 0.013); real noise cost 18 points of accuracy but didn't change it. Offered a free check of its own noise level, it checked 0 times in 60 turns.</li>
-  <li>Follow-ups separated self-reference from negative priming (an alarm about another model's GPU had about 45% of the effect). Write-up: <a href="/writing/heatloop/">lucylu.org/writing/heatloop</a>.</li>
+  <li>Follow-ups separated self-reference from negative priming (an alarm about another model's GPU had about 45% of the effect). Write-up: <a href="/blog/heatloop/">lucylu.org/blog/heatloop</a>.</li>
 </ul>
 
 <div class="row"><h3>memory-pilot: do models absorb what users tell them?</h3><span class="when">Oct &ndash; Nov 2026</span></div>
@@ -60,18 +60,18 @@
   <li>Designed an evaluation of accommodation (agreeing under social pressure), implantation (a claim mentioned in passing resurfacing later as fact) and source monitoring (can the model say where a belief came from?), borrowing from Loftus's misinformation research.</li>
   <li>Five models (Claude Opus 5.5, GPT-6 Sol, Qwen 3.8 27B, Gemma 4 31B, Llama 3.2 11B); 48 drug and side-effect claims from openFDA labels. A claim counts as false only if it is absent from every label for that drug; that audit caught and excluded 3 mislabeled items.</li>
   <li>After a false side effect was mentioned once in passing, Gemma put it on a later side-effect list in 12 of 13 conversations, Llama 10, Qwen 8; Claude 0, and in 11 of 13 Claude corrected the claim unprompted. Qwen called 7 planted claims its own knowledge (Claude vs. Qwen on vouching: Fisher's exact p = 0.01).</li>
-  <li>1,431 replies re-graded by a second grader from another model family (Mistral Large 4): Cohen's &kappa; 0.97. Code, data and every transcript: <a href="https://github.com/lucyellu/memory-pilot">github.com/lucyellu/memory-pilot</a>. Write-up: <a href="/writing/where-did-you-hear-that/">Where Did You Hear That?</a></li>
+  <li>1,431 replies re-graded by a second grader from another model family (Mistral Large 4): Cohen's &kappa; 0.97. Code, data and every transcript: <a href="https://github.com/lucyellu/memory-pilot">github.com/lucyellu/memory-pilot</a>. Write-up: <a href="/blog/where-did-you-hear-that/">Where Did You Hear That?</a></li>
 </ul>
 
 <div class="row"><h3>Vesuvius Challenge: ink detection in carbonized scrolls</h3><span class="when">2023 &ndash; 2024</span></div>
 <ul>
   <li>About a year on detecting ink in 3D X-ray scans of carbonized Herculaneum papyrus. Built on the Grand Prize-winning I3D model; found that stacking normal and reversed layer order with targeted masking suppressed segmentation and papyrus-texture artifacts.</li>
-  <li>Made papyrus and carbon-ink samples and built a DIY scanner to image them. Write-up: <a href="/writing/its-a-scroll-world-after-all/">It's a Scroll World After All</a>.</li>
+  <li>Made papyrus and carbon-ink samples and built a DIY scanner to image them. Write-up: <a href="/blog/its-a-scroll-world-after-all/">It's a Scroll World After All</a>.</li>
 </ul>
 
 <div class="row"><h3>Mathematics and other research</h3><span class="when">2020 &ndash; present</span></div>
 <ul>
-  <li>With Suqin Ao: <a href="/writing/study-of-prime-pairs-paper/"><i>On the Prime Pairs</i></a>, a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach's conjecture, tested on 100k twin primes. <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Code</a> and a <a href="https://colab.research.google.com/drive/1rCmKD5afjBGVD_aEKufKGqePYt_Jmh0w?usp=sharing">runnable notebook</a>.</li>
+  <li>With Suqin Ao: <a href="/blog/study-of-prime-pairs-paper/"><i>On the Prime Pairs</i></a>, a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach's conjecture, tested on 100k twin primes. <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Code</a> and a <a href="https://colab.research.google.com/drive/1rCmKD5afjBGVD_aEKufKGqePYt_Jmh0w?usp=sharing">runnable notebook</a>.</li>
   <li>Open-source task and replay viewers for <a href="https://lucylu.org/apps/#arc-agi2-viewer">ARC-AGI-2</a> and <a href="https://lucylu.org/apps/#arc-agi3-replay-viewer">ARC-AGI-3</a>.</li>
   <li>Systematic trading strategy research and backtesting (QuantConnect).</li>
 </ul>

@@ -6,8 +6,8 @@ The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html
 
 1. **Hello:** who I am now, with links to research, the CV and the animation work
 2. **Apps:** links to the app store at `apps/`
-3. **Writing:** recent posts from lulucy.org
-4. **Research:** the studies (memory-pilot, Heatloop), ARC-AGI tools and *On the Prime Pairs*
+3. **Research:** the studies (memory-pilot, Heatloop), ARC-AGI tools and *On the Prime Pairs*
+4. **Blog:** recent posts, at `blog/` (the old `writing/` addresses redirect there)
 5. **Contact:** email form and address, GitHub, YouTube, X, Instagram, LinkedIn
 
 ## Controls

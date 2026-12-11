@@ -7,9 +7,9 @@
 <meta name="description" content="Search lucylu.org: apps, games, the blog and the CV.">
 <link rel="canonical" href="https://lucylu.org/search/">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
   :root { color-scheme: light dark; }
   body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.5 Georgia, "Times New Roman", serif; }
@@ -56,7 +56,7 @@ async function loadPages() {
     const desc = d.querySelector('meta[name="description"]')?.content || '';
     const title = (d.title || p).replace(/ - Lucy Lu$/, '');
     return { title, sub: desc, text: d.body?.textContent.replace(/\s+/g, ' ') || '', url: p,
-      label: p.startsWith('/writing/') ? 'Blog' : 'Page' };
+      label: p.startsWith('/blog/') ? 'Blog' : 'Page' };
   })));
   docs.push(...pages.filter(Boolean));
 }

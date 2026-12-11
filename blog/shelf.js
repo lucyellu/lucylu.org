@@ -1,4 +1,4 @@
-// The Writing index: reads the plain lists Blog Studio keeps in /writing/index.html, lays them out as a
+// The blog index: reads the plain lists Blog Studio keeps in /blog/index.html, lays them out as a
 // contents page (newest post first, then each section by year), and fills in each post's kicker, reading
 // time and subtitle from the post's own masthead, so a newly published post needs nothing extra here.
 (() => {

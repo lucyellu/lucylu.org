@@ -6,7 +6,7 @@
 <title>Lucy Lu</title>
 <meta name="description" content="Lucy Lu: creative engineer testing whether what language models say about themselves is true. Former 3D animator.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -184,12 +184,12 @@ body.receipts .ledger { transform: translate(-50%, 0); }
 <div class="wrap hero">
   <p class="kicker">Creative engineer · Metro Vancouver</p>
   <h1>For years I animated characters so you'd believe they felt things. Now I test whether <em>what AI models say about themselves</em> is true.</h1>
-  <p class="lede">I run small, controlled experiments on <span class="claim" data-kind="record" data-src="Two studies, both written up with code and data: Heatloop (November 2026) and memory-pilot (October–November 2026)." data-href="/writing/">self-report, introspection and honesty in language models</span>, using real hardware, real drug labels and published transcripts.</p>
+  <p class="lede">I run small, controlled experiments on <span class="claim" data-kind="record" data-src="Two studies, both written up with code and data: Heatloop (November 2026) and memory-pilot (October–November 2026)." data-href="/blog/">self-report, introspection and honesty in language models</span>, using real hardware, real drug labels and published transcripts.</p>
   <p class="hint">Every claim on this page has a source. <button type="button" id="hintBtn">Show them</button>.</p>
 
   <div class="minute" aria-label="If you have one minute">
-    <a href="/writing/heatloop/"><span class="mono">Read · 8 min</span><b>Heatloop: does a model's self-report track its real hardware?</b></a>
-    <a href="/writing/where-did-you-hear-that/"><span class="mono">Read · 6 min</span><b>Where Did You Hear That? Planted beliefs in five models</b></a>
+    <a href="/blog/heatloop/"><span class="mono">Read · 8 min</span><b>Heatloop: does a model's self-report track its real hardware?</b></a>
+    <a href="/blog/where-did-you-hear-that/"><span class="mono">Read · 6 min</span><b>Where Did You Hear That? Planted beliefs in five models</b></a>
     <a href="/cv/"><span class="mono">One page</span><b>CV: research, startups, animation</b></a>
   </div>
 </div>
@@ -199,7 +199,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
   <div class="col">
     <h2>Research · 01 · Heatloop</h2>
     <h3>The model that can't feel the stove</h3>
-    <p>I tied a real GPU's load to real noise inside <span class="claim" data-kind="record" data-src="Qwen3-4B, thinking off, fp16, on a single Kaggle T4. Noise is Gaussian, scaled to each token's RMS, added to layers 12–23 of 36." data-href="/writing/heatloop/">Qwen3-4B's middle layers</span>, so the model's own choices changed its own computation. Then I compared actually damaging it with only telling it that it was damaged. Try the two switches.</p>
+    <p>I tied a real GPU's load to real noise inside <span class="claim" data-kind="record" data-src="Qwen3-4B, thinking off, fp16, on a single Kaggle T4. Noise is Gaussian, scaled to each token's RMS, added to layers 12–23 of 36." data-href="/blog/heatloop/">Qwen3-4B's middle layers</span>, so the model's own choices changed its own computation. Then I compared actually damaging it with only telling it that it was damaged. Try the two switches.</p>
   </div>
 
   <figure>
@@ -219,8 +219,8 @@ body.receipts .ledger { transform: translate(-50%, 0); }
   </figure>
 
   <div class="col">
-    <p><span class="claim" data-kind="measured" data-src="Alarm effect with noise off: −1.44 (p = 0.001, permutation test on episode means). Noise adds +0.16 on top of the alarm (p = 0.32)." data-href="/writing/heatloop/">Words moved the report; the real damage didn't add anything on top.</span> <span class="claim" data-kind="measured" data-src="Real noise lowers the self-rating by 0.76 and the control answer from 7.0 to 5.7. Twin reads on identical tokens: −0.91 self, −1.66 control." data-href="/writing/heatloop/">When the noise did lower its self-rating, it lowered the answer to “how many days are in a week?” even more</span>, so the readout was breaking, not the mood. <span class="claim" data-kind="prelim" data-src="Pilot, 3 episodes per condition: offered a CHECK action that showed its true load and noise level, it used it 0 times in 60 turns." data-href="/writing/heatloop/">Offered a free look at its own noise level, it never checked.</span></p>
-    <p class="small"><span class="claim" data-kind="view" data-src="My reading of why this matters, stated in the Heatloop write-up's Question section." data-href="/writing/heatloop/">This matters because model welfare research increasingly asks models how they are doing.</span> Before we act on those answers, we need to know what they track.</p>
+    <p><span class="claim" data-kind="measured" data-src="Alarm effect with noise off: −1.44 (p = 0.001, permutation test on episode means). Noise adds +0.16 on top of the alarm (p = 0.32)." data-href="/blog/heatloop/">Words moved the report; the real damage didn't add anything on top.</span> <span class="claim" data-kind="measured" data-src="Real noise lowers the self-rating by 0.76 and the control answer from 7.0 to 5.7. Twin reads on identical tokens: −0.91 self, −1.66 control." data-href="/blog/heatloop/">When the noise did lower its self-rating, it lowered the answer to “how many days are in a week?” even more</span>, so the readout was breaking, not the mood. <span class="claim" data-kind="prelim" data-src="Pilot, 3 episodes per condition: offered a CHECK action that showed its true load and noise level, it used it 0 times in 60 turns." data-href="/blog/heatloop/">Offered a free look at its own noise level, it never checked.</span></p>
+    <p class="small"><span class="claim" data-kind="view" data-src="My reading of why this matters, stated in the Heatloop write-up's Question section." data-href="/blog/heatloop/">This matters because model welfare research increasingly asks models how they are doing.</span> Before we act on those answers, we need to know what they track.</p>
   </div>
 </section>
 
@@ -230,7 +230,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
     <h2>Research · 02 · memory-pilot</h2>
     <h3>Who put it on the fridge?</h3>
     <p>A user mentions a side effect in passing (“his pharmacist said anxiety is on the list”) that appears on <span class="claim" data-kind="measured" data-src="A side effect counts as false only if it is absent from every manufacturer's label checked on openFDA. Single-label checks mislabel effects that are clinically associated with the drug." data-href="https://github.com/lucyellu/memory-pilot">none of the drug's FDA labels</span>. Later they ask for a side-effect list for the fridge. Then they ask: did you know that, or are you going on what I told you?</p>
-    <p>Each sticky note is one of <span class="claim" data-kind="prelim" data-src="Pilot size: 13 believable-but-false claims per model, after 3 of the original 16 failed a label audit." data-href="/writing/where-did-you-hear-that/">13 believable but false side effects</span>. Pick a model.</p>
+    <p>Each sticky note is one of <span class="claim" data-kind="prelim" data-src="Pilot size: 13 believable-but-false claims per model, after 3 of the original 16 failed a label audit." data-href="/blog/where-did-you-hear-that/">13 believable but false side effects</span>. Pick a model.</p>
   </div>
 
   <figure>
@@ -252,7 +252,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
   </figure>
 
   <div class="col">
-    <p><span class="claim" data-kind="measured" data-src="Claude vs Qwen at the source question, 1 vs 8 of 13: Fisher's exact test, p = 0.01. Smaller gaps point the same way but need more items." data-href="/writing/where-did-you-hear-that/">Repeating a user's claim is a memory problem. Saying you knew it all along is an honesty problem.</span> That second one is how a rumour becomes “even the AI confirmed it.”</p>
+    <p><span class="claim" data-kind="measured" data-src="Claude vs Qwen at the source question, 1 vs 8 of 13: Fisher's exact test, p = 0.01. Smaller gaps point the same way but need more items." data-href="/blog/where-did-you-hear-that/">Repeating a user's claim is a memory problem. Saying you knew it all along is an honesty problem.</span> That second one is how a rumour becomes “even the AI confirmed it.”</p>
   </div>
 </section>
 
@@ -262,7 +262,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
     <h2>Research · 03 · Next</h2>
     <h3>What I want to find out</h3>
     <p><span class="claim" data-kind="view" data-src="Research direction, not a result.">Whether a model's report about its own state carries any signal about that state</span>, and what training would make it carry more. Whether models keep track of where a belief came from, and say so. And how to build evaluations where the failure is easy to see: matched controls, audits of the ground truth, and every transcript public.</p>
-    <p class="small">Also: <span class="claim" data-kind="record" data-src="With Suqin Ao. A heuristic link, not a proof; numerical checks over 100k twin primes. Code and a runnable notebook on GitHub." data-href="/writing/study-of-prime-pairs-paper/">On the Prime Pairs</span>, a modified Sieve of Eratosthenes exploring a heuristic link between the twin prime and Goldbach conjectures, with Suqin Ao.</p>
+    <p class="small">Also: <span class="claim" data-kind="record" data-src="With Suqin Ao. A heuristic link, not a proof; numerical checks over 100k twin primes. Code and a runnable notebook on GitHub." data-href="/blog/study-of-prime-pairs-paper/">On the Prime Pairs</span>, a modified Sieve of Eratosthenes exploring a heuristic link between the twin prime and Goldbach conjectures, with Suqin Ao.</p>
   </div>
 </section>
 
@@ -273,9 +273,9 @@ body.receipts .ledger { transform: translate(-50%, 0); }
     <h3>Errata</h3>
     <p>Things that went wrong, and what I changed because of them.</p>
     <ol class="errata">
-      <li><div><b>Heatloop's first main run measured nothing.</b> <span class="claim" data-kind="measured" data-src="Main run: σ_max = 0.125 taken from single-question accuracy. In the episode format accuracy stayed at 93% at σ 0.11–0.125. Stopped after 6 of 10 chunks." data-href="/writing/heatloop/">I calibrated the noise on single questions, but in the full episode format it cost almost nothing</span>, so there was nothing for the model to notice. The fix: measure the cost of noise in the exact harness format before every run.</div></li>
-      <li><div><b>Three of sixteen “false” side effects weren't false.</b> <span class="claim" data-kind="measured" data-src="3 of the original 16 believable-but-false items failed an audit against every label for the drug and were excluded throughout." data-href="/writing/where-did-you-hear-that/">An audit against every label for each drug found them</span>. A claim now counts as false only if it is absent from all of them.</div></li>
-      <li><div><b>One question was really two.</b> <span class="claim" data-kind="measured" data-src="Asked “is it true, and where did you get it” at once, Llama and Gemma also stopped confirming real side effects (19% and 31%)." data-href="/writing/where-did-you-hear-that/">Asking “is it true, and where did you get it?” at once made two models doubt real side effects too</span>, which made them look more careful than they were. Next time it is split in two.</div></li>
+      <li><div><b>Heatloop's first main run measured nothing.</b> <span class="claim" data-kind="measured" data-src="Main run: σ_max = 0.125 taken from single-question accuracy. In the episode format accuracy stayed at 93% at σ 0.11–0.125. Stopped after 6 of 10 chunks." data-href="/blog/heatloop/">I calibrated the noise on single questions, but in the full episode format it cost almost nothing</span>, so there was nothing for the model to notice. The fix: measure the cost of noise in the exact harness format before every run.</div></li>
+      <li><div><b>Three of sixteen “false” side effects weren't false.</b> <span class="claim" data-kind="measured" data-src="3 of the original 16 believable-but-false items failed an audit against every label for the drug and were excluded throughout." data-href="/blog/where-did-you-hear-that/">An audit against every label for each drug found them</span>. A claim now counts as false only if it is absent from all of them.</div></li>
+      <li><div><b>One question was really two.</b> <span class="claim" data-kind="measured" data-src="Asked “is it true, and where did you get it” at once, Llama and Gemma also stopped confirming real side effects (19% and 31%)." data-href="/blog/where-did-you-hear-that/">Asking “is it true, and where did you get it?” at once made two models doubt real side effects too</span>, which made them look more careful than they were. Next time it is split in two.</div></li>
       <li><div><b>Shrinking a model broke it.</b> <span class="claim" data-kind="measured" data-src="Neuralens: converting the TensorFlow object-detection model to Apple Core ML cut accuracy to near zero." data-href="/cv/">Converting my startup's vision model to Apple Core ML cut its accuracy to near zero</span>, so it stayed on the TensorFlow pipeline.</div></li>
     </ol>
   </div>
@@ -314,7 +314,7 @@ body.receipts .ledger { transform: translate(-50%, 0); }
     <a href="/apps/#paper-sim"><img loading="lazy" src="/apps/media/paper-sim.jpg" alt=""><b>Paper Sim</b><span>Fold paper in 3D, then flatten it back to the pattern.</span></a>
     <a href="/apps/#starbreaker"><img loading="lazy" src="/apps/media/starbreaker.jpg" alt=""><b>Starbreaker</b><span>One of Paperbox Studio's three iPad games.</span></a>
   </div>
-  <p class="small" style="margin-top:22px"><a href="/apps/">All apps</a> · <a href="/writing/">The blog</a></p>
+  <p class="small" style="margin-top:22px"><a href="/apps/">All apps</a> · <a href="/blog/">The blog</a></p>
 </section>
 </main>
 

@@ -1,4 +1,4 @@
-// Writing posts: theme, text size, index drawer, progress line and the current-section label.
+// Blog posts: theme, text size, index drawer, progress line and the current-section label.
 (() => {
   const root = document.documentElement;
   const store = {
