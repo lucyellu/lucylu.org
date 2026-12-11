@@ -415,7 +415,7 @@
   <div class="seg" id="modeSeg" role="group" aria-label="Camera mode">
     <button data-mode="still" aria-pressed="true">Still</button><button data-mode="ride">Ride</button><button data-mode="fp">First person</button>
   </div>
-  <a class="pill" id="searchBtn" href="search/" title="Search apps and writing">⌕ Search</a>
+  <a class="pill" id="searchBtn" href="search/" title="Search apps and the blog">⌕ Search</a>
   <button class="pill" id="trueAngle" title="Snap back to the true angle">⌖ True angle</button>
   <button class="pill" id="soundBtn" aria-pressed="false" title="Harbour sounds and interface cues"><span class="snd-ico" aria-hidden="true"></span><span class="snd-lbl">Sound off</span></button>
 </header>
@@ -480,13 +480,6 @@ const SITE = {
               { label: 'Starbreaker', href: 'apps/#starbreaker', embed: 'https://youtu.be/ELOKL_uuzIE' },
               { label: 'Lunescape', href: 'apps/#lunescape', embed: 'https://youtu.be/8Jjn_P_nJzQ' }],
       view: { yaw: 0.42, pitch: 0.06 } },
-    { title: 'Writing', body: 'Lately: why sepsis, a leading cause of death, is missing from the usual lists; AI read as money rather than as a Ring; what it will mean when machines start getting dressed; and a DIY scanner for the Herculaneum scrolls.',
-      links: [{ label: 'Sepsis', href: 'writing/sepsis-the-missing-killer/' },
-              { label: 'Meditations on Mammon', href: 'writing/meditations-on-mammon/' },
-              { label: 'When They Get Dressed', href: 'writing/well-know-when-they-get-dressed/' },
-              { label: 'Scroll World', href: 'writing/its-a-scroll-world-after-all/' },
-              { label: 'All posts', href: 'writing/' }],
-      view: { yaw: -0.25, pitch: 0.48, zoom: 1.32 } },
     { title: 'Research', body: 'Small, controlled studies with the code and every transcript published. Told its GPU was failing, a model rated itself worse, though real noise in its layers left the mood it reported unchanged. After one passing mention, some models list a made-up side effect as fact. Next: sepsis early warning, post-trained.',
       links: [{ label: 'All research', href: 'research/' },
               { label: 'Where Did You Hear That?', href: 'writing/where-did-you-hear-that/' },
@@ -494,6 +487,13 @@ const SITE = {
               { label: 'ARC-AGI viewers', href: 'apps/#arc-agi2-viewer' },
               { label: 'Prime pairs (math)', href: 'writing/study-of-prime-pairs-paper/' }],
       view: { yaw: -0.3, pitch: -0.25 } },
+    { title: 'Blog', body: 'Lately: why sepsis, a leading cause of death, is missing from the usual lists; AI read as money rather than as a Ring; what it will mean when machines start getting dressed; and a DIY scanner for the Herculaneum scrolls.',
+      links: [{ label: 'Sepsis', href: 'writing/sepsis-the-missing-killer/' },
+              { label: 'Meditations on Mammon', href: 'writing/meditations-on-mammon/' },
+              { label: 'When They Get Dressed', href: 'writing/well-know-when-they-get-dressed/' },
+              { label: 'Scroll World', href: 'writing/its-a-scroll-world-after-all/' },
+              { label: 'All posts', href: 'writing/' }],
+      view: { yaw: -0.25, pitch: 0.48, zoom: 1.32 } },
     { title: 'Contact', body: '',
       links: [{ label: 'Email', href: '#message', form: true },
               { label: ['hello', 'lucylu.org'].join('@'), href: 'mailto:' + ['hello', 'lucylu.org'].join('@') },

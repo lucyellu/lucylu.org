@@ -130,7 +130,7 @@
   // kicker · date · reading time (and co-authors), then the subtitle
   function renderMeta(metaEl, item, info, withYear) {
     const parts = [];
-    if (info?.kicker && info.kicker !== 'Writing') parts.push(['k', info.kicker]);
+    if (info?.kicker && !['Blog', 'Writing'].includes(info.kicker)) parts.push(['k', info.kicker]);
     if (item.date) {
       const t = el('time', null, withYear ? `${dayMonth(item.date)} ${item.date.slice(0, 4)}` : dayMonth(item.date));
       t.dateTime = item.date;

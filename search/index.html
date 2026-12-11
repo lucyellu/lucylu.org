@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search - Lucy Lu</title>
-<meta name="description" content="Search lucylu.org: apps, games, writing and the CV.">
+<meta name="description" content="Search lucylu.org: apps, games, the blog and the CV.">
 <link rel="canonical" href="https://lucylu.org/search/">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -56,7 +56,7 @@ async function loadPages() {
     const desc = d.querySelector('meta[name="description"]')?.content || '';
     const title = (d.title || p).replace(/ - Lucy Lu$/, '');
     return { title, sub: desc, text: d.body?.textContent.replace(/\s+/g, ' ') || '', url: p,
-      label: p.startsWith('/writing/') ? 'Writing' : 'Page' };
+      label: p.startsWith('/writing/') ? 'Blog' : 'Page' };
   })));
   docs.push(...pages.filter(Boolean));
 }
