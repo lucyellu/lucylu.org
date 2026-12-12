@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found - Lucy Lu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="/fonts/google/fonts.css">
+<style>
+  /* GitHub Pages serves this page for any address it can't find, so every link here starts with "/". */
+  :root { color-scheme: light dark;
+    --bg:#f6f3ec; --text:#1b1a17; --muted:#5c584f; --accent:#8a3324; --rule:rgba(27,26,23,.18); }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg:#141312; --text:#e3ddd1; --muted:#9a9385; --accent:#d98a6a; --rule:rgba(227,221,209,.16); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:19px/1.55 "EB Garamond", Georgia, serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:36rem; margin:0 auto; padding:72px 20px 80px; }
+  a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
+  h1 { font:400 46px/1.05 "IM Fell English SC", "EB Garamond", serif; letter-spacing:.02em; margin:0 0 14px; }
+  .dim { color:var(--muted); }
+  code { font-size:.85em; word-break:break-all; }
+  ul { list-style:none; padding:0; margin:28px 0; border-top:1px solid var(--rule); }
+  li { border-bottom:1px solid var(--rule); padding:10px 0; }
+  li span { color:var(--muted); font-style:italic; }
+  form { display:flex; gap:8px; margin-top:8px; }
+  input { flex:1; font:16px system-ui, sans-serif; padding:8px 10px; border:1px solid var(--rule); border-radius:6px; background:transparent; color:inherit; }
+  button { font:15px system-ui, sans-serif; padding:8px 14px; border:1px solid var(--rule); border-radius:6px; background:transparent; color:inherit; cursor:pointer; }
+</style>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+<h1>Page not found</h1>
+<p class="dim">There's nothing at <code id="path">this address</code>. It may have moved when the site was reorganised.</p>
+
+<ul>
+  <li><a href="/">Home</a> <span>· the 3D homepage</span></li>
+  <li><a href="/research/">Research</a> <span>· studies on language models</span></li>
+  <li><a href="/blog/">Blog</a> <span>· essays and write-ups</span></li>
+  <li><a href="/apps/">Apps</a> <span>· games, tools and toys</span></li>
+  <li><a href="/cv/">CV</a></li>
+</ul>
+
+<form action="/search/" method="get" role="search">
+  <label for="q" class="dim" style="position:absolute;left:-9999px">Search the site</label>
+  <input id="q" name="q" type="search" placeholder="Search lucylu.org">
+  <button type="submit">Search</button>
+</form>
+</main>
+<script>
+(function () {
+  var p = location.pathname;
+  document.getElementById('path').textContent = p;
+  // Old /writing/... addresses that have no stub of their own: send them to the same place under /blog/.
+  if (/^\/writing(\/|$)/.test(p)) { location.replace(p.replace(/^\/writing/, '/blog') + location.search + location.hash); return; }
+  // Offer the last word of the address as a search.
+  var last = decodeURIComponent(p.replace(/\/+$/, '').split('/').pop() || '').replace(/\.html?$/, '').replace(/[-_]+/g, ' ');
+  if (last && last !== '404') document.getElementById('q').value = last;
+})();
+</script>
+</body>
+</html>

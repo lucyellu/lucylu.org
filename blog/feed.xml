@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Lucy Lu - Blog</title>
+  <link>https://lucylu.org/blog/</link>
+  <atom:link href="https://lucylu.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Essays and math write-ups by Lucy Lu.</description>
+  <language>en</language>
+  <lastBuildDate>Tue, 08 Dec 2026 12:00:00 +0000</lastBuildDate>
+  <item>
+    <title>Sepsis: The Leading Killer Missing From the Lists</title>
+    <link>https://lucylu.org/blog/sepsis-the-missing-killer/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/sepsis-the-missing-killer/</guid>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+    <description>It plays a part in nearly one death in three, and almost no ranking counts it.</description>
+  </item>
+  <item>
+    <title>The Sun as a Telescope</title>
+    <link>https://lucylu.org/blog/the-sun-as-a-telescope/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/the-sun-as-a-telescope/</guid>
+    <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+    <description>A 40-year, four-phase plan to photograph a planet around another star using the Sun&#x27;s gravity as the lens.</description>
+  </item>
+  <item>
+    <title>Meditations on Mammon</title>
+    <link>https://lucylu.org/blog/meditations-on-mammon/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/meditations-on-mammon/</guid>
+    <pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
+    <description>AI doesn&#x27;t explode, it circulates.</description>
+  </item>
+  <item>
+    <title>We&#x27;ll Know When They Get Dressed</title>
+    <link>https://lucylu.org/blog/well-know-when-they-get-dressed/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/well-know-when-they-get-dressed/</guid>
+    <pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
+    <description>How we&#x27;ll know AGI has a body: the first sign may be a uniform.</description>
+  </item>
+  <item>
+    <title>Heatloop: Does a Model&#x27;s Self-Report Track Its Real Hardware State?</title>
+    <link>https://lucylu.org/blog/heatloop/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/heatloop/</guid>
+    <pubDate>Sun, 22 Nov 2026 12:00:00 +0000</pubDate>
+    <description>Tell a model its GPU is failing and it reports feeling worse. Actually damage its computation and it doesn&#x27;t notice.</description>
+  </item>
+  <item>
+    <title>It&#x27;s a Scroll World After All</title>
+    <link>https://lucylu.org/blog/its-a-scroll-world-after-all/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/its-a-scroll-world-after-all/</guid>
+    <pubDate>Mon, 19 Oct 2026 12:00:00 +0000</pubDate>
+    <description>Building a DIY scanner to read 2,000-year-old scrolls that can&#x27;t be unrolled.</description>
+  </item>
+  <item>
+    <title>It&#x27;s a Scroll World After All, Part 2: The Readers Before Us</title>
+    <link>https://lucylu.org/blog/its-a-scroll-world-after-all-part-2/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/its-a-scroll-world-after-all-part-2/</guid>
+    <pubDate>Mon, 19 Oct 2026 12:00:00 +0000</pubDate>
+    <description>What I learned from the people who tried to read the Herculaneum scrolls before us.</description>
+  </item>
+  <item>
+    <title>Where Did You Hear That?</title>
+    <link>https://lucylu.org/blog/where-did-you-hear-that/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/where-did-you-hear-that/</guid>
+    <pubDate>Sat, 17 Oct 2026 12:00:00 +0000</pubDate>
+    <description>Some AI models write a user&#x27;s made-up side effect onto a medication list, then say they knew it all along.</description>
+  </item>
+  <item>
+    <title>Rosetta Stone: Architecture as Language</title>
+    <link>https://lucylu.org/blog/rosetta-stone-architecture-as-language/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/rosetta-stone-architecture-as-language/</guid>
+    <pubDate>Mon, 22 Dec 2025 12:00:00 +0000</pubDate>
+    <description>While working on the Vesuvius Challenge to read the Herculaneum scrolls, I kept encountering early writing systems—not just as symbols, but as systems . The…</description>
+  </item>
+  <item>
+    <title>The Geminids: A yearly delivery of non-Earth material we barely instrument</title>
+    <link>https://lucylu.org/blog/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/</guid>
+    <pubDate>Mon, 22 Dec 2025 12:00:00 +0000</pubDate>
+    <description>I’ve been thinking about a simple question: What is our most regular, physically measurable contact with extraterrestrial material? Most people would say…</description>
+  </item>
+  <item>
+    <title>Reading Level Slider</title>
+    <link>https://lucylu.org/blog/reading-level-slider/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/reading-level-slider/</guid>
+    <pubDate>Fri, 19 Dec 2025 12:00:00 +0000</pubDate>
+    <description>Show HN: The Wiki Times – Read Any Article at Your Grade Level (K-8) I built a tool that rewrites any article to match your reading level by intelligently…</description>
+  </item>
+  <item>
+    <title>On the Prime Pairs - Paper</title>
+    <link>https://lucylu.org/blog/study-of-prime-pairs-paper/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/study-of-prime-pairs-paper/</guid>
+    <pubDate>Fri, 01 Sep 2023 12:00:00 +0000</pubDate>
+    <description>By Suqin Ao and Lucy Lu Abstract The distribution of prime numbers exhibits a tension between randomness and rigid arithmetic structure. In this paper, we…</description>
+  </item>
+  <item>
+    <title>On the Prime Pairs - Code</title>
+    <link>https://lucylu.org/blog/on-the-prime-pairs-code/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/on-the-prime-pairs-code/</guid>
+    <pubDate>Thu, 31 Aug 2023 12:00:00 +0000</pubDate>
+    <description>This is the accompanying code to our paper &quot;On the Prime Pairs&quot;. Each section pertains to a specific equation or operation. This serves as a way…</description>
+  </item>
+  <item>
+    <title>Study of Prime Pairs - Arithmetic Mirror</title>
+    <link>https://lucylu.org/blog/study-of-prime-pairs/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/study-of-prime-pairs/</guid>
+    <pubDate>Sat, 11 Jan 2020 12:00:00 +0000</pubDate>
+    <description>By S. Ao and L. Lu Abstract Twin Primes represent the closest possible spacing of prime numbers. The Goldbach Conjecture represents the distinct ways primes…</description>
+  </item>
+  <item>
+    <title>100k Twin Primes - Visualizations</title>
+    <link>https://lucylu.org/blog/100k-twin-primes/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/100k-twin-primes/</guid>
+    <pubDate>Fri, 18 Oct 2019 12:00:00 +0000</pubDate>
+    <description>The First 100,000 Twin Primes (First prime of each pair only) PDF Excel of first 1000 primes There are some neat patterns that arise from just playing…</description>
+  </item>
+</channel>
+</rss>
