@@ -344,8 +344,8 @@ function slideAll(placed, get, put, txOf) { SFRAME++; const now = performance.no
 // run locally (file or localhost), sister atlases are the files next door rather than the published pages, and the library is one link away
 if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const ss = document.querySelectorAll('a.sister[data-local]');
   ss.forEach(a => { a.href = a.dataset.local; a.removeAttribute('target'); a.removeAttribute('rel'); });
-  if (ss.length) { const p = document.createElement('p'); p.style.marginTop = '6px'; p.innerHTML = '<a class="sister" href="library.html">← Atlas Library</a>'; ss[ss.length - 1].parentElement.after(p); }
-  const back = document.createElement('a'); back.className = 'rtoggle libback'; back.href = 'library.html'; back.title = 'Back to the Atlas Library to pick another atlas'; back.textContent = '← Library'; document.getElementById('stage').appendChild(back); }
+  if (ss.length) { const p = document.createElement('p'); p.style.marginTop = '6px'; p.innerHTML = '<a class="sister" href="./">← Atlas Library</a>'; ss[ss.length - 1].parentElement.after(p); }
+  const back = document.createElement('a'); back.className = 'rtoggle libback'; back.href = './'; back.title = 'Back to the Atlas Library to pick another atlas'; back.textContent = '← Library'; document.getElementById('stage').appendChild(back); }
 // the side panel folds away (P) to give the plate the whole width
 (() => { const app = document.querySelector('.app'), tab = document.getElementById('pTab'), key = /Mass/.test(document.title) ? 'mass.panel' : /Temperature/.test(document.title) ? 'temp.panel' : 'atlas.panel';
   const set = open => { app.classList.toggle('collapsed', !open); tab.textContent = open ? '›' : '‹'; tab.title = `${open ? 'Hide' : 'Show'} the side panel (P)`; tab.setAttribute('aria-expanded', open); try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {} };

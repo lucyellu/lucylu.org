@@ -26,3 +26,6 @@ tools/node_modules/
 
 # Resume folder (contains a personal email); never publish
 assets/resume/
+
+# The ARC-AGI-2 viewer's own tab icon
+!/apps/arc-agi2-viewer/favicon.ico

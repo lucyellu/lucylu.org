@@ -1,6 +1,6 @@
 # lucylu.org
 
-The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is an interactive 3D scene (also kept at `3d.html`) built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `research/` (the plain page to link in applications), `apps/`, `cv/`, `text/` (a plain-text version) and `writing/`.
+The personal website of [Lucy Lu](https://lucylu.org). The homepage (`index.html`) is an interactive 3D scene (`3d.html` forwards to it; if `next/` becomes the homepage, move the 3D page there) built in Three.js with Sunrise / Dusk / Rain / Night lighting. Each section of the site moves the camera to its own view. Other pages: `research/` (the plain page to link in applications), `apps/`, `cv/`, `text/` (a plain-text version), `blog/` (`writing/` holds redirects to it) and `404.html`, which GitHub Pages shows for any missing address.
 
 ## Sections
 
@@ -38,6 +38,12 @@ On Windows, `launch-site.bat` starts that server if it isn't already running and
 A **Colour / Etching / Dither** switch in the header redraws the same scene in print. `ink.js` is a single post-process pass over the existing render (no geometry or material changes): Sobel contours that wobble and "boil" six times a second, engraving hatches that swell with *local* shadow, horizontal ripple strokes on the water, an engraved sky (starry at night), and procedural paper with fibres, chain lines, foxing and a handled edge. **Dither** (`dither.js`, after the Ashplate Dither experiments) prints the scene as a two-tone screen: brightness snapped to a 2px grid, softened past a focus ring, bloomed, outlined, then thresholded against a cross-cluster screen into ink and paper, with a printed sky, stars at night, rain streaks, and an ink-and-paper stock that changes with the time of day. `?pattern=cross|dots|bayer8|bayer4|noise` picks the screen.
 
 At **Dusk** both printed styles take colour (the palette's `tint` weight): the etching gets a thin watercolour wash of the scene's own colours, like an old map, and the dither prints each colour channel in four levels. The interface keeps Colour's fonts, sizes and rounded shapes in every style, so nothing moves when the style changes; Etching only recolours it in ink on paper. The choice is remembered per device; `?skin=color|ink|dither` picks one from the URL (`map` still opens Etching).
+
+## Blog metadata
+
+After Blog Studio writes a post it runs `python tools/blog-meta.py`, which fills in what search engines and link previews read for every post on the Blog list: a tidy description, a preview image (the post's cover, else its first wide photo, else a title card drawn into `blog/img/<slug>/card.png`), the published date, Twitter tags and schema.org data between `<!-- blog-meta -->` markers. It also writes the RSS feed `blog/feed.xml` and sets every `<lastmod>` in `sitemap.xml` to a real date. Running it again changes nothing, so it's safe to run by hand after editing a post.
+
+The blog, Research and Apps pages load their fonts from `fonts/google/` too (`blog.css` and `fonts.css`), like the homepage.
 
 ## Loading and speed
 
