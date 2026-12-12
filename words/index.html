@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucy Lu - Words</title>
+<meta name="description" content="Words I've come across lately: not new to the world, new to me. Definitions, synonyms and antonyms, searchable.">
+<link rel="canonical" href="https://lucylu.org/words/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Lucy Lu - Words">
+<meta property="og:description" content="Words I've come across lately: not new to the world, new to me.">
+<meta property="og:url" content="https://lucylu.org/words/">
+<meta property="og:image" content="https://lucylu.org/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="alternate" type="application/json" href="/words/words.json" title="Words (data)">
+<link rel="stylesheet" href="/fonts/google/fonts.css">
+<style>
+  /* Ink on paper, matching the Research page */
+  :root { color-scheme: light dark;
+    --bg:#f6f3ec; --text:#1b1a17; --muted:#5c584f; --accent:#8a3324; --rule:rgba(27,26,23,.18); --chip:rgba(27,26,23,.05); --mark:rgba(138,51,36,.16); }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg:#141312; --text:#e3ddd1; --muted:#9a9385; --accent:#d98a6a; --rule:rgba(227,221,209,.16); --chip:rgba(227,221,209,.05); --mark:rgba(217,138,106,.22); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:19px/1.55 "EB Garamond", Georgia, serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:44rem; margin:0 auto; padding:48px 20px 80px; }
+  a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
+  .top { font:14px/1.4 system-ui, sans-serif; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; margin-bottom:40px; }
+  .top a { color:var(--muted); }
+  h1 { font:400 46px/1.05 "IM Fell English SC", "EB Garamond", serif; letter-spacing:.02em; margin:0 0 6px; }
+  .role { font-style:italic; color:var(--muted); margin:0 0 26px; font-size:21px; }
+  .sans { font-family:system-ui, sans-serif; }
+
+  .tally { font:14px/1.5 system-ui, sans-serif; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 22px; margin:0 0 20px; }
+  .tally b { font:500 26px/1 "EB Garamond", Georgia, serif; color:var(--text); display:block; margin-bottom:2px; }
+  .tally > div { min-width:4.5rem; }
+
+  .search { position:sticky; top:0; z-index:2; background:var(--bg); padding:10px 0 12px; border-bottom:1px solid var(--rule); margin-bottom:8px; }
+  .search input { width:100%; font:19px/1.3 "EB Garamond", Georgia, serif; color:var(--text); background:var(--chip);
+    border:1px solid var(--rule); border-radius:6px; padding:10px 14px; outline:none; }
+  .search input:focus { border-color:var(--accent); }
+  .controls { font:13.5px/1.4 system-ui, sans-serif; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center; }
+  .controls .sp { flex:1; }
+  .pill { font:inherit; color:var(--muted); background:none; border:1px solid var(--rule); border-radius:999px; padding:3px 11px; cursor:pointer; }
+  .pill[aria-pressed="true"] { color:var(--bg); background:var(--text); border-color:var(--text); }
+  .count { margin:10px 0 6px; font:13.5px/1.4 system-ui, sans-serif; color:var(--muted); }
+
+  article { padding:22px 0 20px; border-bottom:1px solid var(--rule); scroll-margin-top:130px; }
+  article:target { background:linear-gradient(90deg, var(--mark), transparent 70%); margin:0 -14px; padding-left:14px; padding-right:14px; }
+  .head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .head h2 { font-size:30px; font-weight:500; margin:0; line-height:1.15; }
+  .head h2 a { color:inherit; text-decoration:none; }
+  .pos { font-style:italic; color:var(--muted); }
+  .say { font:13.5px/1.4 system-ui, sans-serif; color:var(--muted); letter-spacing:.03em; }
+  .def { margin:6px 0 6px; }
+  .ex { margin:0 0 8px; color:var(--muted); font-style:italic; }
+  .rel { display:grid; grid-template-columns:5.6rem 1fr; gap:4px 10px; margin:8px 0 6px; align-items:baseline; }
+  .rel dt { font:12px/1.9 system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .rel dd { margin:0; display:flex; flex-wrap:wrap; gap:5px; }
+  .chip { font:15px/1.3 "EB Garamond", Georgia, serif; color:var(--text); background:var(--chip); border:1px solid var(--rule);
+    border-radius:4px; padding:1px 8px; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); color:var(--accent); }
+  .chip.in { border-color:var(--accent); color:var(--accent); }
+  .none { font:13.5px/1.9 system-ui, sans-serif; color:var(--muted); }
+  .ety { font-size:16.5px; color:var(--muted); margin:6px 0 0; }
+  .note { font-size:17px; margin:6px 0 0; border-left:2px solid var(--accent); padding-left:10px; }
+  .meta { font:12.5px/1.5 system-ui, sans-serif; color:var(--muted); margin-top:8px; }
+  mark { background:var(--mark); color:inherit; border-radius:2px; }
+  .empty { padding:30px 0; color:var(--muted); }
+  .kbd { font:12px system-ui, sans-serif; border:1px solid var(--rule); border-radius:3px; padding:0 5px; }
+  footer { margin-top:60px; border-top:1px solid var(--rule); padding-top:16px; font:14px/1.6 system-ui, sans-serif; color:var(--muted); }
+  footer a { color:var(--muted); }
+  @media (max-width:520px) { .rel { grid-template-columns:1fr; } h1 { font-size:38px; } }
+</style>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+<nav class="top"><a href="/">lucylu.org</a><a href="/research/">Research</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a></nav>
+
+<h1>Words</h1>
+<p class="role">Words I&rsquo;ve come across lately. Not new to the world, new to me.</p>
+
+<div class="tally" id="tally" aria-live="polite"></div>
+
+<div class="search">
+  <input id="q" type="search" placeholder="Search words, meanings, synonyms, antonyms…" autocomplete="off" spellcheck="false" aria-label="Search words">
+  <div class="controls" role="group" aria-label="Filter and sort">
+    <button class="pill" data-fam="" aria-pressed="true">All</button>
+    <button class="pill" data-fam="new" aria-pressed="false">New to me</button>
+    <button class="pill" data-fam="seen rarely" aria-pressed="false">Seen rarely</button>
+    <span class="sp"></span>
+    <button class="pill" data-sort="new" aria-pressed="true">Newest</button>
+    <button class="pill" data-sort="az" aria-pressed="false">A&ndash;Z</button>
+  </div>
+</div>
+<p class="count" id="count"></p>
+<div id="list"><p class="empty">Loading…</p></div>
+
+<footer>
+  Press <span class="kbd">/</span> to search. Synonyms and antonyms that are also on the list are underlined in colour; click any to search for it.<br>
+  <a href="/words/words.json">Raw data (JSON)</a> · <a href="https://github.com/lucyellu/lucylu.org/blob/main/words/AGENTS.md">How to add a word</a> · <a href="/">lucylu.org</a>
+</footer>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const q = $('#q'), list = $('#list'), count = $('#count'), tally = $('#tally');
+  const state = { fam: '', sort: 'new' };
+  let words = [], index = new Set();
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const slug = w => norm(w).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Highlight every search term in already-escaped text
+  function hl(text, terms) {
+    let out = esc(text);
+    if (!terms.length) return out;
+    const re = new RegExp('(' + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    return out.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(re, '<mark>$1</mark>'));
+  }
+
+  // Score: headword match beats synonym/antonym match beats text match. Every term must match somewhere.
+  function score(w, terms) {
+    if (!terms.length) return 1;
+    const word = norm(w.word), rel = norm([...w.synonyms, ...w.antonyms].join(' | '));
+    const text = norm([w.definition, w.example, w.etymology, w.note, w.seen_in, w.pos].join(' | '));
+    let total = 0;
+    for (const t of terms) {
+      if (word === t) total += 100;
+      else if (word.startsWith(t)) total += 60;
+      else if (word.includes(t)) total += 40;
+      else if (rel.includes(t)) total += 20;
+      else if (text.includes(t)) total += 5;
+      else return 0;
+    }
+    return total;
+  }
+
+  function renderTally() {
+    const now = new Date(), ym = now.toISOString().slice(0, 7), y = ym.slice(0, 4);
+    const by = {};
+    words.forEach(w => { by[w.written_by] = (by[w.written_by] || 0) + 1; });
+    const cell = (n, label) => `<div><b>${n}</b>${label}</div>`;
+    tally.innerHTML =
+      cell(words.length, words.length === 1 ? 'word' : 'words') +
+      cell(words.filter(w => w.added.startsWith(ym)).length, 'this month') +
+      cell(words.filter(w => w.added.startsWith(y)).length, 'in ' + y) +
+      cell(words.filter(w => w.familiarity === 'new').length, 'new to me') +
+      `<div><b style="font-size:17px;line-height:1.55">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k) + ' ' + v).join(' · ')}</b>written by</div>`;
+  }
+
+  function chips(arr, terms) {
+    if (!arr.length) return '<span class="none">none listed</span>';
+    return arr.map(s => `<button class="chip${index.has(norm(s)) ? ' in' : ''}" data-go="${esc(s)}">${hl(s, terms)}</button>`).join('');
+  }
+
+  function render() {
+    const raw = q.value.trim();
+    const terms = norm(raw).split(/\s+/).filter(Boolean);
+    let rows = words.filter(w => !state.fam || w.familiarity === state.fam)
+      .map(w => ({ w, s: score(w, terms) })).filter(r => r.s > 0);
+    rows.sort((a, b) =>
+      (terms.length ? b.s - a.s : 0) ||
+      (state.sort === 'az' ? a.w.word.localeCompare(b.w.word) : b.w.added.localeCompare(a.w.added) || a.w.word.localeCompare(b.w.word)));
+
+    count.textContent = raw || state.fam
+      ? `${rows.length} of ${words.length} ${words.length === 1 ? 'word' : 'words'}`
+      : '';
+    if (!rows.length) {
+      list.innerHTML = `<p class="empty">No words match${raw ? ' “' + esc(raw) + '”' : ''}.</p>`;
+      return;
+    }
+    list.innerHTML = rows.map(({ w }) => `
+      <article id="${slug(w.word)}">
+        <div class="head"><h2><a href="#${slug(w.word)}">${hl(w.word, terms)}</a></h2>
+          <span class="pos">${hl(w.pos, terms)}</span>${w.pronunciation ? `<span class="say">${esc(w.pronunciation)}</span>` : ''}</div>
+        <p class="def">${hl(w.definition, terms)}</p>
+        ${w.example ? `<p class="ex">${hl(w.example, terms)}</p>` : ''}
+        <dl class="rel">
+          <dt>Synonyms</dt><dd>${chips(w.synonyms, terms)}</dd>
+          <dt>Antonyms</dt><dd>${chips(w.antonyms, terms)}</dd>
+        </dl>
+        ${w.etymology ? `<p class="ety">${hl(w.etymology, terms)}</p>` : ''}
+        ${w.note ? `<p class="note">${hl(w.note, terms)}</p>` : ''}
+        <div class="meta">Added ${fmtDate(w.added)} · ${esc(w.familiarity)}${w.seen_in ? ' · seen in ' + hl(w.seen_in, terms) : ''} · written by ${esc(w.written_by)}</div>
+      </article>`).join('');
+  }
+
+  function syncUrl() {
+    const u = new URL(location.href);
+    q.value.trim() ? u.searchParams.set('q', q.value.trim()) : u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+
+  q.addEventListener('input', () => { render(); syncUrl(); });
+  document.querySelectorAll('[data-fam]').forEach(b => b.addEventListener('click', () => {
+    state.fam = b.dataset.fam;
+    document.querySelectorAll('[data-fam]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+    state.sort = b.dataset.sort;
+    document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  // A synonym/antonym that is on the list jumps to it; any other searches for it
+  list.addEventListener('click', e => {
+    const c = e.target.closest('[data-go]');
+    if (!c) return;
+    const target = c.dataset.go;
+    if (index.has(norm(target))) {
+      q.value = ''; render(); syncUrl();
+      location.hash = slug(target);
+    } else {
+      q.value = target; render(); syncUrl(); q.focus();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; render(); syncUrl(); }
+  });
+
+  fetch('/words/words.json', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      words = (data.words || []).map(w => ({ ...w, synonyms: w.synonyms || [], antonyms: w.antonyms || [], added: w.added || '' }));
+      index = new Set(words.map(w => norm(w.word)));
+      q.value = new URL(location.href).searchParams.get('q') || '';
+      renderTally();
+      render();
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    })
+    .catch(() => { list.innerHTML = '<p class="empty">Couldn’t load the word list.</p>'; });
+})();
+</script>
+</body>
+</html>

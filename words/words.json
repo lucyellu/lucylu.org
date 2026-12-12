@@ -1,0 +1,63 @@
+{
+  "about": "Words Lucy has come across lately: not new to the world, new (or nearly new) to her. Edit this file to add a word; see words/AGENTS.md for the rules. The page at https://lucylu.org/words/ reads it directly.",
+  "words": [
+    {
+      "word": "prodrome",
+      "pos": "noun",
+      "pronunciation": "PROH-drohm",
+      "definition": "An early sign or symptom that a disease, attack or episode is starting, before the main symptoms arrive. Fatigue, yawning or food cravings hours before a migraine are a migraine prodrome.",
+      "example": "For her, the prodrome is a stiff neck and a sudden craving for something sweet.",
+      "etymology": "From Greek prodromos, 'running ahead' (pro 'before' + dromos 'a running'). The adjective is prodromal.",
+      "synonyms": [
+        "warning sign",
+        "precursor",
+        "harbinger",
+        "forerunner",
+        "early symptom",
+        "premonitory symptom"
+      ],
+      "antonyms": [
+        "sequela",
+        "aftereffect",
+        "aftermath"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "",
+      "added": "2026-12-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "qualm",
+      "pos": "noun",
+      "pronunciation": "KWAHM",
+      "definition": "An uneasy feeling of doubt or worry, especially about whether something you are doing is right. Most often heard in the negative: to have no qualms about something. An older sense is a sudden brief feeling of faintness or nausea.",
+      "example": "He had no qualms about sending the soup back.",
+      "etymology": "Early 1500s, origin uncertain; possibly from Old English cwealm, 'pain, death'.",
+      "synonyms": [
+        "misgiving",
+        "scruple",
+        "compunction",
+        "reservation",
+        "unease",
+        "doubt",
+        "hesitation",
+        "pang"
+      ],
+      "antonyms": [
+        "confidence",
+        "certainty",
+        "assurance",
+        "conviction",
+        "ease"
+      ],
+      "familiarity": "seen rarely",
+      "note": "Seen before, but rarely.",
+      "seen_in": "",
+      "added": "2026-12-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    }
+  ]
+}
