@@ -19,10 +19,10 @@ Claude, Codex, Gemini or a person can add to it. **`words.json` is the only file
 | `etymology` | no | One sentence on where it comes from. Leave it empty rather than guess. |
 | `synonyms` | yes | Array of strings, closest first. Use `[]` if there honestly are none. |
 | `antonyms` | yes | Array of strings. Use `[]` if there are none; don't force weak ones. |
-| `familiarity` | yes | `"new"` (never seen it) or `"seen rarely"` (knew of it, never really had it). |
+| `familiarity` | yes | `"new"` (never seen it), `"seen rarely"` (knew of it, never really had it) or `"newly appreciated"` (knew it, but it newly caught her ear). |
 | `note` | no | Lucy's own remark, only if she said one. |
 | `seen_in` | no | Where she came across it (a book, article, show), only if she said. |
-| `added` | yes | The date it was added, `YYYY-MM-DD`. |
+| `added` | yes | When she met it: `YYYY-MM-DD`, or `YYYY-MM` / `YYYY` if that is all that is known. Never invent a day. |
 | `added_by` | yes | Who came across the word. Usually `"Lucy"`. |
 | `written_by` | yes | Who wrote the entry: `"Claude"`, `"Codex"`, `"Gemini"` or `"Lucy"`. This is what the contributor tally counts. |
 

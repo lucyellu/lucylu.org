@@ -92,6 +92,7 @@
     <button class="pill" data-fam="" aria-pressed="true">All</button>
     <button class="pill" data-fam="new" aria-pressed="false">New to me</button>
     <button class="pill" data-fam="seen rarely" aria-pressed="false">Seen rarely</button>
+    <button class="pill" data-fam="newly appreciated" aria-pressed="false">Newly appreciated</button>
     <span class="sp"></span>
     <button class="pill" data-sort="new" aria-pressed="true">Newest</button>
     <button class="pill" data-sort="az" aria-pressed="false">A&ndash;Z</button>
@@ -116,7 +117,9 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const slug = w => norm(w).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtDate = d => d.length === 4 ? d
+    : d.length === 7 ? new Date(d + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+    : new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   // Highlight every search term in already-escaped text
   function hl(text, terms) {
@@ -189,7 +192,7 @@
         </dl>
         ${w.etymology ? `<p class="ety">${hl(w.etymology, terms)}</p>` : ''}
         ${w.note ? `<p class="note">${hl(w.note, terms)}</p>` : ''}
-        <div class="meta">Added ${fmtDate(w.added)} · ${esc(w.familiarity)}${w.seen_in ? ' · seen in ' + hl(w.seen_in, terms) : ''} · written by ${esc(w.written_by)}</div>
+        <div class="meta">Met ${fmtDate(w.added)} · ${esc(w.familiarity)}${w.seen_in ? ' · seen in ' + hl(w.seen_in, terms) : ''} · written by ${esc(w.written_by)}</div>
       </article>`).join('');
   }
 

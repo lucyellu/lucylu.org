@@ -58,6 +58,1387 @@
       "added": "2026-12-12",
       "added_by": "Lucy",
       "written_by": "Claude"
+    },
+    {
+      "word": "abiogenesis",
+      "pos": "noun",
+      "pronunciation": "ay-by-oh-JEN-uh-sis",
+      "definition": "Life arising from non-living chemistry: how the very first living things came about.",
+      "example": "Abiogenesis is still one of biology's great open questions.",
+      "etymology": "Greek a- 'not' + bios 'life' + genesis 'origin'.",
+      "synonyms": [
+        "origin of life",
+        "biopoiesis"
+      ],
+      "antonyms": [
+        "biogenesis"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "aji",
+      "pos": "noun",
+      "pronunciation": "AH-jee",
+      "definition": "In the game of Go, potential left in a position that a player may be able to use later. Japanese for 'taste', as in an aftertaste.",
+      "example": "She left some aji in the corner and came back for it forty moves later.",
+      "etymology": "Japanese, 'taste'.",
+      "synonyms": [
+        "latent potential",
+        "lingering potential"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "arcology",
+      "pos": "noun",
+      "pronunciation": "ar-KOL-uh-jee",
+      "definition": "A single enormous building that holds a whole city's homes, work and services. Paolo Soleri's blend of architecture and ecology.",
+      "example": "Arcosanti in the Arizona desert was meant to grow into an arcology.",
+      "etymology": "Architecture + ecology, coined by Paolo Soleri.",
+      "synonyms": [
+        "megastructure",
+        "vertical city"
+      ],
+      "antonyms": [
+        "urban sprawl"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "artifice",
+      "pos": "noun",
+      "pronunciation": "AR-tih-fis",
+      "definition": "Something made by skill rather than by nature; also clever trickery used to deceive.",
+      "example": "The garden's careless wildness was pure artifice.",
+      "etymology": "Latin artificium, 'craftsmanship'.",
+      "synonyms": [
+        "craft",
+        "contrivance",
+        "artistry",
+        "trickery",
+        "guile"
+      ],
+      "antonyms": [
+        "nature",
+        "naturalness",
+        "artlessness",
+        "candour"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "assurance contract",
+      "pos": "phrase",
+      "pronunciation": "",
+      "definition": "A pledge that is only collected if enough people commit to reach a set threshold, so no one pays for a project that never happens.",
+      "example": "The playground was funded by an assurance contract: nobody paid unless 300 families pledged.",
+      "etymology": "",
+      "synonyms": [
+        "threshold pledge",
+        "provision point contract"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "base isolation",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "Building on flexible bearings or pads so that the ground can shake beneath a building while the building itself moves far less.",
+      "example": "Thanks to base isolation, the hospital stayed open through the earthquake.",
+      "etymology": "",
+      "synonyms": [
+        "seismic isolation"
+      ],
+      "antonyms": [
+        "fixed base"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "blind watchmaker",
+      "pos": "phrase",
+      "pronunciation": "",
+      "definition": "Richard Dawkins' image for natural selection: a process that produces design-like results with no designer and no foresight.",
+      "example": "The eye looks engineered, but its engineer was the blind watchmaker.",
+      "etymology": "From William Paley's watchmaker argument for a designer, turned around in Dawkins' 1986 book.",
+      "synonyms": [
+        "natural selection"
+      ],
+      "antonyms": [
+        "intelligent design"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "bricolage",
+      "pos": "noun",
+      "pronunciation": "bree-koh-LAHZH",
+      "definition": "Making something from whatever happens to be at hand, so the materials shape the result.",
+      "example": "The treehouse was bricolage: two doors, a ladder and half a fence.",
+      "etymology": "French bricoler, 'to tinker'.",
+      "synonyms": [
+        "tinkering",
+        "improvisation",
+        "make-do",
+        "jury-rigging"
+      ],
+      "antonyms": [
+        "design from scratch",
+        "planning"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "bundled tube",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "A skyscraper structure made of several tube-shaped towers of different heights bound together so they brace each other, as in Chicago's Willis Tower.",
+      "example": "Willis Tower's stepped top shows where each bundled tube ends.",
+      "etymology": "",
+      "synonyms": [],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "campanile",
+      "pos": "noun",
+      "pronunciation": "kam-puh-NEE-lee",
+      "definition": "A bell tower that stands on its own, apart from the church it serves. The Leaning Tower of Pisa is one.",
+      "example": "The campanile leaned a little further every century.",
+      "etymology": "Italian campana, 'bell'.",
+      "synonyms": [
+        "bell tower",
+        "belfry"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "chemotaxis",
+      "pos": "noun",
+      "pronunciation": "kee-moh-TAK-sis",
+      "definition": "A cell or organism moving towards or away from a chemical, like a bacterium swimming up a sugar gradient.",
+      "example": "White blood cells find an infection by chemotaxis.",
+      "etymology": "Chemo- 'chemical' + Greek taxis 'arrangement'.",
+      "synonyms": [
+        "chemical attraction"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "coda",
+      "pos": "noun",
+      "pronunciation": "KOH-duh",
+      "definition": "A short, patterned burst of sperm whale clicks, the unit researchers are trying to decode. In music, the closing passage of a piece.",
+      "example": "Each sperm whale family has its own favourite codas.",
+      "etymology": "Italian, 'tail'.",
+      "synonyms": [
+        "click pattern",
+        "finale",
+        "ending"
+      ],
+      "antonyms": [
+        "prelude",
+        "introduction"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "contingent",
+      "pos": "adjective",
+      "pronunciation": "kun-TIN-jent",
+      "definition": "Happened this way, but didn't have to. Also: depending on something else happening first.",
+      "example": "Which animals survived the asteroid was contingent, not inevitable.",
+      "etymology": "Latin contingere, 'to befall'.",
+      "synonyms": [
+        "accidental",
+        "chance",
+        "conditional",
+        "dependent"
+      ],
+      "antonyms": [
+        "necessary",
+        "inevitable",
+        "certain"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "contrivance",
+      "pos": "noun",
+      "pronunciation": "kun-TRY-vunce",
+      "definition": "A cleverly made device or scheme; something made rather than grown.",
+      "example": "The bird feeder was a contrivance of pulleys and string.",
+      "etymology": "",
+      "synonyms": [
+        "device",
+        "gadget",
+        "invention",
+        "scheme",
+        "ploy"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "emergence",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "Complex order arising from many simple local interactions, with no one planning it.",
+      "example": "Traffic jams, flocks and termite mounds are all examples of emergence.",
+      "etymology": "",
+      "synonyms": [
+        "self-organization",
+        "spontaneous order"
+      ],
+      "antonyms": [
+        "central planning",
+        "top-down design"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "exaptation",
+      "pos": "noun",
+      "pronunciation": "ek-sap-TAY-shun",
+      "definition": "A trait that evolved for one job and was later put to another, like feathers that first kept animals warm and later helped them fly.",
+      "example": "Feathers are the classic exaptation.",
+      "etymology": "Coined by Stephen Jay Gould and Elisabeth Vrba in 1982.",
+      "synonyms": [
+        "co-option",
+        "repurposing"
+      ],
+      "antonyms": [
+        "adaptation"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "genealogy",
+      "pos": "noun",
+      "pronunciation": "jee-nee-AL-uh-jee",
+      "definition": "The study of family lines and descent; also a particular line of descent.",
+      "example": "Her genealogy ran back to a village that no longer exists.",
+      "etymology": "Greek genea 'generation' + -logia 'study'.",
+      "synonyms": [
+        "lineage",
+        "ancestry",
+        "pedigree",
+        "family tree"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "hydrophone",
+      "pos": "noun",
+      "pronunciation": "HY-druh-fohn",
+      "definition": "A microphone made to listen underwater.",
+      "example": "The hydrophone picked up whale song from miles away.",
+      "etymology": "",
+      "synonyms": [
+        "underwater microphone"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "kludge",
+      "pos": "noun",
+      "pronunciation": "KLUJ",
+      "definition": "A clumsy, makeshift fix that works but shouldn't.",
+      "example": "The build only passes because of a kludge nobody dares remove.",
+      "etymology": "",
+      "synonyms": [
+        "hack",
+        "workaround",
+        "bodge",
+        "patch"
+      ],
+      "antonyms": [
+        "elegant solution",
+        "clean fix"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "liquefaction",
+      "pos": "noun",
+      "pronunciation": "lik-wuh-FAK-shun",
+      "definition": "When strong shaking makes waterlogged ground lose its strength and flow like a liquid.",
+      "example": "Liquefaction swallowed parked cars up to their doors.",
+      "etymology": "",
+      "synonyms": [
+        "soil liquefaction"
+      ],
+      "antonyms": [
+        "solidification"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "mutualism",
+      "pos": "noun",
+      "pronunciation": "MYOO-choo-uh-liz-um",
+      "definition": "A relationship between two species in which both benefit, like the dolphins and fishers of Laguna, Brazil, who herd fish together.",
+      "example": "Bees and flowers are the textbook case of mutualism.",
+      "etymology": "",
+      "synonyms": [
+        "symbiosis",
+        "cooperation",
+        "partnership"
+      ],
+      "antonyms": [
+        "parasitism",
+        "predation",
+        "competition"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "providence",
+      "pos": "noun",
+      "pronunciation": "PROV-ih-dence",
+      "definition": "Care or guidance believed to come from God or from nature; also careful foresight.",
+      "example": "They took the calm sea as a sign of providence.",
+      "etymology": "",
+      "synonyms": [
+        "divine guidance",
+        "destiny",
+        "fate",
+        "foresight"
+      ],
+      "antonyms": [
+        "chance",
+        "accident",
+        "improvidence"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "serendipity",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "A happy accident, together with the sense to notice it. Horace Walpole coined it.",
+      "example": "Finding the café was pure serendipity.",
+      "etymology": "Coined by Horace Walpole in 1754, from the tale The Three Princes of Serendip.",
+      "synonyms": [
+        "happy accident",
+        "luck",
+        "fortuity"
+      ],
+      "antonyms": [
+        "misfortune",
+        "bad luck",
+        "design"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "spandrel",
+      "pos": "noun",
+      "pronunciation": "SPAN-drul",
+      "definition": "A byproduct that is later mistaken for the purpose. In buildings, the leftover triangular space between two arches.",
+      "example": "Some biologists think music is a spandrel of language.",
+      "etymology": "Applied to evolution by Gould and Lewontin in 1979.",
+      "synonyms": [
+        "byproduct",
+        "side effect"
+      ],
+      "antonyms": [
+        "adaptation"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "spontaneous order",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "Structure that forms out of many separate actions with no designer, also called self-organization.",
+      "example": "Footpaths worn across a lawn are spontaneous order.",
+      "etymology": "",
+      "synonyms": [
+        "self-organization",
+        "emergence"
+      ],
+      "antonyms": [
+        "central planning",
+        "design"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "squash and stretch",
+      "pos": "phrase",
+      "pronunciation": "",
+      "definition": "The animation principle of letting bodies deform as they move, squashing on impact and stretching in motion, to show weight and life.",
+      "example": "Without squash and stretch, the bouncing ball looked like a billiard ball.",
+      "etymology": "",
+      "synonyms": [],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "stepwell",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "A deep pit lined with flights of steps leading down to groundwater, like Chand Baori in Rajasthan.",
+      "example": "Chand Baori, a stepwell, has more than 3,000 steps.",
+      "etymology": "",
+      "synonyms": [
+        "baori",
+        "vav"
+      ],
+      "antonyms": [],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "stigmergy",
+      "pos": "noun",
+      "pronunciation": "STIG-mer-jee",
+      "definition": "Coordination through traces left in the environment, like termites building from each other's mud rather than from a plan.",
+      "example": "Wikipedia grows by stigmergy: each edit prompts the next.",
+      "etymology": "Coined by Pierre-Paul Grassé in 1959, from Greek stigma 'mark' + ergon 'work'.",
+      "synonyms": [
+        "indirect coordination"
+      ],
+      "antonyms": [
+        "direct communication"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with Claude about buildings, animals and words",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "teleology",
+      "pos": "noun",
+      "pronunciation": "tel-ee-OL-uh-jee",
+      "definition": "Explaining things by their purpose or goal; real purpose, which needs someone aiming.",
+      "example": "Saying 'the heart exists to pump blood' is teleology.",
+      "etymology": "Greek telos 'end, goal' + -logia.",
+      "synonyms": [
+        "purposiveness",
+        "goal-directedness"
+      ],
+      "antonyms": [
+        "mechanism",
+        "chance"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "teleonomy",
+      "pos": "noun",
+      "pronunciation": "tel-ee-ON-uh-mee",
+      "definition": "Apparent purpose in living things that comes from evolution, with no one aiming. Colin Pittendrigh's term.",
+      "example": "A bird's nest shows teleonomy, not a plan.",
+      "etymology": "Coined by Colin Pittendrigh in 1958.",
+      "synonyms": [
+        "apparent purpose"
+      ],
+      "antonyms": [
+        "teleology"
+      ],
+      "familiarity": "new",
+      "note": "",
+      "seen_in": "a conversation with DeepSeek about design and emergence",
+      "added": "2026-12",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "autocracy",
+      "pos": "noun",
+      "pronunciation": "aw-TOK-ruh-see",
+      "definition": "Government by one person who holds absolute power.",
+      "example": "The new constitution quietly turned the republic into an autocracy.",
+      "etymology": "Greek autos 'self' + kratos 'power'.",
+      "synonyms": [
+        "dictatorship",
+        "despotism",
+        "tyranny",
+        "absolutism"
+      ],
+      "antonyms": [
+        "democracy"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "cahoots",
+      "pos": "noun",
+      "pronunciation": "kuh-HOOTS",
+      "definition": "A secret partnership, usually for something shady. Almost always 'in cahoots'.",
+      "example": "The two shopkeepers were in cahoots to fix prices.",
+      "etymology": "",
+      "synonyms": [
+        "collusion",
+        "league",
+        "conspiracy"
+      ],
+      "antonyms": [
+        "at odds"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "discretized",
+      "pos": "adjective",
+      "pronunciation": "dis-KREE-tyzd",
+      "definition": "Broken into separate, countable steps or values rather than left continuous.",
+      "example": "The simulation discretized time into one-second steps.",
+      "etymology": "",
+      "synonyms": [
+        "quantized",
+        "digitized",
+        "sampled"
+      ],
+      "antonyms": [
+        "continuous"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "foist",
+      "pos": "verb",
+      "pronunciation": "FOYST",
+      "definition": "To impose something unwanted on someone, or pass it off on them.",
+      "example": "They foisted the night shift on the newest hire.",
+      "etymology": "",
+      "synonyms": [
+        "impose",
+        "palm off",
+        "saddle with",
+        "force on"
+      ],
+      "antonyms": [
+        "spare"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "hors d'oeuvres",
+      "pos": "noun",
+      "pronunciation": "or-DURVZ",
+      "definition": "Small savoury dishes served before a meal.",
+      "example": "We filled up on hors d'oeuvres and skipped dinner.",
+      "etymology": "French, 'outside the work', i.e. outside the main meal.",
+      "synonyms": [
+        "appetizers",
+        "starters",
+        "canapés"
+      ],
+      "antonyms": [
+        "main course",
+        "dessert"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "mettle",
+      "pos": "noun",
+      "pronunciation": "MET-ul",
+      "definition": "The ability to keep going well under difficulty; spirit and resilience.",
+      "example": "The final climb tested everyone's mettle.",
+      "etymology": "A variant spelling of metal.",
+      "synonyms": [
+        "grit",
+        "spirit",
+        "resilience",
+        "fortitude",
+        "courage"
+      ],
+      "antonyms": [
+        "cowardice",
+        "timidity",
+        "weakness"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "oligarchy",
+      "pos": "noun",
+      "pronunciation": "OL-ih-gar-kee",
+      "definition": "Rule by a small group of people.",
+      "example": "Behind the elections, the country was run as an oligarchy.",
+      "etymology": "Greek oligos 'few' + arkhein 'to rule'.",
+      "synonyms": [
+        "rule by the few"
+      ],
+      "antonyms": [
+        "democracy"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "plutocracy",
+      "pos": "noun",
+      "pronunciation": "ploo-TOK-ruh-see",
+      "definition": "Rule by the wealthy.",
+      "example": "With no limits on donations, the democracy drifted towards plutocracy.",
+      "etymology": "Greek ploutos 'wealth' + kratos 'power'.",
+      "synonyms": [
+        "rule by the rich"
+      ],
+      "antonyms": [
+        "democracy"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "synapsis",
+      "pos": "noun",
+      "pronunciation": "sih-NAP-sis",
+      "definition": "The pairing-up of matching chromosomes during the cell division that makes eggs and sperm.",
+      "example": "Crossing over happens while the chromosomes are held together in synapsis.",
+      "etymology": "Greek, 'conjunction'.",
+      "synonyms": [
+        "chromosome pairing"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2025",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "chagrin",
+      "pos": "noun",
+      "pronunciation": "shuh-GRIN",
+      "definition": "Annoyance mixed with embarrassment at having failed or been shown up. Often read, rarely heard.",
+      "example": "Much to his chagrin, the dog ignored every command at the show.",
+      "etymology": "French, 'sorrow, vexation'.",
+      "synonyms": [
+        "mortification",
+        "vexation",
+        "embarrassment",
+        "humiliation"
+      ],
+      "antonyms": [
+        "delight",
+        "pleasure",
+        "satisfaction"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2024",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "hoi polloi",
+      "pos": "noun",
+      "pronunciation": "HOY puh-LOY",
+      "definition": "The masses; ordinary people, usually said with a sniff. Often wrongly used to mean the elite.",
+      "example": "The members' lounge kept the hoi polloi at a distance.",
+      "etymology": "Greek, 'the many'.",
+      "synonyms": [
+        "the masses",
+        "the common people",
+        "the rank and file"
+      ],
+      "antonyms": [
+        "the elite",
+        "the upper class",
+        "the aristocracy"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "huzzah",
+      "pos": "interjection",
+      "pronunciation": "huh-ZAH",
+      "definition": "An old cheer of joy or approval.",
+      "example": "Huzzah! The kettle finally works.",
+      "etymology": "",
+      "synonyms": [
+        "hurrah",
+        "hooray",
+        "bravo"
+      ],
+      "antonyms": [
+        "boo"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "lest",
+      "pos": "conjunction",
+      "pronunciation": "",
+      "definition": "For fear that; in case. Mostly found in older or formal writing.",
+      "example": "Write it down, lest you forget.",
+      "etymology": "",
+      "synonyms": [
+        "for fear that",
+        "in case",
+        "so as not to"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "nigh",
+      "pos": "adverb",
+      "pronunciation": "NY",
+      "definition": "Near; nearly. Old-fashioned, as in 'the end is nigh'.",
+      "example": "It was nigh impossible to find parking.",
+      "etymology": "",
+      "synonyms": [
+        "near",
+        "nearly",
+        "almost",
+        "close"
+      ],
+      "antonyms": [
+        "far",
+        "distant"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "portend",
+      "pos": "verb",
+      "pronunciation": "por-TEND",
+      "definition": "To be a sign that something, often something bad, is about to happen.",
+      "example": "The green sky portended hail.",
+      "etymology": "Latin portendere, 'to stretch forward'.",
+      "synonyms": [
+        "foreshadow",
+        "herald",
+        "presage",
+        "signal",
+        "bode"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "whence",
+      "pos": "adverb",
+      "pronunciation": "WENS",
+      "definition": "From where; from which place or source.",
+      "example": "Return the book whence it came.",
+      "etymology": "",
+      "synonyms": [
+        "from where",
+        "from which"
+      ],
+      "antonyms": [
+        "whither"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "yesteryear",
+      "pos": "noun",
+      "pronunciation": "",
+      "definition": "Last year, or more loosely the recent past.",
+      "example": "The fashions of yesteryear were back in the shop windows.",
+      "etymology": "",
+      "synonyms": [
+        "the past",
+        "bygone days",
+        "days of old"
+      ],
+      "antonyms": [
+        "the future",
+        "nowadays"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2023",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "bonhomie",
+      "pos": "noun",
+      "pronunciation": "bon-uh-MEE",
+      "definition": "Cheerful, easy friendliness.",
+      "example": "The bonhomie at the long table lasted until dessert.",
+      "etymology": "French, from bonhomme 'good fellow'.",
+      "synonyms": [
+        "geniality",
+        "affability",
+        "conviviality",
+        "warmth"
+      ],
+      "antonyms": [
+        "coldness",
+        "aloofness",
+        "hostility"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "elegant",
+      "pos": "adjective",
+      "pronunciation": "",
+      "definition": "Graceful and stylish. In maths and code: simple, economical and effective.",
+      "example": "Her proof was elegant: four lines where others needed four pages.",
+      "etymology": "",
+      "synonyms": [
+        "graceful",
+        "refined",
+        "stylish",
+        "neat",
+        "simple"
+      ],
+      "antonyms": [
+        "clumsy",
+        "crude",
+        "inelegant",
+        "convoluted"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "eloquent",
+      "pos": "adjective",
+      "pronunciation": "",
+      "definition": "Fluent and persuasive in speech or writing; also clearly expressive.",
+      "example": "His silence was more eloquent than any speech.",
+      "etymology": "",
+      "synonyms": [
+        "articulate",
+        "fluent",
+        "persuasive",
+        "expressive"
+      ],
+      "antonyms": [
+        "inarticulate",
+        "tongue-tied"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "elucidate",
+      "pos": "verb",
+      "pronunciation": "ih-LOO-sih-date",
+      "definition": "To make something clear; to explain it.",
+      "example": "The appendix elucidates how the samples were collected.",
+      "etymology": "Latin lucidus, 'clear, bright'.",
+      "synonyms": [
+        "clarify",
+        "explain",
+        "illuminate",
+        "explicate"
+      ],
+      "antonyms": [
+        "obscure",
+        "confuse",
+        "muddle"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "incumbency",
+      "pos": "noun",
+      "pronunciation": "in-KUM-bun-see",
+      "definition": "Holding an office, or the period during which it is held.",
+      "example": "Her incumbency lasted twelve years.",
+      "etymology": "",
+      "synonyms": [
+        "tenure",
+        "term",
+        "term of office"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "locution",
+      "pos": "noun",
+      "pronunciation": "loh-KYOO-shun",
+      "definition": "A particular word or phrase, or a person's way of speaking.",
+      "example": "'At this moment in time' is a locution she can't stand.",
+      "etymology": "Latin locutio, 'speaking'.",
+      "synonyms": [
+        "expression",
+        "phrase",
+        "idiom",
+        "turn of phrase"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "lucid",
+      "pos": "adjective",
+      "pronunciation": "LOO-sid",
+      "definition": "Clear and easy to understand; also clear-headed.",
+      "example": "The lecture was lucid enough for first-years.",
+      "etymology": "Latin lucidus, 'bright, clear'.",
+      "synonyms": [
+        "clear",
+        "coherent",
+        "intelligible",
+        "clear-headed"
+      ],
+      "antonyms": [
+        "confused",
+        "muddled",
+        "incoherent",
+        "obscure"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "magnanimous",
+      "pos": "adjective",
+      "pronunciation": "mag-NAN-ih-mus",
+      "definition": "Generous and forgiving, especially towards a rival or someone with less power.",
+      "example": "She was magnanimous in victory and shook every hand.",
+      "etymology": "Latin magnus 'great' + animus 'soul'.",
+      "synonyms": [
+        "generous",
+        "gracious",
+        "big-hearted",
+        "forgiving"
+      ],
+      "antonyms": [
+        "petty",
+        "mean-spirited",
+        "vindictive"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "Manichean",
+      "pos": "adjective",
+      "pronunciation": "man-ih-KEE-un",
+      "definition": "Seeing the world as a battle between pure good and pure evil, with nothing in between.",
+      "example": "The film's Manichean plot left no room for a sympathetic villain.",
+      "etymology": "From Mani, a third-century Persian prophet whose religion set light against darkness.",
+      "synonyms": [
+        "black-and-white",
+        "dualistic"
+      ],
+      "antonyms": [
+        "nuanced"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "McCarthyism",
+      "pos": "noun",
+      "pronunciation": "muh-KAR-thee-iz-um",
+      "definition": "Accusing people of disloyalty or subversion without proper evidence.",
+      "example": "Critics called the loyalty tests a new McCarthyism.",
+      "etymology": "After US senator Joseph McCarthy's anti-communist campaigns of the 1950s.",
+      "synonyms": [
+        "witch hunt",
+        "red-baiting"
+      ],
+      "antonyms": [
+        "due process"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "psychohistory",
+      "pos": "noun",
+      "pronunciation": "sy-koh-HIS-tuh-ree",
+      "definition": "Isaac Asimov's fictional science, in the Foundation novels, of predicting the behaviour of huge populations.",
+      "example": "Hari Seldon's psychohistory predicted the empire's fall.",
+      "etymology": "",
+      "synonyms": [],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "rapprochement",
+      "pos": "noun",
+      "pronunciation": "ra-prosh-MAHN",
+      "definition": "Re-establishing friendly relations, especially between countries.",
+      "example": "The visit marked a rapprochement after years of silence.",
+      "etymology": "French, 'bringing together'.",
+      "synonyms": [
+        "reconciliation",
+        "détente",
+        "thaw"
+      ],
+      "antonyms": [
+        "estrangement",
+        "rift",
+        "hostility"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2022",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "equanimity",
+      "pos": "noun",
+      "pronunciation": "ek-wuh-NIM-ih-tee",
+      "definition": "Calm and evenness of temper, especially under pressure.",
+      "example": "She took the bad news with equanimity.",
+      "etymology": "Latin aequus 'even' + animus 'mind'.",
+      "synonyms": [
+        "composure",
+        "calm",
+        "serenity",
+        "poise",
+        "level-headedness"
+      ],
+      "antonyms": [
+        "agitation",
+        "anxiety",
+        "panic"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2019",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "equanimous",
+      "pos": "adjective",
+      "pronunciation": "ih-KWAN-ih-mus",
+      "definition": "Calm and composed, even under strain.",
+      "example": "He stayed equanimous while the meeting fell apart around him.",
+      "etymology": "Latin aequus 'even' + animus 'mind'.",
+      "synonyms": [
+        "calm",
+        "composed",
+        "even-tempered",
+        "unflappable"
+      ],
+      "antonyms": [
+        "agitated",
+        "anxious",
+        "volatile"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2019",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "matchless",
+      "pos": "adjective",
+      "pronunciation": "",
+      "definition": "Without equal.",
+      "example": "The view from the ridge was matchless.",
+      "etymology": "",
+      "synonyms": [
+        "unequalled",
+        "peerless",
+        "incomparable",
+        "unrivalled"
+      ],
+      "antonyms": [
+        "ordinary",
+        "mediocre"
+      ],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2019",
+      "added_by": "Lucy",
+      "written_by": "Claude"
+    },
+    {
+      "word": "onliest",
+      "pos": "adjective",
+      "pronunciation": "OHN-lee-ist",
+      "definition": "The one and only (informal).",
+      "example": "You're my onliest friend in this town.",
+      "etymology": "",
+      "synonyms": [
+        "only",
+        "sole",
+        "one and only"
+      ],
+      "antonyms": [],
+      "familiarity": "newly appreciated",
+      "note": "",
+      "seen_in": "",
+      "added": "2019",
+      "added_by": "Lucy",
+      "written_by": "Claude"
     }
   ]
 }

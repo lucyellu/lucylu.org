@@ -5,7 +5,7 @@
 
 Sorting is newest first, then A to Z, so a contributor can append anywhere.
 """
-import datetime
+import re
 import json
 import pathlib
 import sys
@@ -15,7 +15,7 @@ REQUIRED = ["word", "pos", "definition", "synonyms", "antonyms", "familiarity", 
 OPTIONAL = ["pronunciation", "example", "etymology", "note", "seen_in"]
 ORDER = ["word", "pos", "pronunciation", "definition", "example", "etymology",
          "synonyms", "antonyms", "familiarity", "note", "seen_in", "added", "added_by", "written_by"]
-FAMILIARITY = {"new", "seen rarely"}
+FAMILIARITY = {"new", "seen rarely", "newly appreciated"}
 
 
 def main():
@@ -42,10 +42,8 @@ def main():
                 problems.append(f"{name}: {key} must be a list of strings")
         if w.get("familiarity") and w["familiarity"] not in FAMILIARITY:
             problems.append(f'{name}: familiarity must be one of {sorted(FAMILIARITY)}')
-        try:
-            datetime.date.fromisoformat(str(w.get("added", "")))
-        except ValueError:
-            problems.append(f"{name}: added must be a date like 2026-12-12")
+        if not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", str(w.get("added", ""))):
+            problems.append(f"{name}: added must be 2026-12-12, 2026-12 or 2026")
         unknown = set(w) - set(ORDER)
         if unknown:
             problems.append(f"{name}: unknown field(s) {sorted(unknown)}")
