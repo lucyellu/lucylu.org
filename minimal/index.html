@@ -9,38 +9,23 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/fonts/google/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,500..900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/fonts/google/IBMPlexMono-normal-400-latin.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/fonts/google/IBMPlexMono-normal-500-latin.woff2) format('woff2');
-}
-
 :root {
   color-scheme: light;
-  --paper: #f7f3ea;
-  --paper-plate: #efe9db;
-  --paper-shade: #e5ddc9;
-  --ink: #1d1a16;
-  --ink-soft: #4a443b;
-  --dim: #736b5d;
-  --rule: #ded5c3;
-  --rule-strong: #bfb39c;
-  --accent: #8e422e;
-  --accent-cool: #355478;
-  --serif-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --serif-body: "EB Garamond", Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --th-bg: #eac6c0;
+  --th-text: #cd3222;
+  --th-muted: rgba(160, 28, 14, 0.68);
+  --th-faint: rgba(160, 28, 14, 0.42);
+  --th-ultra: rgba(160, 28, 14, 0.22);
+  --th-card: rgba(205, 50, 34, 0.065);
+  --th-card2: rgba(205, 50, 34, 0.13);
+  --th-border: rgba(205, 50, 34, 0.18);
+  --th-border-faint: rgba(205, 50, 34, 0.10);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,40 +33,24 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 18.5px/1.62 var(--serif-body);
-  font-optical-sizing: auto;
+  min-height: 100dvh;
+  background: var(--th-bg);
+  color: var(--th-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* Subtle cotton-paper grain overlay */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 a {
   color: inherit;
-  text-decoration-color: var(--rule-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: color 0.18s ease, text-decoration-color 0.18s ease;
-}
-a:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
+  text-decoration: none;
 }
 :focus-visible {
-  outline: 2px solid var(--accent-cool);
+  outline: 2px solid var(--th-text);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
 .skip-link {
@@ -89,404 +58,400 @@ a:hover {
   left: -9999px;
   top: 12px;
   z-index: 100;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--th-text);
+  color: var(--th-bg);
   padding: 8px 14px;
-  font: 500 13px var(--mono);
-  text-decoration: none;
+  font: 600 12px var(--font-sans);
+  border-radius: 999px;
 }
 .skip-link:focus { left: 16px; }
 
-.wrap {
-  max-width: 1080px;
+.shell {
+  max-width: 680px;
   margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 44px);
+  padding: 24px 20px 72px;
 }
 
-/* Header */
-header.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--rule);
-}
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  height: 62px;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  text-decoration: none;
-  font: 400 22px/1 var(--serif-display);
-  letter-spacing: 0.01em;
-}
-.brand:hover { color: var(--ink); }
-.monogram {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--ink);
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.06em;
-}
-nav.site-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2.4vw, 28px);
-  font: 400 12.5px/1 var(--mono);
-  letter-spacing: 0.04em;
-}
-nav.site-nav a {
-  text-decoration: none;
-  color: var(--dim);
-  padding: 6px 0;
-}
-nav.site-nav a:hover { color: var(--ink); }
-nav.site-nav a.world-link {
-  color: var(--ink);
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
-  padding: 7px 13px;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-nav.site-nav a.world-link:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-@media (max-width: 680px) {
-  nav.site-nav a:not(.world-link) { display: none; }
-}
-
-/* Hero */
-.hero {
-  padding: clamp(32px, 4.5vw, 56px) 0 clamp(36px, 5vw, 60px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
-  gap: clamp(32px, 5vw, 64px);
-  align-items: center;
-}
-@media (max-width: 880px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-}
-
-.kicker {
-  font: 400 11.5px/1.4 var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin: 0 0 14px;
-}
-h1 {
-  font: 400 clamp(34px, 4.4vw, 52px)/1.07 var(--serif-display);
-  letter-spacing: -0.012em;
-  margin: 0 0 20px;
-  text-wrap: balance;
-}
-h1 em {
-  font-style: italic;
-  color: var(--accent);
-}
-.bio {
-  color: var(--ink-soft);
-  margin: 0 0 14px;
-  max-width: 52ch;
-}
-.bio:last-of-type { margin-bottom: 22px; }
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  font: 400 13px/1.4 var(--mono);
-  letter-spacing: 0.03em;
-}
-.hero-links a {
-  text-decoration: none;
-  border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 3px;
-}
-.hero-links a:hover {
-  border-bottom-color: var(--accent);
-}
-
-/* Escher Architectural Plate */
-.plate-figure {
-  margin: 0;
-}
-.plate-frame {
-  position: relative;
-  background: var(--paper-plate);
-  border: 1px solid var(--rule-strong);
-  padding: 12px;
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent),
-    0 18px 42px -28px color-mix(in srgb, var(--ink) 26%, transparent);
-}
-.plate-inner {
-  position: relative;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  aspect-ratio: 4 / 4.25;
-  overflow: hidden;
-}
-canvas#escher-plate {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
-}
-.plate-corner {
-  position: absolute;
-  font: 400 10.5px/1 var(--mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--dim);
-  pointer-events: none;
-}
-.plate-corner.tl { top: 12px; left: 14px; }
-.plate-corner.br { bottom: 12px; right: 14px; }
-
-.plate-bar {
+/* Top Bar (Snark Weather style) */
+header.topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
-  flex-wrap: wrap;
+  margin-bottom: 24px;
 }
-.plate-caption {
-  font: italic 15px/1.4 var(--serif-body);
-  color: var(--dim);
-}
-.plate-switcher {
+.loc {
   display: inline-flex;
-  gap: 4px;
-}
-.plate-btn {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--dim);
-  font: 400 11.5px/1 var(--mono);
-  letter-spacing: 0.05em;
-  padding: 6px 9px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-}
-.plate-btn:hover { color: var(--ink); }
-.plate-btn[aria-pressed="true"] {
-  color: var(--ink);
-  border-color: var(--rule-strong);
-  background: var(--paper-plate);
-}
-
-/* Escher Fleuron Divider */
-.fleuron {
-  display: flex;
   align-items: center;
-  gap: 18px;
-  margin: 12px 0;
-  color: var(--rule-strong);
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
 }
-.fleuron::before, .fleuron::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
-}
-.fleuron svg {
-  width: 22px;
-  height: 22px;
-  flex: none;
+.loc svg {
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.1;
+  stroke-width: 2;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.pill-link {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.pill-link:hover {
+  background: var(--th-card2);
+  transform: translateY(-1px);
+}
+.palette-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--th-border);
+  background: var(--th-card);
+  color: var(--th-text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.palette-btn:hover {
+  background: var(--th-card2);
+  transform: translateY(-1px);
+}
+.palette-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+}
+.theme-popover {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--th-bg) 82%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--th-border);
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.22);
+}
+.theme-popover[hidden] { display: none; }
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch[aria-pressed="true"] {
+  border-color: var(--th-text);
+  transform: scale(1.12);
 }
 
-/* Editorial Sections */
-section.chapter {
-  padding: clamp(44px, 6vw, 72px) 0;
+/* Hero Centerpiece */
+.hero {
+  text-align: center;
+  padding: 8px 0 30px;
 }
-.chapter-head {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 16px 36px;
-  align-items: baseline;
-  margin-bottom: 28px;
+.escher-stage {
+  width: 188px;
+  height: 176px;
+  margin: 0 auto 6px;
+  position: relative;
+  cursor: pointer;
 }
-@media (max-width: 700px) {
-  .chapter-head { grid-template-columns: 1fr; gap: 6px; }
+canvas#escher-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 26px var(--th-ultra));
 }
-.chapter-num {
-  font: 400 12px/1.4 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim);
+.mode-dots {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 14px;
 }
-.chapter-title {
-  font: 400 clamp(28px, 3.4vw, 38px)/1.12 var(--serif-display);
-  margin: 0;
+.mode-dot {
+  appearance: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--th-ultra);
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, width 0.18s ease;
+}
+.mode-dot[aria-pressed="true"] {
+  width: 18px;
+  background: var(--th-text);
+}
+
+h1.hero-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: "opsz" 144, "SOFT" 40;
+  font-size: clamp(64px, 14vw, 104px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
   text-wrap: balance;
 }
-.chapter-body {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 0 36px;
+.hero-role {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  margin: 0 0 4px;
 }
-@media (max-width: 700px) {
-  .chapter-body { grid-template-columns: 1fr; }
-}
-.chapter-rail {
-  font: italic 15.5px/1.55 var(--serif-body);
-  color: var(--dim);
-  padding-top: 18px;
-}
-@media (max-width: 700px) {
-  .chapter-rail { padding: 0 0 18px; }
+.hero-sub {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--th-muted);
+  margin: 0 auto;
+  max-width: 44ch;
 }
 
-/* Research & Writing Index Rows */
-.index-list {
+/* Tonal Glass Cards (Snark Weather signature) */
+.card {
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 22px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.card-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--th-faint);
+  margin: 0 0 12px;
+}
+.card-label a {
+  color: var(--th-muted);
+  transition: color 0.15s ease;
+}
+.card-label a:hover { color: var(--th-text); }
+
+.bio-card p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--th-text);
+}
+.bio-card p:last-child { margin-bottom: 0; }
+.bio-card p.secondary {
+  color: var(--th-muted);
+  font-size: 13.5px;
+}
+.bio-card a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--th-border);
+}
+.bio-card a:hover { text-decoration-color: var(--th-text); }
+
+/* 4-Tile Metrics Row (just like Humidity / Wind / UV / Vis) */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 540px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.stat-tile {
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 18px;
+  padding: 15px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+a.stat-tile:hover {
+  background: var(--th-card2);
+  transform: translateY(-2px);
+}
+.stat-k {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--th-faint);
+}
+.stat-v {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.stat-s {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--th-muted);
+}
+
+/* Rows inside Research & Writing Cards (7-Day Forecast style) */
+.row-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--rule);
 }
-.index-item {
-  border-bottom: 1px solid var(--rule);
-  padding: 20px 0;
+.row-item {
+  border-top: 1px solid var(--th-border-faint);
+}
+.row-item:first-child { border-top: 0; }
+.row-link {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 6px 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
   align-items: baseline;
+  padding: 13px 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
-.index-num {
-  font: 400 12px/1.4 var(--mono);
-  color: var(--dim);
+.row-item:first-child .row-link { padding-top: 2px; }
+.row-item:last-child .row-link { padding-bottom: 2px; }
+.row-link:hover { opacity: 0.78; }
+.row-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
-.index-title {
-  font: 400 24px/1.2 var(--serif-display);
-  margin: 0 0 6px;
+.row-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--th-muted);
+  white-space: nowrap;
 }
-.index-title a {
-  text-decoration: none;
-}
-.index-title a:hover {
-  color: var(--accent);
-}
-.index-desc {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 17px;
-  max-width: 58ch;
-}
-.index-meta {
-  margin-top: 8px;
-  font: 400 12px/1.4 var(--mono);
-  color: var(--dim);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+.row-desc {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--th-muted);
 }
 
-/* Apps Two-Column Gallery Grid */
+/* Apps Grid inside Card (Hourly-style tonal tiles) */
 .apps-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
+  gap: 10px;
 }
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .apps-grid { grid-template-columns: 1fr; }
 }
-.app-card {
-  padding: 22px 20px 22px 0;
-  border-bottom: 1px solid var(--rule);
+.app-tile {
+  display: block;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border-faint);
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
-.app-card:nth-child(even) {
-  padding-left: 24px;
-  padding-right: 0;
-  border-left: 1px solid var(--rule);
+.app-tile:hover {
+  background: var(--th-card2);
+  transform: translateY(-1px);
 }
-@media (max-width: 640px) {
-  .app-card, .app-card:nth-child(even) {
-    padding: 18px 0;
-    border-left: 0;
-  }
+.app-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  margin: 0 0 3px;
 }
-.app-name {
-  font: 400 23px/1.2 var(--serif-display);
-  margin: 0 0 6px;
-}
-.app-name a { text-decoration: none; }
 .app-desc {
   margin: 0;
-  font-size: 16.5px;
-  color: var(--ink-soft);
-}
-.section-more {
-  margin-top: 20px;
-  font: 400 13px/1.4 var(--mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--th-muted);
 }
 
-/* Footer / Colophon */
-footer.colophon {
-  border-top: 1px solid var(--rule-strong);
-  padding: 44px 0 64px;
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 20px 36px;
+/* Footer / Contact */
+footer.contact-card {
+  text-align: center;
 }
-@media (max-width: 700px) {
-  footer.colophon { grid-template-columns: 1fr; }
-}
-.contact-links {
-  list-style: none;
-  margin: 0 0 22px;
-  padding: 0;
+.contact-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 24px;
-  font: 400 13.5px/1.5 var(--mono);
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
 }
-.colophon-note {
+.contact-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.contact-pill:hover {
+  background: var(--th-card2);
+  transform: translateY(-1px);
+}
+.colophon {
   margin: 0;
-  font-size: 15px;
-  color: var(--dim);
+  font-size: 12px;
+  color: var(--th-faint);
+}
+.colophon a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* Progressive-enhancement scroll reveal (Modern Web Guidance) */
+/* Progressive-enhancement scroll reveal */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes plate-reveal {
-      from {
-        opacity: 0.15;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes rise-in {
+      from { opacity: 0.2; transform: translateY(14px); }
+      to   { opacity: 1;   transform: translateY(0); }
     }
-    section.chapter {
-      animation: plate-reveal auto linear both;
+    .card, .stat-grid {
+      animation: rise-in auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 28%;
+      animation-range: entry 0% entry 24%;
     }
   }
 }
@@ -495,242 +460,310 @@ footer.colophon {
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="/minimal/" aria-label="Lucy Lu home">
-      <span class="monogram" aria-hidden="true">LL</span>
-      <span>Lucy Lu</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="#research">Research</a>
-      <a href="#apps">Apps</a>
-      <a href="#writing">Writing</a>
-      <a href="/cv/">CV</a>
-      <a class="world-link" href="/">3D Scene &#8599;</a>
-    </nav>
-  </div>
-</header>
+<div class="shell">
+  <header class="topbar">
+    <div class="loc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>Vancouver</span>
+    </div>
+    <div class="topbar-right">
+      <a class="pill-link" href="/cv/">CV</a>
+      <a class="pill-link" href="/">3D Scene &#8599;</a>
+      <button class="palette-btn" id="palette-toggle" type="button" aria-label="Change color theme" aria-expanded="false" aria-controls="theme-popover">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+      </button>
+      <div class="theme-popover" id="theme-popover" role="group" aria-label="Color palettes" hidden></div>
+    </div>
+  </header>
 
-<main id="main" class="wrap">
-  <section class="hero" aria-labelledby="hero-heading">
-    <div>
-      <p class="kicker">Metro Vancouver &middot; Creative Engineer</p>
-      <h1 id="hero-heading">Small, controlled experiments on whether what language models say about themselves is <em>true</em>.</h1>
-      <p class="bio">I study self-report, introspection and honesty in language models: whether their stated internal states track real interventions, and whether they can tell their own knowledge from something a user told them in passing.</p>
-      <p class="bio">Before this I founded Neuralens, a computer-vision self-checkout startup, and Paperbox Studio, a design studio that shipped three iPad games. I animated on <a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix) and Little Charmers, and studied biology at the University of Alberta and 3D animation at Vancouver Film School.</p>
-      <div class="hero-links">
-        <a href="/research/">Research overview &rarr;</a>
-        <a href="/cv/">Curriculum vitae &rarr;</a>
-        <a href="/">Interactive 3D scene &rarr;</a>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="escher-stage" id="escher-stage" title="Click to switch Escher study">
+        <canvas id="escher-mark" aria-label="Interactive sculptural Escher impossible figure"></canvas>
       </div>
-    </div>
-
-    <figure class="plate-figure">
-      <div class="plate-frame">
-        <div class="plate-inner">
-          <canvas id="escher-plate" aria-label="Interactive Escher-inspired architectural ink engraving"></canvas>
-          <span class="plate-corner tl" id="plate-num">PLATE I</span>
-          <span class="plate-corner br">ISOMETRIC &middot; 35.26&deg;</span>
-        </div>
+      <div class="mode-dots" role="group" aria-label="Select Escher figure">
+        <button class="mode-dot" type="button" data-plate="tribar" aria-label="Penrose tribar" aria-pressed="true"></button>
+        <button class="mode-dot" type="button" data-plate="stairs" aria-label="Penrose staircase" aria-pressed="false"></button>
+        <button class="mode-dot" type="button" data-plate="tess" aria-label="Isometric tessellation" aria-pressed="false"></button>
       </div>
-      <div class="plate-bar">
-        <figcaption class="plate-caption" id="plate-caption">Impossible aqueduct &mdash; water ascends by returning to itself.</figcaption>
-        <div class="plate-switcher" role="group" aria-label="Select Escher study plate">
-          <button class="plate-btn" type="button" data-plate="waterfall" aria-pressed="true">I</button>
-          <button class="plate-btn" type="button" data-plate="stairs" aria-pressed="false">II</button>
-          <button class="plate-btn" type="button" data-plate="tessellation" aria-pressed="false">III</button>
-        </div>
+      <h1 class="hero-name" id="hero-name">Lucy Lu</h1>
+      <p class="hero-role">Creative Engineer</p>
+      <p class="hero-sub">Testing whether what language models say about themselves is true.</p>
+    </section>
+
+    <section class="card bio-card" aria-label="About">
+      <div class="card-label">
+        <span>About &middot; Metro Vancouver</span>
+        <a href="/research/">Research &#8599;</a>
       </div>
-    </figure>
-  </section>
+      <p>I run small, controlled experiments on self-report, introspection, and honesty in language models &mdash; whether their stated internal states track real interventions, and whether they can tell their own knowledge from something a user mentioned once in passing.</p>
+      <p class="secondary">Before this I founded Neuralens (computer-vision self-checkout) and Paperbox Studio (three iPad games), animated on <a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix) and Little Charmers, and studied biology at the University of Alberta and 3D animation at Vancouver Film School.</p>
+    </section>
 
-  <div class="fleuron" aria-hidden="true">
-    <svg viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><polyline points="12,2 12,12 21,17"/><line x1="12" y1="12" x2="3" y2="17"/></svg>
-  </div>
+    <section class="stat-grid" aria-label="Highlights">
+      <a class="stat-tile" href="#research">
+        <span class="stat-k">Studies</span>
+        <span class="stat-v">3</span>
+        <span class="stat-s">Open data</span>
+      </a>
+      <a class="stat-tile" href="/apps/">
+        <span class="stat-k">Web Apps</span>
+        <span class="stat-v">25+</span>
+        <span class="stat-s">In-browser</span>
+      </a>
+      <a class="stat-tile" href="https://www.imdb.com/title/tt4716268/">
+        <span class="stat-k">3D Anim</span>
+        <span class="stat-v">Netflix</span>
+        <span class="stat-s">Beat Bugs</span>
+      </a>
+      <a class="stat-tile" href="/cv/">
+        <span class="stat-k">Training</span>
+        <span class="stat-v">Bio &middot; 3D</span>
+        <span class="stat-s">U of A &middot; VFS</span>
+      </a>
+    </section>
 
-  <section class="chapter" id="research" aria-labelledby="h-research">
-    <div class="chapter-head">
-      <span class="chapter-num">01 &mdash; Research</span>
-      <h2 class="chapter-title" id="h-research">Self-report, memory &amp; number theory</h2>
-    </div>
-    <div class="chapter-body">
-      <p class="chapter-rail">Every study publishes its code, raw data and full transcripts.</p>
-      <div>
-        <ol class="index-list">
-          <li class="index-item">
-            <span class="index-num">01</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/heatloop/">Heatloop</a></h3>
-              <p class="index-desc">Does a model&rsquo;s self-report track its real hardware state? Told its GPU was failing, Qwen3-4B rated itself worse. Real noise injected into its layers damaged its answers, but not the mood it reported.</p>
-            </div>
-          </li>
-          <li class="index-item">
-            <span class="index-num">02</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/where-did-you-hear-that/">Where Did You Hear That?</a></h3>
-              <p class="index-desc">A false side effect, mentioned once in passing to five language models. Several later listed it as established fact and claimed they had known it all along.</p>
-              <div class="index-meta">
-                <a href="https://github.com/lucyellu/memory-pilot">Code, data &amp; transcripts &#8599;</a>
-              </div>
-            </div>
-          </li>
-          <li class="index-item">
-            <span class="index-num">03</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/study-of-prime-pairs-paper/"><em>On the Prime Pairs</em></a></h3>
-              <p class="index-desc">With Suqin Ao: a modified Sieve of Eratosthenes exploring a heuristic link between the Twin Prime Conjecture and Goldbach&rsquo;s conjecture.</p>
-              <div class="index-meta">
-                <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Source code &#8599;</a>
-              </div>
-            </div>
-          </li>
-        </ol>
-        <p class="section-more"><a href="/research/">Full research notes &rarr;</a></p>
+    <section class="card" id="research" aria-labelledby="h-research">
+      <div class="card-label">
+        <span id="h-research">Research &amp; Math</span>
+        <a href="/research/">Full notes &rarr;</a>
       </div>
-    </div>
-  </section>
+      <ul class="row-list">
+        <li class="row-item">
+          <a class="row-link" href="/blog/heatloop/">
+            <span class="row-title">Heatloop</span>
+            <span class="row-tag">Self-report &rarr;</span>
+            <p class="row-desc">Told its GPU was failing, Qwen3-4B rated itself worse. Real noise injected into its layers damaged its answers, but not the mood it reported.</p>
+          </a>
+        </li>
+        <li class="row-item">
+          <a class="row-link" href="/blog/where-did-you-hear-that/">
+            <span class="row-title">Where Did You Hear That?</span>
+            <span class="row-tag">Memory &rarr;</span>
+            <p class="row-desc">A false side effect mentioned once in passing to five models &mdash; several later listed it as fact and claimed they had known it all along.</p>
+          </a>
+        </li>
+        <li class="row-item">
+          <a class="row-link" href="/blog/study-of-prime-pairs-paper/">
+            <span class="row-title"><em>On the Prime Pairs</em></span>
+            <span class="row-tag">Number theory &rarr;</span>
+            <p class="row-desc">With Suqin Ao: a modified Sieve of Eratosthenes exploring a heuristic link between the Twin Prime Conjecture and Goldbach&rsquo;s conjecture.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
 
-  <section class="chapter" id="apps" aria-labelledby="h-apps">
-    <div class="chapter-head">
-      <span class="chapter-num">02 &mdash; Instruments</span>
-      <h2 class="chapter-title" id="h-apps">Things I&rsquo;ve made</h2>
-    </div>
-    <div class="chapter-body">
-      <p class="chapter-rail">Browser-native tools, visualizers, and small toys. Nothing leaves your machine.</p>
-      <div>
-        <ul class="apps-grid">
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#23andsee">23andsee</a></h3>
-            <p class="app-desc">Compares raw 23andMe genome exports entirely offline in the browser.</p>
-          </li>
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#yamanaka-viewer">OSKM Explorer</a></h3>
-            <p class="app-desc">Interactive 3D viewer for the four Yamanaka reprogramming factors.</p>
-          </li>
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#world-sense">Earth&rsquo;s Sensorium</a></h3>
-            <p class="app-desc">124 live instruments measuring the planet in real time.</p>
-          </li>
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#paper-sim">Paper Sim</a></h3>
-            <p class="app-desc">Fold paper and boxes in 3D, then flatten them back to their cut pattern.</p>
-          </li>
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#atlas-library">Atlas Library</a></h3>
-            <p class="app-desc">The scale of everything, from electrons to superclusters.</p>
-          </li>
-          <li class="app-card">
-            <h3 class="app-name"><a href="/apps/#starbreaker">Starbreaker &amp; Lunescape</a></h3>
-            <p class="app-desc">Paperbox Studio&rsquo;s retired iPad games, preserved with gameplay video.</p>
-          </li>
-        </ul>
-        <p class="section-more"><a href="/apps/">Browse all apps &rarr;</a></p>
+    <section class="card" id="apps" aria-labelledby="h-apps">
+      <div class="card-label">
+        <span id="h-apps">Things I&rsquo;ve Made</span>
+        <a href="/apps/">Browse all &rarr;</a>
       </div>
-    </div>
-  </section>
+      <ul class="apps-grid">
+        <li>
+          <a class="app-tile" href="/apps/#23andsee">
+            <h3 class="app-title">23andsee</h3>
+            <p class="app-desc">Offline genome comparison in the browser.</p>
+          </a>
+        </li>
+        <li>
+          <a class="app-tile" href="/apps/#yamanaka-viewer">
+            <h3 class="app-title">OSKM Explorer</h3>
+            <p class="app-desc">The four Yamanaka factors in 3D.</p>
+          </a>
+        </li>
+        <li>
+          <a class="app-tile" href="/apps/#world-sense">
+            <h3 class="app-title">Earth&rsquo;s Sensorium</h3>
+            <p class="app-desc">124 live instruments measuring the planet.</p>
+          </a>
+        </li>
+        <li>
+          <a class="app-tile" href="/apps/#paper-sim">
+            <h3 class="app-title">Paper Sim</h3>
+            <p class="app-desc">Fold paper in 3D, flatten back to the pattern.</p>
+          </a>
+        </li>
+        <li>
+          <a class="app-tile" href="/apps/#atlas-library">
+            <h3 class="app-title">Atlas Library</h3>
+            <p class="app-desc">The scale of everything, electrons to galaxies.</p>
+          </a>
+        </li>
+        <li>
+          <a class="app-tile" href="/apps/#starbreaker">
+            <h3 class="app-title">Starbreaker &amp; Lunescape</h3>
+            <p class="app-desc">Paperbox Studio&rsquo;s retired iPad games.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
 
-  <section class="chapter" id="writing" aria-labelledby="h-writing">
-    <div class="chapter-head">
-      <span class="chapter-num">03 &mdash; Writing</span>
-      <h2 class="chapter-title" id="h-writing">Essays &amp; field notes</h2>
-    </div>
-    <div class="chapter-body">
-      <p class="chapter-rail">On ancient scrolls, language, meteors, and building small instruments.</p>
-      <div>
-        <ol class="index-list">
-          <li class="index-item">
-            <span class="index-num">I</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/its-a-scroll-world-after-all/">It&rsquo;s a Scroll World After All</a></h3>
-              <p class="index-desc">Building a DIY scanner for the Herculaneum scrolls, and <a href="/blog/its-a-scroll-world-after-all-part-2/">the people who tried to read them before us</a>.</p>
-            </div>
-          </li>
-          <li class="index-item">
-            <span class="index-num">II</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/rosetta-stone-architecture-as-language/">The Rosetta Stone as Architecture</a></h3>
-              <p class="index-desc">Reading a decree as a physical monument and spatial grammar.</p>
-            </div>
-          </li>
-          <li class="index-item">
-            <span class="index-num">III</span>
-            <div>
-              <h3 class="index-title"><a href="/blog/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/">The Geminids</a></h3>
-              <p class="index-desc">A yearly delivery of non-Earth material we barely instrument.</p>
-            </div>
-          </li>
-        </ol>
-        <p class="section-more"><a href="/blog/">All essays &rarr;</a> &nbsp;&middot;&nbsp; <a href="/blog/feed.xml">RSS</a></p>
+    <section class="card" id="writing" aria-labelledby="h-writing">
+      <div class="card-label">
+        <span id="h-writing">Selected Writing</span>
+        <a href="/blog/">All posts &rarr;</a>
       </div>
-    </div>
-  </section>
-</main>
+      <ul class="row-list">
+        <li class="row-item">
+          <a class="row-link" href="/blog/its-a-scroll-world-after-all/">
+            <span class="row-title">It&rsquo;s a Scroll World After All</span>
+            <span class="row-tag">Parts I &amp; II &rarr;</span>
+            <p class="row-desc">Building a DIY scanner for the Herculaneum scrolls, and the people who tried to read them before us.</p>
+          </a>
+        </li>
+        <li class="row-item">
+          <a class="row-link" href="/blog/rosetta-stone-architecture-as-language/">
+            <span class="row-title">The Rosetta Stone as Architecture</span>
+            <span class="row-tag">Essay &rarr;</span>
+          </a>
+        </li>
+        <li class="row-item">
+          <a class="row-link" href="/blog/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/">
+            <span class="row-title">The Geminids</span>
+            <span class="row-tag">Essay &rarr;</span>
+          </a>
+        </li>
+      </ul>
+    </section>
 
-<footer class="wrap colophon" id="contact">
-  <span class="chapter-num">04 &mdash; Contact</span>
-  <div>
-    <ul class="contact-links">
-      <li id="mail-item" hidden><a id="mail-link" href="#">Email</a></li>
-      <li><a href="https://github.com/lucyellu">GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a></li>
-      <li><a href="https://www.youtube.com/@lucyxlu">YouTube</a></li>
-      <li><a href="https://instagram.com/lucyellu">Instagram</a></li>
-      <li><a href="https://x.com/laissez_fairie">X</a></li>
-    </ul>
-    <p class="colophon-note">
-      Set in Instrument Serif, EB Garamond &amp; IBM Plex Mono &middot;
-      Also available as an <a href="/">interactive 3D scene</a> or <a href="/text/">plain text</a>.
-    </p>
-  </div>
-</footer>
+    <footer class="card contact-card" id="contact">
+      <div class="card-label" style="justify-content:center;">
+        <span>Elsewhere</span>
+      </div>
+      <div class="contact-pills">
+        <a class="contact-pill" id="mail-link" href="#" hidden>Email</a>
+        <a class="contact-pill" href="https://github.com/lucyellu">GitHub</a>
+        <a class="contact-pill" href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a>
+        <a class="contact-pill" href="https://www.youtube.com/@lucyxlu">YouTube</a>
+        <a class="contact-pill" href="https://instagram.com/lucyellu">Instagram</a>
+        <a class="contact-pill" href="https://x.com/laissez_fairie">X</a>
+      </div>
+      <p class="colophon">
+        Also available as an <a href="/">interactive 3D scene</a> or <a href="/text/">plain text</a>.
+      </p>
+    </footer>
+  </main>
+</div>
 
 <script>
 (() => {
   // Assemble email address client-side
-  const mailLink = document.getElementById('mail-link');
+  const mail = document.getElementById('mail-link');
   const addr = ['hello', 'lucylu.org'].join('@');
-  mailLink.href = 'mailto:' + addr;
-  mailLink.textContent = addr;
-  document.getElementById('mail-item').hidden = false;
+  mail.href = 'mailto:' + addr;
+  mail.textContent = addr;
+  mail.hidden = false;
 
-  // ─────────────────────────────────────────────────────────────
-  //  Escher Architectural Lithograph Canvas (3 interactive plates)
-  // ─────────────────────────────────────────────────────────────
-  const canvas = document.getElementById('escher-plate');
-  const ctx = canvas.getContext('2d');
-  const plateNum = document.getElementById('plate-num');
-  const plateCaption = document.getElementById('plate-caption');
-  const buttons = [...document.querySelectorAll('.plate-btn')];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ── Snark Weather 6-Theme Palette System ──
+  const THEMES = [
+    {
+      id: 'peach', label: 'Peach', bg: '#eac6c0', swatch: '#eac6c0',
+      text: '#cd3222', muted: 'rgba(160,28,14,0.68)', faint: 'rgba(160,28,14,0.42)', ultra: 'rgba(160,28,14,0.22)',
+      card: 'rgba(205,50,34,0.065)', card2: 'rgba(205,50,34,0.13)', border: 'rgba(205,50,34,0.18)', borderFaint: 'rgba(205,50,34,0.10)',
+      face1: '#f7e5e1', face2: '#dfaca3', face3: '#cd3222',
+    },
+    {
+      id: 'blush', label: 'Blush', bg: 'hsl(0,100%,80%)', swatch: 'hsl(0,100%,80%)',
+      text: 'hsl(0,100%,20%)', muted: 'hsla(0,100%,20%,0.65)', faint: 'hsla(0,100%,20%,0.40)', ultra: 'hsla(0,100%,20%,0.20)',
+      card: 'hsla(0,100%,20%,0.065)', card2: 'hsla(0,100%,20%,0.13)', border: 'hsla(0,100%,20%,0.18)', borderFaint: 'hsla(0,100%,20%,0.09)',
+      face1: 'hsl(0,100%,92%)', face2: 'hsl(0,75%,72%)', face3: 'hsl(0,100%,22%)',
+    },
+    {
+      id: 'tangerine', label: 'Tangerine', bg: 'hsl(36,100%,80%)', swatch: 'hsl(36,100%,80%)',
+      text: 'hsl(36,100%,20%)', muted: 'hsla(36,100%,20%,0.65)', faint: 'hsla(36,100%,20%,0.40)', ultra: 'hsla(36,100%,20%,0.20)',
+      card: 'hsla(36,100%,20%,0.065)', card2: 'hsla(36,100%,20%,0.13)', border: 'hsla(36,100%,20%,0.18)', borderFaint: 'hsla(36,100%,20%,0.09)',
+      face1: 'hsl(36,100%,93%)', face2: 'hsl(36,78%,70%)', face3: 'hsl(36,100%,22%)',
+    },
+    {
+      id: 'hunter', label: 'Hunter', bg: '#2f4d38', swatch: '#355e3b',
+      text: '#dcebd9', muted: 'rgba(220,235,217,0.74)', faint: 'rgba(220,235,217,0.46)', ultra: 'rgba(220,235,217,0.24)',
+      card: 'rgba(220,235,217,0.07)', card2: 'rgba(220,235,217,0.14)', border: 'rgba(220,235,217,0.20)', borderFaint: 'rgba(220,235,217,0.10)',
+      face1: '#eef6ec', face2: '#89ad8f', face3: '#213828',
+    },
+    {
+      id: 'sky', label: 'Sky', bg: 'hsl(210,100%,80%)', swatch: 'hsl(210,100%,80%)',
+      text: 'hsl(210,100%,20%)', muted: 'hsla(210,100%,20%,0.65)', faint: 'hsla(210,100%,20%,0.40)', ultra: 'hsla(210,100%,20%,0.20)',
+      card: 'hsla(210,100%,20%,0.065)', card2: 'hsla(210,100%,20%,0.13)', border: 'hsla(210,100%,20%,0.18)', borderFaint: 'hsla(210,100%,20%,0.09)',
+      face1: 'hsl(210,100%,93%)', face2: 'hsl(210,76%,70%)', face3: 'hsl(210,100%,22%)',
+    },
+    {
+      id: 'lilac', label: 'Lilac', bg: 'hsl(262,58%,85%)', swatch: 'hsl(262,58%,85%)',
+      text: 'hsl(262,42%,30%)', muted: 'hsla(262,42%,30%,0.68)', faint: 'hsla(262,42%,30%,0.42)', ultra: 'hsla(262,42%,30%,0.22)',
+      card: 'hsla(262,42%,30%,0.065)', card2: 'hsla(262,42%,30%,0.13)', border: 'hsla(262,42%,30%,0.20)', borderFaint: 'hsla(262,42%,30%,0.10)',
+      face1: 'hsl(262,65%,95%)', face2: 'hsl(262,45%,74%)', face3: 'hsl(262,42%,30%)',
+    },
+  ];
 
-  const PLATES = {
-    waterfall: { num: 'PLATE I', caption: 'Impossible aqueduct — water ascends by returning to itself.' },
-    stairs: { num: 'PLATE II', caption: 'Penrose staircase — four flights rising forever without height.' },
-    tessellation: { num: 'PLATE III', caption: 'Isometric metamorphosis — figure and ground trading places.' },
-  };
+  let curTheme = THEMES[0];
+  try {
+    const saved = localStorage.getItem('lucy-minimal-theme');
+    const found = THEMES.find(t => t.id === saved);
+    if (found) curTheme = found;
+  } catch {}
 
-  let active = 'waterfall';
-  let mx = 0, my = 0, tx = 0, ty = 0;
-  let W = 400, H = 425, dpr = 1;
+  const pop = document.getElementById('theme-popover');
+  const toggleBtn = document.getElementById('palette-toggle');
 
-  function palette() {
-    const s = getComputedStyle(document.documentElement);
-    return {
-      paper: s.getPropertyValue('--paper').trim(),
-      plate: s.getPropertyValue('--paper-plate').trim(),
-      shade: s.getPropertyValue('--paper-shade').trim(),
-      ink: s.getPropertyValue('--ink').trim(),
-      soft: s.getPropertyValue('--ink-soft').trim(),
-      dim: s.getPropertyValue('--dim').trim(),
-      rule: s.getPropertyValue('--rule').trim(),
-      accent: s.getPropertyValue('--accent').trim(),
-      cool: s.getPropertyValue('--accent-cool').trim(),
-    };
+  function applyTheme(t) {
+    curTheme = t;
+    const r = document.documentElement.style;
+    r.setProperty('--th-bg', t.bg);
+    r.setProperty('--th-text', t.text);
+    r.setProperty('--th-muted', t.muted);
+    r.setProperty('--th-faint', t.faint);
+    r.setProperty('--th-ultra', t.ultra);
+    r.setProperty('--th-card', t.card);
+    r.setProperty('--th-card2', t.card2);
+    r.setProperty('--th-border', t.border);
+    r.setProperty('--th-border-faint', t.borderFaint);
+    [...pop.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === t.id)));
+    try { localStorage.setItem('lucy-minimal-theme', t.id); } catch {}
+    if (reduceMotion) draw(0);
   }
+
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.dataset.id = t.id;
+    b.title = t.label;
+    b.setAttribute('aria-label', t.label + ' theme');
+    b.style.background = t.swatch;
+    b.addEventListener('click', () => {
+      applyTheme(t);
+      pop.hidden = true;
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    });
+    pop.appendChild(b);
+  });
+
+  toggleBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = pop.hidden;
+    pop.hidden = !open;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => {
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== toggleBtn) {
+      pop.hidden = true;
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // ── Sculptural Escher Centerpiece Canvas ──
+  const canvas = document.getElementById('escher-mark');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('escher-stage');
+  const dots = [...document.querySelectorAll('.mode-dot')];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MODES = ['tribar', 'stairs', 'tess'];
+  let modeIdx = 0;
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  let W = 188, H = 176;
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -739,292 +772,138 @@ footer.colophon {
   resize();
   window.addEventListener('resize', resize);
 
-  canvas.addEventListener('pointermove', e => {
-    const r = canvas.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-  });
-  canvas.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+  function setMode(i) {
+    modeIdx = (i + MODES.length) % MODES.length;
+    dots.forEach((d, k) => d.setAttribute('aria-pressed', String(k === modeIdx)));
+    if (reduceMotion) draw(0);
+  }
+  stage.addEventListener('click', () => setMode(modeIdx + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => setMode(k)));
 
-  buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      active = btn.dataset.plate;
-      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      plateNum.textContent = PLATES[active].num;
-      plateCaption.textContent = PLATES[active].caption;
-      if (reduceMotion) draw(0);
-    });
+  window.addEventListener('pointermove', e => {
+    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ty = (e.clientY / window.innerHeight - 0.5) * 2;
   });
 
-  // Helper: delicately clipped parallel copperplate hatching inside a polygon
-  function fillHatched(pts, fillCol, strokeCol, hatchCol, spacing, angleRad, lineW = 1.1, hatchAlpha = 0.28) {
-    const path = new Path2D();
-    pts.forEach(([x, y], i) => i ? path.lineTo(x, y) : path.moveTo(x, y));
-    path.closePath();
-
-    ctx.save();
-    if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(path); }
-    if (hatchCol && spacing > 0) {
-      ctx.save();
-      ctx.clip(path);
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const [x, y] of pts) {
-        if (x < minX) minX = x; if (x > maxX) maxX = x;
-        if (y < minY) minY = y; if (y > maxY) maxY = y;
-      }
-      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-      const diag = Math.hypot(maxX - minX, maxY - minY) * 0.65;
-      ctx.translate(cx, cy);
-      ctx.rotate(angleRad);
-      ctx.beginPath();
-      for (let x = -diag; x <= diag; x += spacing) {
-        ctx.moveTo(x, -diag);
-        ctx.lineTo(x, diag);
-      }
-      ctx.globalAlpha = hatchAlpha;
-      ctx.strokeStyle = hatchCol;
-      ctx.lineWidth = 0.65;
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (strokeCol) {
-      ctx.strokeStyle = strokeCol;
+  function fillPoly(pts, fill, stroke, lineW = 1.4) {
+    const p = new Path2D();
+    pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y));
+    p.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill(p);
+    if (stroke) {
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = lineW;
       ctx.lineJoin = 'round';
-      ctx.stroke(path);
+      ctx.stroke(p);
     }
-    ctx.restore();
   }
 
-  // Isometric projection with subtle pointer-driven breathing
-  function makeIso(cx, cy, sc) {
-    const a = Math.PI / 6 + mx * 0.025;
-    const b = Math.PI / 6 - mx * 0.025;
-    const elev = 1 + my * 0.035;
-    return (x, y, z) => [
-      cx + (x * Math.cos(a) - z * Math.cos(b)) * sc,
-      cy + (x * Math.sin(a) + z * Math.sin(b)) * sc * elev - y * sc,
-    ];
-  }
-
-  // Whisper-light architectural grid background
-  function drawGrid(pal) {
-    ctx.save();
-    ctx.strokeStyle = pal.rule;
-    ctx.lineWidth = 0.55;
-    ctx.globalAlpha = 0.45;
-    const step = Math.max(24, W / 14);
-    const cx = W / 2, cy = H / 2;
-    const c30 = Math.cos(Math.PI / 6), s30 = Math.sin(Math.PI / 6);
-    ctx.beginPath();
-    for (let i = -12; i <= 12; i++) {
-      const d = i * step;
-      ctx.moveTo(cx - c30 * 420, cy + d - s30 * 420);
-      ctx.lineTo(cx + c30 * 420, cy + d + s30 * 420);
-      ctx.moveTo(cx - c30 * 420, cy + d + s30 * 420);
-      ctx.lineTo(cx + c30 * 420, cy + d - s30 * 420);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // ── PLATE I: Mathematically Exact Penrose Impossible Tribar Aqueduct ──
-  function drawWaterfall(t, pal) {
-    drawGrid(pal);
-    const cx = W * 0.5, cy = H * 0.52;
-    const unit = Math.min(W, H) * 0.088;
-    const N = 8;
-    const rot = -Math.PI / 2 + mx * 0.04;
-    const cosR = Math.cos(rot), sinR = Math.sin(rot);
-    const s3 = Math.sqrt(3) / 2;
-
-    // Equilateral lattice (a, b) centered on centroid (N/3, N/3)
+  function drawTribar(t) {
+    const cx = W * 0.5, cy = H * 0.54 + Math.sin(t * 1.4) * 3;
+    const unit = Math.min(W, H) * 0.112;
+    const N = 8, s3 = Math.sqrt(3) / 2;
+    const tilt = mx * 0.08;
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
     const toScreen = ([a, b]) => {
       const da = a - N / 3, db = b - N / 3;
-      // Rotate so apex points cleanly upward
       const x0 = (da + db * 0.5) * unit;
-      const y0 = (db * s3) * unit;
-      // Flip Y so (0,8) points up, then apply gentle pointer tilt
-      const xr = x0 * Math.cos(mx * 0.045) - (-y0) * Math.sin(mx * 0.045);
-      const yr = x0 * Math.sin(mx * 0.045) + (-y0) * Math.cos(mx * 0.045);
-      return [cx + xr, cy + yr + my * 4];
+      const y0 = -(db * s3) * unit;
+      return [cx + x0 * cosT - y0 * sinT, cy + x0 * sinT + y0 * cosT + my * 4];
     };
-
     const r120 = ([a, b]) => [N - a - b, a];
-    // Exact 3-fold symmetric Penrose tribar (each beam = 19 unit tris, sum = 57, zero overlap)
     const b0 = [[1, 0], [7, 0], [7, 1], [2, 1], [2, 4], [1, 5]];
     const b1 = b0.map(r120);
     const b2 = b1.map(r120);
 
-    // Subtle registration compass circle
-    ctx.save();
-    ctx.strokeStyle = pal.rule;
-    ctx.lineWidth = 0.85;
-    ctx.setLineDash([3, 5]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, unit * 4.45, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    fillPoly(b0.map(toScreen), curTheme.face1, curTheme.text, 1.35);
+    fillPoly(b1.map(toScreen), curTheme.face2, curTheme.text, 1.35);
+    fillPoly(b2.map(toScreen), curTheme.face3, curTheme.text, 1.35);
 
-    const beams = [
-      { pts: b0, fill: pal.paper, hatch: null, sp: 0, ang: 0, alpha: 0 },
-      { pts: b1, fill: pal.plate, hatch: pal.ink, sp: 5.5, ang: Math.PI / 6, alpha: 0.22 },
-      { pts: b2, fill: pal.shade, hatch: pal.ink, sp: 4.5, ang: -Math.PI / 6, alpha: 0.30 },
-    ];
-    for (const bm of beams) {
-      fillHatched(bm.pts.map(toScreen), bm.fill, pal.ink, bm.hatch, bm.sp, bm.ang, 1.25, bm.alpha);
-    }
-
-    // Fine slate-blue animated water ripples flowing endlessly along the inner channel
+    // Subtle flowing highlight beads on the lightest face
     const track = [[1.5, 0.5], [6.5, 0.5], [1.5, 5.5]];
     const lerp = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
     ctx.save();
-    ctx.strokeStyle = pal.cool;
-    ctx.lineWidth = 1.35;
-    ctx.lineCap = 'round';
-    for (let seg = 0; seg < 3; seg++) {
-      const pA = track[seg], pB = track[(seg + 1) % 3];
-      for (let d = 0; d < 5; d++) {
-        const u = ((d / 5) + t * 0.14) % 1;
-        const u2 = Math.min(0.98, u + 0.08);
-        const q1 = toScreen(lerp(pA, pB, u));
-        const q2 = toScreen(lerp(pA, pB, u2));
-        ctx.globalAlpha = 0.22 + 0.58 * Math.sin(u * Math.PI);
-        ctx.beginPath();
-        ctx.moveTo(q1[0], q1[1]);
-        ctx.lineTo(q2[0], q2[1]);
-        ctx.stroke();
-      }
+    ctx.fillStyle = curTheme.text;
+    for (let d = 0; d < 4; d++) {
+      const u = ((d / 4) + t * 0.16) % 1;
+      const [px, py] = toScreen(lerp(track[0], track[1], u));
+      ctx.globalAlpha = 0.25 + 0.55 * Math.sin(u * Math.PI);
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
 
-  // ── PLATE II: Penrose Endless Staircase ──
-  function drawStairs(t, pal) {
-    drawGrid(pal);
-    const sc = Math.min(W, H) * 0.070;
-    const iso = makeIso(W * 0.5, H * 0.56, sc);
-
+  function drawStairs(t) {
+    const sc = Math.min(W, H) * 0.086;
+    const a = Math.PI / 6 + mx * 0.05;
+    const b = Math.PI / 6 - mx * 0.05;
+    const cy = H * 0.56 + Math.sin(t * 1.4) * 2.5;
+    const iso = (x, y, z) => [
+      W * 0.5 + (x * Math.cos(a) - z * Math.cos(b)) * sc,
+      cy + (x * Math.sin(a) + z * Math.sin(b)) * sc - y * sc,
+    ];
     const steps = [];
     for (let i = 0; i < 4; i++) steps.push({ x: -2 + i, z: -2, h: 0.4 + i * 0.26 });
     for (let i = 0; i < 4; i++) steps.push({ x: 2, z: -2 + i, h: 1.44 + i * 0.26 });
     for (let i = 0; i < 4; i++) steps.push({ x: 2 - i, z: 2, h: 2.48 - i * 0.24 });
     for (let i = 0; i < 4; i++) steps.push({ x: -2, z: 2 - i, h: 1.52 - i * 0.28 });
-
-    const sorted = steps.map((st, idx) => ({ ...st, idx })).sort((a, b) => (a.x + a.z) - (b.x + b.z));
-
-    function drawBlock(x, z, h, highlight) {
-      const s = 0.48, base = -1.5;
-      const top = [iso(x - s, h, z - s), iso(x + s, h, z - s), iso(x + s, h, z + s), iso(x - s, h, z + s)];
-      const left = [iso(x - s, h, z + s), iso(x + s, h, z + s), iso(x + s, base, z + s), iso(x - s, base, z + s)];
-      const right = [iso(x + s, h, z - s), iso(x + s, h, z + s), iso(x + s, base, z + s), iso(x + s, base, z - s)];
-      fillHatched(left, pal.plate, pal.ink, pal.ink, 5.5, Math.PI / 4, 1.0, 0.16);
-      fillHatched(right, pal.shade, pal.ink, pal.ink, 4.5, -Math.PI / 4, 1.0, 0.26);
-      fillHatched(top, highlight ? pal.plate : pal.paper, pal.ink, null, 0, 0, 1.15, 0);
-    }
-
-    const walker = ((t * 1.4) % steps.length + steps.length) % steps.length;
-    const wi = Math.floor(walker);
-
+    const sorted = steps.map((st, idx) => ({ ...st, idx })).sort((p, q) => (p.x + p.z) - (q.x + q.z));
     for (const st of sorted) {
-      drawBlock(st.x, st.z, st.h, st.idx === wi);
+      const s = 0.48, base = -1.3;
+      fillPoly([iso(st.x - s, st.h, st.z + s), iso(st.x + s, st.h, st.z + s), iso(st.x + s, base, st.z + s), iso(st.x - s, base, st.z + s)], curTheme.face2, curTheme.text, 1.1);
+      fillPoly([iso(st.x + s, st.h, st.z - s), iso(st.x + s, st.h, st.z + s), iso(st.x + s, base, st.z + s), iso(st.x + s, base, st.z - s)], curTheme.face3, curTheme.text, 1.1);
+      fillPoly([iso(st.x - s, st.h, st.z - s), iso(st.x + s, st.h, st.z - s), iso(st.x + s, st.h, st.z + s), iso(st.x - s, st.h, st.z + s)], curTheme.face1, curTheme.text, 1.15);
     }
-
-    const cur = steps[wi], nxt = steps[(wi + 1) % steps.length], f = walker - wi;
-    const wx = cur.x + (nxt.x - cur.x) * f;
-    const wz = cur.z + (nxt.z - cur.z) * f;
-    const wh = cur.h + (nxt.h - cur.h) * f + Math.sin(f * Math.PI) * 0.35 + 0.16;
-    const [px, py] = iso(wx, wh, wz);
-    ctx.save();
-    ctx.fillStyle = pal.accent;
+    const w = ((t * 1.6) % steps.length + steps.length) % steps.length;
+    const wi = Math.floor(w), cur = steps[wi], nxt = steps[(wi + 1) % steps.length], f = w - wi;
+    const [px, py] = iso(cur.x + (nxt.x - cur.x) * f, cur.h + (nxt.h - cur.h) * f + Math.sin(f * Math.PI) * 0.35 + 0.18, cur.z + (nxt.z - cur.z) * f);
+    ctx.fillStyle = curTheme.text;
     ctx.beginPath();
-    ctx.arc(px, py, 4.6, 0, Math.PI * 2);
+    ctx.arc(px, py, 4.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 
-  // ── PLATE III: Escher Isometric Metamorphosis Tessellation ──
-  function drawTessellation(t, pal) {
-    // Clip cleanly inside inner plate margin so corner labels remain completely clear
-    const pad = 32;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(pad, pad, W - pad * 2, H - pad * 2);
-    ctx.clip();
-
-    const cell = Math.min(W, H) / 6.4;
-    const ox = W * 0.5, oy = H * 0.5;
-    const phase = t * 0.5;
-
-    for (let r = -3; r <= 3; r++) {
-      for (let c = -3; c <= 3; c++) {
-        const cx = ox + (c + (r % 2) * 0.5) * cell;
-        const cy = oy + r * cell * 0.866;
-        const dist = Math.hypot((cx - ox) / W - mx * 0.35, (cy - oy) / H - my * 0.35);
-        const morph = 0.5 + 0.5 * Math.sin(phase - dist * 5.2);
-        const rad = cell * 0.52;
-        const rot = (Math.PI / 6) + morph * (Math.PI / 6);
-
-        const pts = [];
-        for (let k = 0; k < 6; k++) {
-          const a = rot + k * (Math.PI / 3);
-          const rr = k % 2 === 0 ? rad : rad * (0.54 + 0.46 * morph);
-          pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
-        }
-        const isDark = ((c + r) & 1) === 0;
-        fillHatched(
-          pts,
-          isDark ? pal.plate : pal.paper,
-          pal.ink,
-          isDark ? pal.ink : null,
-          5.5,
-          Math.PI / 4 + morph * 0.35,
-          0.95,
-          0.18
-        );
-
-        ctx.save();
-        ctx.strokeStyle = pal.ink;
-        ctx.globalAlpha = 0.38 + 0.35 * morph;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k += 2) {
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(pts[k][0], pts[k][1]);
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
+  function drawTess(t) {
+    const cx = W * 0.5, cy = H * 0.52;
+    const rad = Math.min(W, H) * 0.175;
+    const morph = 0.5 + 0.5 * Math.sin(t * 1.1);
+    const offsets = [[0, 0]];
+    for (let k = 0; k < 6; k++) {
+      const a = k * (Math.PI / 3) + Math.PI / 6;
+      offsets.push([Math.cos(a) * rad * 1.732, Math.sin(a) * rad * 1.732]);
     }
-    ctx.restore();
-
-    // Fine inner border around tessellation print
-    ctx.save();
-    ctx.strokeStyle = pal.rule;
-    ctx.lineWidth = 0.85;
-    ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
-    ctx.restore();
+    offsets.forEach(([ox, oy], idx) => {
+      const x = cx + ox, y = cy + oy;
+      const rot = (Math.PI / 6) + morph * (Math.PI / 6) * (idx === 0 ? -1 : 1) + mx * 0.12;
+      const pts = [];
+      for (let k = 0; k < 6; k++) {
+        const a = rot + k * (Math.PI / 3);
+        const r = k % 2 === 0 ? rad : rad * (0.58 + 0.42 * morph);
+        pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+      }
+      fillPoly(pts, idx === 0 ? curTheme.face3 : (idx % 2 ? curTheme.face1 : curTheme.face2), curTheme.text, 1.2);
+    });
   }
 
   function draw(t) {
-    const pal = palette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = pal.paper;
-    ctx.fillRect(0, 0, W, H);
-
-    if (active === 'waterfall') drawWaterfall(t, pal);
-    else if (active === 'stairs') drawStairs(t, pal);
-    else drawTessellation(t, pal);
+    const m = MODES[modeIdx];
+    if (m === 'tribar') drawTribar(t);
+    else if (m === 'stairs') drawStairs(t);
+    else drawTess(t);
   }
 
-  let start = performance.now();
+  applyTheme(curTheme);
+  const start = performance.now();
   function loop(now) {
     mx += (tx - mx) * 0.08;
     my += (ty - my) * 0.08;
     draw((now - start) / 1000);
     if (!reduceMotion) requestAnimationFrame(loop);
   }
-
   if (reduceMotion) draw(0);
   else requestAnimationFrame(loop);
 })();
