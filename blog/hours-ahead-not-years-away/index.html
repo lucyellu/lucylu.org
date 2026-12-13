@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours Ahead, Not Years Away - Lucy Lu</title>
+<meta name="description" content="Post-training language models to catch sepsis before it takes hold.">
+<link rel="canonical" href="https://lucylu.org/blog/hours-ahead-not-years-away/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Hours Ahead, Not Years Away">
+<meta property="og:description" content="Post-training language models to catch sepsis before it takes hold.">
+<meta property="og:url" content="https://lucylu.org/blog/hours-ahead-not-years-away/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- blog-meta: written by tools/blog-meta.py -->
+<meta property="article:published_time" content="2026-12-13">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="Hours Ahead, Not Years Away">
+<meta name="twitter:description" content="Post-training language models to catch sepsis before it takes hold.">
+<meta name="twitter:image" content="https://lucylu.org/blog/img/hours-ahead-not-years-away/card.png">
+<link rel="alternate" type="application/rss+xml" title="Lucy Lu - Blog" href="/blog/feed.xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Hours Ahead, Not Years Away", "description": "Post-training language models to catch sepsis before it takes hold.", "datePublished": "2026-12-13", "url": "https://lucylu.org/blog/hours-ahead-not-years-away/", "mainEntityOfPage": "https://lucylu.org/blog/hours-ahead-not-years-away/", "image": "https://lucylu.org/blog/img/hours-ahead-not-years-away/card.png", "author": {"@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/"}}</script>
+<!-- /blog-meta -->
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="/fonts/google/blog.css">
+<link rel="stylesheet" href="/blog/reader.css">
+<style>
+.kicker { font:13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:0 0 10px; }
+.tldr { background:rgba(128,128,128,.12); border-left:3px solid rgba(128,128,128,.5); padding:14px 18px; margin:0 0 32px; font:16px/1.55 system-ui, sans-serif; }
+.tldr ul { margin:6px 0 0; padding-left:20px; }
+.learned { background:rgba(128,128,128,.12); border-radius:8px; padding:18px 22px 6px; margin:40px 0 0; font:16px/1.55 system-ui, sans-serif; }
+.learned h3 { font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; opacity:.8; }
+.learned ul { padding-left:20px; }
+.pix img { image-rendering:pixelated; }
+.eq { font:16px/1.6 ui-monospace, Consolas, monospace; background:rgba(128,128,128,.12); border-radius:6px; padding:14px 18px; margin:20px 0; overflow-x:auto; }
+.big { font:600 52px/1 system-ui, sans-serif; margin:24px 0 4px; }
+.big + p { font:15px/1.45 system-ui, sans-serif; opacity:.75; }
+.cards { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0 8px; font:14px/1.3 system-ui, sans-serif; }
+.cards div { flex:1 1 120px; border:1px solid rgba(128,128,128,.4); border-radius:6px; padding:12px; text-align:center; }
+.cards .hide { border-style:dashed; }
+.cards b { display:block; font-size:22px; margin-bottom:4px; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+tr.hl td { font-weight:600; }
+.from { font:14px/1.5 system-ui, sans-serif; opacity:.7; border-left:2px solid rgba(128,128,128,.5); padding:2px 0 2px 12px; margin:0 0 28px; }
+.thanks { font:14px/1.5 system-ui, sans-serif; font-style:italic; opacity:.7; margin-top:32px; }
+.series { font:14px/1.5 system-ui, sans-serif; opacity:.75; border-top:1px solid rgba(128,128,128,.4); margin-top:48px; padding-top:16px; }
+.date-chain { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0; margin:6px 0 22px; padding:4px 12px; background:rgba(128,128,128,.08); border:1px solid rgba(128,128,128,.2); border-radius:999px; font:12.5px/1.3 ui-monospace, Consolas, monospace; max-width:100%; }
+.chain-node { display:inline-flex; align-items:center; gap:5px; position:relative; white-space:nowrap; padding:2px 2px; }
+.chain-dot { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.75; flex-shrink:0; }
+.chain-node.is-head .chain-dot { background:#2ea043; opacity:1; box-shadow:0 0 4px rgba(46,160,67,.6); }
+.chain-date { font-weight:500; letter-spacing:-.01em; }
+.chain-label { font-size:11px; opacity:.7; font-family:system-ui, sans-serif; text-transform:lowercase; }
+.chain-connector { display:inline-block; width:16px; height:1.5px; background:rgba(128,128,128,.4); margin:0 6px; flex-shrink:0; position:relative; }
+.chain-connector::after { content:""; position:absolute; right:0; top:-2.5px; width:0; height:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-left:4px solid rgba(128,128,128,.6); }
+@media (max-width:520px) { .big { font-size:40px; } }
+</style>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/blog/reader.js" defer></script>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/blog/">&larr; Blog</a><span class="current">Hours Ahead, Not Years Away</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
+</div>
+</header>
+<nav class="toc" id="toc" aria-label="Contents" hidden>
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#s1"><span>Opening</span><span class="toc-num">I</span></a></li>
+<li><a href="#s2"><span>The problem</span><span class="toc-num">II</span></a></li>
+<li><a href="#s3"><span>The idea</span><span class="toc-num">III</span></a></li>
+<li><a href="#s4"><span>Setup</span><span class="toc-num">IV</span></a></li>
+<li><a href="#s5"><span>Results at hospital B</span><span class="toc-num">V</span></a></li>
+<li><a href="#s6"><span>What went wrong along the way</span><span class="toc-num">VI</span></a></li>
+<li><a href="#s7"><span>Limits</span><span class="toc-num">VII</span></a></li>
+<li><a href="#s8"><span>Next</span><span class="toc-num">VIII</span></a></li>
+<li><a href="#s9"><span>Links</span><span class="toc-num">IX</span></a></li>
+</ol>
+</nav>
+<main class="reader">
+<header class="masthead">
+<div class="masthead-meta">
+<p class="kicker">Research</p>
+<p>Lucy Lu</p>
+<p><time datetime="2026-12-13">13 December 2026</time></p>
+<p>6 min read</p>
+</div>
+<div class="masthead-title">
+<h1>Hours Ahead, Not Years Away</h1>
+<p class="dek">Post-training language models to catch sepsis before it takes hold</p>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Opening">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">I / IX</span></div></aside>
+<div class="body">
+<p>Nearly every hospital screens for sepsis, mostly with simple rules such as a fever plus a fast heart rate. Most of the alarms they raise are false, so care teams learn to tune them out. For White Circle's Halo competition, I post-trained two open language models to review each alarm from a sepsis screener and silence the ones the chart can explain away. At a hospital the models never saw, the gpt-oss-20b veto cut false alarms by about a quarter (4.7 &rarr; 3.6 per patient per day, &minus;24%) and raised the Challenge's overall score (0.087 &rarr; 0.113, +30%). The cost: about 1 septic patient in 100 lost the alert they would have had by 3 hours after onset.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s2" data-label="The problem">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">II / IX</span></div></aside>
+<div class="body">
+<h2>The problem</h2>
+<p>Sepsis was linked to about 11 million deaths in 2017, close to 1 in 5 deaths worldwide (<a href="https://doi.org/10.1016/S0140-6736(19)32989-7">Rudd et al., 2020</a>). Each hour of delay to antibiotics is associated with higher mortality (<a href="https://doi.org/10.1056/NEJMoa1703058">S<p>Nearly all hospitals screen for sepsis, but mostly with fixed rules. In a 2025 CDC (Centers for Disease Control and Prevention) survey, 93% of 5,430 US hospitals had a standard sepsis screening process (<a href="https://www.beckershospitalreview.com/quality/infection-control/most-hospitals-screen-for-sepsis-but-only-36-staff-a-dedicated-screening-program-cdc/">Becker's</a>). The usual triggers are checklists such as SIRS (Systemic Inflammatory Response Syndrome), qSOFA (quick Sequential Organ Failure Assessment) or NEWS2 (National Early Warning Score 2). In England, 59 of 85 hospital trusts with electronic records ran digital sepsis alerts, most built on NEWS2, and none used machine learning (<a href="https://informatics.bmj.com/content/30/1/e100743">Honeyford et al., 2023</a>).</p>
+<p>Learned models are newer and less proven. The most widespread, the Epic Sepsis Model, runs in hundreds of US hospitals; checked at Michigan Medicine, it missed 67% of sepsis cases while alerting on 18% of all patients (<a href="https://pubmed.ncbi.nlm.nih.gov/34152373/">Wong et al., 2021</a>). The best-evidenced, TREWS (Targeted Real-time Early Warning System) from Johns Hopkins, runs in dozens of US hospitals and in May 2026 became the first continuous AI (Artificial Intelligence) sepsis monitor cleared by the FDA (Food and Drug Administration) (<a href="https://www.biospace.com/press-releases/bayesian-health-receives-first-ever-fda-clearance-for-continuous-ai-sepsis-monitoring">Bayesian Health</a>). Its 18% lower mortality compares patients whose alerts were confirmed quickly with those confirmed late, so it is an observational result, not a trial.</p>
+<p>In my replay, a learned screener raised about 5 alerts per nurse per 12-hour shift, and most were false.</p>hift, and most were false.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s3" data-label="The idea">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">III / IX</span></div></aside>
+<div class="body">
+<h2>The idea: a veto that has to give a reason</h2>
+<p>A tuned tree model beats a language model at raising alarms from tables of hourly vitals, so the screener keeps that job. The language model gets one narrow job: read the last 24 hours of the chart at each alarm, answer keep or hold, and cite a chart value in a one-sentence reason. It can remove alarms but never add them.</p>
+<p>This borrows from COMPOSER, a deployed sepsis model that declines to alarm on inputs it can't trust (<a href="https://www.nature.com/articles/s41746-021-00504-6">Shashikumar et al., 2021</a>).</p>
+<p>I tested the veto behind a learned screener, the strongest I could build from public data. Behind a simpler rule-based alert it would have more false alarms to work on, but I haven't tested that.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s4" data-label="Setup">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IV / IX</span></div></aside>
+<div class="body">
+<h2>Setup</h2>
+<ul>
+<li><b>Data:</b> the public <a href="https://physionet.org/content/challenge-2019/1.0.0/">PhysioNet 2019 Challenge</a> set, 40,336 intensive care stays from two hospitals. I trained only on hospital A. Every result below is from hospital B, scored with the Challenge's own rule, which rewards alarms that come in time and takes points off for missed and false ones (0 = never alarm, 1 = perfect).</li>
+<li><b>Screener:</b> a rebuild of the <a href="https://www.cinc.org/archives/2019/pdf/CinC2019-014.pdf">2019 winner</a>, with length of stay and measurement counts removed. Counts alone predicted sepsis well at hospital A and poorly at hospital B, because they track how a hospital orders tests, not how sick the patient is.</li>
+<li><b>Training:</b> supervised fine-tuning on balanced alarms, then offline reinforcement learning with GRPO (Group Relative Policy Optimization). Vetoing a true alarm cost more (&minus;1.5) than keeping a false one (&minus;1).</li>
+<li><b>White Circle in the reward:</b> its policy service checked every veto reason against three rules: cite a chart value, don't contradict the decision, and never veto a patient in shock. Broken rules lowered the reward.</li>
+<li><b>Two entries:</b> gpt-oss-20b (ft-gpt-oss track) and Nemotron 3.5 Lightning (ft-nemotron track), both trained with Halo 1.3.0.</li>
+</ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s5" data-label="Results at hospital B">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">V / IX</span></div></aside>
+<div class="body">
+<h2>Results at hospital B</h2>
+<table>
+<tr><th></th><th class="n">gpt-oss-20b (3 draws)</th><th class="n">Nemotron 3.5 Lightning (5 draws)</th></tr>
+<tr><td>Overall score, Challenge's own rule (higher is better)</td><td class="n">0.087 &rarr; 0.113 (+30%)</td><td class="n">0.099 &rarr; 0.133 (+34%)</td></tr>
+<tr><td>False alarms per patient per day (lower is better)</td><td class="n">4.7 &rarr; 3.6 (&minus;24%)</td><td class="n">4.7 &rarr; 3.1 (&minus;34%)</td></tr>
+<tr><td>Septic patients alerted within 3 hours of onset (higher is better)</td><td class="n">80% &rarr; 79% (&minus;1 point)</td><td class="n">81% &rarr; 77% (&minus;4 points)</td></tr>
+<tr><td>General skills test (higher is better)</td><td class="n">90% &rarr; 82% (&minus;8 points)</td><td class="n">94.5% &rarr; 94% (&minus;0.5 points)</td></tr>
+</table>
+<p>Each draw is 3,000 hospital B patients. The untrained models almost never vetoed, so they scored like the screener alone: the gain comes from post-training. When gpt-oss silenced an alarm, the alarm was false 97% of the time.</p>
+<p>The obvious objection is that a stricter screener threshold would do the same. At the same false-alarm rate (3.67 per patient-day), the stricter threshold alerted 77.2% of septic patients by 3 hours after onset and the veto alerted 82.2%. Over 3,142 paired stays, the veto also had the better overall score, and that gain held up statistically (its 95% confidence interval stays above zero).</p>
+<p>Nemotron gave the bigger gain but lost more early alerts. Its threshold (0.6) was chosen on draws 0 to 2, and draws 3 and 4 were run afterwards on fresh patients. The two entries share only draws 0 to 2, so they are not a strict head-to-head.</p>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s6" data-label="What went wrong along the way">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VI / IX</span></div></aside>
+<div class="body">
+<h2>What went wrong along the way</h2>
+<ul>
+<li><b>Collapse, both ways.</b> An early pilot learned to never alarm, the cheapest answer when positives are rare. Fine-tuning on the real mix (93% of alarms false) taught the veto to hold everything. The first Halo run then drifted into unreadable replies, which kept every alarm. Each time, the fix was making the lazy answer expensive.</li>
+<li><b>The model as the alarm failed at the new hospital.</b> Asked to raise alarms itself, gpt-oss did worse at hospital B than never alarming at all. That pushed me to the veto design.</li>
+<li><b>A framework default broke gpt-oss.</b> Halo's reset_sinks setting wiped the model's attention sinks, and general skills fell from 89.5% to under 10%. A quick general-skills check after the first fine-tune caught it.</li>
+<li><b>The best score was the wrong model.</b> With two White Circle rules, the veto had the best overall score but silenced patients in shock. Adding the shock rule raised timely alerts from 75.6% to 82.2%, and that is the model I shipped.</li>
+<li><b>One threshold flipped Nemotron's result.</b> At 0.5 it vetoed most alarms and lost to the base model. At 0.6 it gave the largest gain of either entry.</li>
+</ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s7" data-label="Limits">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VII / IX</span></div></aside>
+<div class="body">
+<h2>Limits</h2>
+<ul>
+<li>These are replays of public records from two hospitals, with no bedside test. Hospital B also informed which checkpoint I picked.</li>
+<li>About 1 in 100 septic patients loses a timely alert with gpt-oss, and more with Nemotron. In a simulated surge at twice the usual sepsis rate, the veto made things worse.</li>
+<li>Sepsis onset labels depend partly on when clinicians order cultures and antibiotics, so a model can learn clinician suspicion instead of physiology.</li>
+<li>gpt-oss lost arithmetic (100% &rarr; 62%) because it was trained to answer without its reasoning step.</li>
+<li>This is a research result, not a medical device.</li>
+</ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s8" data-label="Next">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">VIII / IX</span></div></aside>
+<div class="body">
+<h2>Next</h2>
+<ul>
+<li>Let the veto say "not sure yet" on charts unlike its training data, and keep the alarm in those cases.</li>
+<li>Replace the single alarm with an escalation ladder each hour: watch, investigate, fluids, antibiotics, vasopressors.</li>
+<li>Test on the eICU database and in a silent bedside deployment.</li>
+</ul>
+</div>
+</section>
+<div class="break" aria-hidden="true"><span class="fleuron"></span></div>
+<section class="chapter" id="s9" data-label="Links">
+<aside class="rail"><div class="rail-inner"><span class="rail-num">IX / IX</span></div></aside>
+<div class="body">
+<h2>Links</h2>
+<ul>
+<li><b>Write-ups:</b> <a href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">gpt-oss entry</a> &middot; <a href="https://huggingface.co/spaces/lucy143/halo-nemotron-sepsis-veto">Nemotron entry</a></li>
+<li><b>Weights:</b> <a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss-20b-sepsis-veto</a> &middot; <a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">nemotron-3.5-lightning-sepsis-veto</a></li>
+<li><b>Training data:</b> <a href="https://huggingface.co/datasets/lucy143/halo-sepsis-veto-training">gpt-oss</a> &middot; <a href="https://huggingface.co/datasets/lucy143/halo-nemotron-sepsis-veto-training">Nemotron</a></li>
+<li><b>Demos:</b> <a href="https://catching-sepsis-sooner.lovable.app">Catching Sepsis Sooner</a> &middot; <a href="https://sepsis-hub-8f3k2a.vercel.app/sepsis-viewer/index.html">patient-by-patient explorer</a></li>
+<li><b>Code:</b> <a href="https://github.com/lucyellu/halo/tree/work">gpt-oss branch</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work-nemotron">Nemotron branch</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work/competition/reproduction">reproduction guide</a></li>
+</ul>
+<p class="series">Background: <a href="/blog/sepsis-the-missing-killer/">Sepsis: The Leading Killer Missing From the Lists</a></p>
+<p class="thanks">Thanks to Claude for contributing to early drafts of this.</p>
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<a class="home" href="/blog/">&larr; All writing</a>
+</div></footer>
+</main>
+</body>
+</html>
