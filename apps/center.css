@@ -124,9 +124,9 @@
   --grain-opacity: 0.05;
   --grain-blend: overlay;
 
-  --aura: radial-gradient(45% 42% at 50% 32%, rgba(96, 192, 160, 0.28), transparent 70%),
-          radial-gradient(40% 55% at 30% 70%, rgba(64, 128, 232, 0.20), transparent 70%),
-          radial-gradient(45% 50% at 74% 66%, rgba(122, 72, 184, 0.20), transparent 70%);
+  --aura: radial-gradient(45% 42% at 50% 32%, rgba(96, 192, 160, 0.22), transparent 70%),
+          radial-gradient(40% 55% at 30% 70%, rgba(120, 140, 170, 0.18), transparent 70%),
+          radial-gradient(45% 50% at 74% 66%, rgba(150, 156, 168, 0.14), transparent 70%);
 }
 
 [data-theme="lantern"] {

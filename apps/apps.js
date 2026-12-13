@@ -27,7 +27,7 @@ window.APP_GARDEN = {
     { id: "health", name: "Health", palette: "mint" },
     { id: "productivity", name: "Productivity", palette: "honey" },
     { id: "tools", name: "Tools", palette: "ocean" },
-    { id: "media", name: "Media", palette: "violet" },
+    { id: "media", name: "Media", palette: "stone" },
     { id: "creative", name: "Creative", palette: "rose" },
     { id: "science", name: "Science", palette: "slate" }
   ],
