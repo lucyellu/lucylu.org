@@ -81,10 +81,112 @@ header.topbar {
   margin-bottom: 22px;
 }
 .wx-module {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 5px 12px 5px 6px;
+  margin: -5px 0 -5px -6px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 11px;
   min-width: 0;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.wx-module:hover,
+.wx-module[aria-expanded="true"] {
+  background: var(--th-card);
+  border-color: var(--th-border);
+}
+.wx-chev {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.55;
+  margin-left: 2px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.wx-module:hover .wx-chev { opacity: 0.9; }
+.wx-module[aria-expanded="true"] .wx-chev { transform: rotate(180deg); opacity: 0.9; }
+
+/* Collapsible Snark Weather Shelf */
+.wx-shelf {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  margin-bottom: 0;
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.36s;
+}
+.wx-shelf.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  margin-bottom: 22px;
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+.wx-shelf-inner {
+  overflow: hidden;
+}
+.wx-shelf-card {
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.wx-shelf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--th-border-faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--th-muted);
+}
+.wx-shelf-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wx-shelf-actions a:hover { color: var(--th-text); }
+.wx-shelf-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--th-muted);
+  font: 700 11px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.wx-shelf-close:hover { color: var(--th-text); }
+.wx-frame {
+  display: block;
+  width: 100%;
+  height: min(560px, 72dvh);
+  border: 0;
+  background: var(--th-bg);
 }
 .wx-meta {
   display: flex;
@@ -641,7 +743,7 @@ footer.contact-card {
 
 <div class="shell">
   <header class="topbar">
-    <div class="wx-module" aria-live="polite">
+    <button class="wx-module" id="wx-toggle" type="button" aria-expanded="false" aria-controls="wx-shelf" title="Open Snark Weather">
       <div class="wx-icon-slot" id="wx-icon" aria-hidden="true"></div>
       <div class="wx-meta">
         <span class="wx-top">
@@ -650,7 +752,8 @@ footer.contact-card {
         </span>
         <span class="wx-time" id="wx-clock">&mdash;</span>
       </div>
-    </div>
+      <svg class="wx-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
     <div class="topbar-right">
       <a class="pill-link" href="/">3D Scene &#8599;</a>
       <button class="palette-btn" id="palette-toggle" type="button" aria-label="Change color theme" aria-expanded="false" aria-controls="theme-popover">
@@ -659,6 +762,21 @@ footer.contact-card {
       <div class="theme-popover" id="theme-popover" role="group" aria-label="Color palettes" hidden></div>
     </div>
   </header>
+
+  <section class="wx-shelf" id="wx-shelf" aria-label="Snark Weather" aria-hidden="true">
+    <div class="wx-shelf-inner">
+      <div class="wx-shelf-card">
+        <div class="wx-shelf-bar">
+          <span>Snark Weather</span>
+          <div class="wx-shelf-actions">
+            <a href="https://snark-weather.vercel.app/" target="_blank" rel="noopener">Open full app &#8599;</a>
+            <button class="wx-shelf-close" id="wx-close" type="button">Close &#10005;</button>
+          </div>
+        </div>
+        <iframe class="wx-frame" id="wx-frame" title="Snark Weather app" data-src="https://snark-weather.vercel.app/" allow="geolocation" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-name">
@@ -894,6 +1012,26 @@ footer.contact-card {
   renderGlassWeather('partly-cloudy');
   updateClock();
   setInterval(updateClock, 15000);
+
+  // Collapsible Snark Weather shelf (lazy-loads iframe on first open)
+  const wxToggle = document.getElementById('wx-toggle');
+  const wxShelf = document.getElementById('wx-shelf');
+  const wxClose = document.getElementById('wx-close');
+  const wxFrame = document.getElementById('wx-frame');
+  function setShelf(open) {
+    wxShelf.classList.toggle('is-open', open);
+    wxShelf.setAttribute('aria-hidden', String(!open));
+    wxToggle.setAttribute('aria-expanded', String(open));
+    if (open && !wxFrame.src) wxFrame.src = wxFrame.dataset.src;
+  }
+  wxToggle.addEventListener('click', () => setShelf(!wxShelf.classList.contains('is-open')));
+  wxClose.addEventListener('click', () => { setShelf(false); wxToggle.focus(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && wxShelf.classList.contains('is-open')) {
+      setShelf(false);
+      wxToggle.focus();
+    }
+  });
 
   // Visitor's own approximate weather (no browser geolocation prompt, cached 15 min)
   (async () => {
