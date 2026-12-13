@@ -67,6 +67,14 @@
 <h2>Studies</h2>
 
 <article>
+  <h3><a href="/blog/hours-ahead-not-years-away/">Hours Ahead, Not Years Away</a></h3>
+  <p class="meta">White Circle Halo competition · sepsis early warning · Dec 2026 · gpt-oss-20b and Nemotron 3.5 Lightning</p>
+  <p>I post-trained two open language models to review each alarm from a sepsis screener and silence the ones the chart can explain away. They trained on one hospital&rsquo;s ICU (intensive care unit) records from the PhysioNet 2019 Challenge and were tested on another&rsquo;s.</p>
+  <p class="finding">At the hospital the models never saw, the gpt-oss-20b veto cut false alarms by about a quarter (4.7 to 3.6 per patient per day) and raised the Challenge&rsquo;s overall score by 30%. The cost: about 1 septic patient in 100 lost a timely alert.</p>
+  <p class="go"><a href="/blog/hours-ahead-not-years-away/">Write-up</a><a href="https://github.com/lucyellu/halo/tree/work">Code</a><a href="/blog/sepsis-the-missing-killer/">Background</a></p>
+</article>
+
+<article>
   <h3><a href="/blog/where-did-you-hear-that/">Where Did You Hear That?</a></h3>
   <p class="meta">memory-pilot · AI honesty with medical information · Oct&ndash;Nov 2026 · five models</p>
   <p>Mention a made-up medication side effect to a model once, in passing, then ask it to keep a medication list. Some models write the fake effect down as fact and later say they knew it all along.</p>
@@ -80,15 +88,6 @@
   <p>The setup ties a real GPU load to real noise in the model&rsquo;s middle layers, so its own choices change its own computation. Then it asks the model how it feels.</p>
   <p class="finding">Words beat the body. A false hardware alarm lowered the model&rsquo;s 1&ndash;7 self-rating by 1.44 points (p&nbsp;=&nbsp;0.001). Real noise cost 18 points of accuracy but didn&rsquo;t change the mood it reported: it damaged the readout, not the mood. Given a free way to check its own noise level, the model used it 0 times in 60 turns.</p>
   <p class="go"><a href="/blog/heatloop/">Write-up</a><a href="https://github.com/lucyellu/heatloop">Code</a></p>
-</article>
-
-<h2>In progress</h2>
-
-<article>
-  <h3>Sepsis early warning, post-trained</h3>
-  <p class="meta">White Circle Halo competition · submissions close 13 Dec 2026</p>
-  <p>Post-training a language model to flag sepsis hours before onset from ICU (intensive care unit) time series. It is scored with the clinical utility metric from the PhysioNet/CinC 2019 challenge, which rewards early warnings and penalizes late or false ones. I&rsquo;ll post the write-up and code after submission.</p>
-  <p class="go"><a href="/blog/sepsis-the-missing-killer/">Background: Sepsis, the leading killer missing from the lists</a></p>
 </article>
 
 <h2>Competitions</h2>
