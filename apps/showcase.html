@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apps &amp; Games · Lucy Lu</title>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#2a3d3a">
+<meta name="description" content="Games, web apps and small toys by Lucy Lu: play them in the browser, open them, or watch them in action.">
+<link rel="canonical" href="https://lucylu.org/apps/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Apps · Lucy Lu">
+<meta property="og:description" content="Games, web apps and small toys by Lucy Lu: play them in the browser, open them, or watch them in action.">
+<meta property="og:url" content="https://lucylu.org/apps/">
+<meta property="og:image" content="https://lucylu.org/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Apps · Lucy Lu">
+<meta name="twitter:description" content="Games, web apps and small toys by Lucy Lu: play them in the browser, open them, or watch them in action.">
+<meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
+<link rel="stylesheet" href="/fonts/google/fonts.css">
+<style>
+  :root {
+    /* the harbour's dusk palette: deep teal water, warm paper ink, one gold accent */
+    --paper: #6d8a84; --paper-2: #2a3d3a; --card: rgba(18,22,20,.55); --card-solid: #1b2a28;
+    --ink: #efe9dc; --ink-2: rgba(239,233,220,.78); --ink-3: rgba(239,233,220,.55); --line: rgba(255,255,255,.09);
+    --accent: #f2d98c; --accent-ink: #1d1a12;
+    --go-a: #f2d98c; --go-b: #e0b865; --open-a: #9a82d8; --open-b: #7d65bf; --watch-a: rgba(239,233,220,.2); --watch-b: rgba(239,233,220,.12);
+    --r: 22px; --gut: max(20px, env(safe-area-inset-left));
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper-2); color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 400 15px/1.5 'Manrope', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; background: radial-gradient(ellipse 100% 70% at 50% 0%, var(--paper) 0%, #4a6662 38%, var(--paper-2) 100%) fixed; }
+  body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  .mono { font-family: 'Manrope', sans-serif; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: 10.5px; }
+  img, video { display: block; }
+
+  /* ── header ── */
+  header { max-width: 1240px; margin: 0 auto; padding: 22px var(--gut) 0; display: flex; align-items: center; gap: 16px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-2); padding: 8px 14px 8px 10px;
+    border-radius: 10px; background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .back:hover { color: #fff; }
+  header .spacer { flex: 1; }
+  .intro { max-width: 1240px; margin: 0 auto; padding: 34px var(--gut) 8px; }
+  .intro h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(48px, 7.4vw, 88px); line-height: .98; letter-spacing: -.01em; margin: 14px 0 14px; }
+  .intro .kicker { display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
+  .intro .kicker i { width: 34px; height: 1px; background: currentColor; }
+  .intro p { max-width: 560px; color: var(--ink-2); margin: 0; font-size: 15px; line-height: 1.6; }
+
+  .tabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .tabs button { padding: 8px 14px; border-radius: 7px; color: var(--ink-2); transition: background .25s, color .25s; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .tabs button:not([aria-pressed="true"]):hover { color: #fff; }
+
+  /* ── how-to legend ── */
+  .legend { max-width: 1240px; margin: 26px auto 0; padding: 0 var(--gut); display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .legend div { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .legend b { font-weight: 600; display: block; font-size: 14px; }
+  .legend span { color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+  .legend i { font-style: normal; display: block; }
+  .legend .chip { color: #fff; font-size: 10px; }
+  .chip.play { color: var(--accent-ink); }
+  .chip { flex-shrink: 0; display: inline-grid; place-items: center; height: 26px; padding: 0 11px; border-radius: 999px; color: #fff; margin-top: 1px; }
+
+  /* ── featured ── */
+  .rail { display: grid; grid-auto-flow: column; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 4px var(--gut) 18px; scroll-padding: 0 var(--gut); }
+  .rail::-webkit-scrollbar { display: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; position: relative; }
+  .featured { margin-top: 26px; }
+  .fnav { position: absolute; top: 50%; z-index: 4; width: 44px; height: 44px; margin-top: -31px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(14,24,23,.62); color: #fff; font-size: 20px; border: 1px solid rgba(255,255,255,.22); box-shadow: 0 8px 20px -8px rgba(0,0,0,.7);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .2s, background .2s; }
+  .fnav:hover { background: rgba(14,24,23,.85); }
+  .fnav.prev { left: calc(var(--gut) + 10px); } .fnav.next { right: calc(var(--gut) + 10px); }
+  .fnav[hidden] { display: none !important; }
+  .featured .rail { grid-auto-columns: min(86%, 760px); }
+  .hero { position: relative; scroll-snap-align: start; aspect-ratio: 16 / 9.4; border-radius: 28px; overflow: hidden; background: #222; color: #fff;
+    text-align: left; box-shadow: 0 26px 50px -28px rgba(0,0,0,.7); border: 1px solid var(--line); isolation: isolate; }
+  .hero .media { position: absolute; inset: 0; z-index: -1; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14,24,23,0) 38%, rgba(14,24,23,.82) 100%); }
+  .hero .txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 28px; display: flex; align-items: flex-end; gap: 16px; }
+  .hero .txt > div { flex: 1; min-width: 0; }
+  .hero .eyebrow { color: rgba(255,255,255,.75); }
+  .hero h2 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -.01em; line-height: 1; margin: 8px 0 6px; }
+  .hero p { margin: 0; color: rgba(255,255,255,.82); }
+
+  /* ── shelves ── */
+  section.shelf { margin-top: 30px; }
+  .shelf-h { max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); display: flex; align-items: baseline; gap: 14px; }
+  .shelf-h h2 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 34px; letter-spacing: -.01em; margin: 0; }
+  .shelf-h p { margin: 0; color: var(--ink-3); flex: 1; }
+  .arrows { display: flex; gap: 6px; }
+  .arrows button { width: 34px; height: 34px; border-radius: 10px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: var(--card); border: 1px solid var(--line); color: var(--ink-2); }
+  .arrows button:hover { color: #fff; }
+  .shelf .rail { grid-auto-columns: min(82%, 330px); padding-top: 14px; }
+  /* one category picked: lay its cards out as a wrapping grid instead of a scrolling row */
+  main.grid .shelf .rail { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); overflow: visible; scroll-snap-type: none; }
+  main.grid .arrows { display: none; }
+
+  .card { scroll-snap-align: start; display: flex; flex-direction: column; border-radius: var(--r); background: var(--card); border: 1px solid var(--line);
+    overflow: hidden; text-align: left; transition: transform .25s, box-shadow .25s, border-color .25s; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .card:hover { transform: translateY(-3px); border-color: rgba(242,217,140,.35); box-shadow: 0 18px 34px -22px rgba(0,0,0,.75); }
+  .card .media { aspect-ratio: 16 / 10; }
+  .card .row { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; }
+  .card .who { flex: 1; min-width: 0; }
+  .nm { font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { color: var(--ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .how { color: var(--ink-3); margin-top: 3px; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* media tile: poster, a loop that plays on hover or when featured, phone captures framed on a blurred copy */
+  .media { position: relative; overflow: hidden; background: #1b2a28; }
+  .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media video { opacity: 0; transition: opacity .4s; }
+  .media.playing video { opacity: 1; }
+  .media.phone > .blur { filter: blur(22px) saturate(1.2) brightness(.8); transform: scale(1.2); }
+  /* phone mockup: a fixed-ratio frame; the screen is cropped to it, never stretched */
+  .dev { position: absolute; left: var(--dl, 50%); top: var(--dt, 8%); height: var(--dh, 92%); aspect-ratio: 780 / 1688; transform: translateX(-50%);
+    border-radius: 13% / 6%; background: #000; overflow: hidden; z-index: 1;
+    box-shadow: 0 0 0 5px #0d0d0f, 0 0 0 6.5px #55575c, 0 24px 50px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.4); }
+  .dev img, .dev video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .dev.b { display: none; z-index: 0; }
+  .hero .media.phone { --dh: 104%; --dt: 13%; --dl: 65%; }
+  .hero .media.phone .dev.b { display: block; height: 92%; top: 34%; left: 87%; }
+  .hero.phone .txt { right: 48%; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .hero.phone .pill.big { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .d-media.phone { --dh: 90%; --dt: 7%; --dl: 36%; }
+  .d-media.phone .dev.b { display: block; height: 90%; top: 14%; left: 64%; }
+  /* 4:3 captures: whole frame shown over a blurred copy instead of being cropped */
+  .media.fit > .blur { filter: blur(22px) saturate(1.2) brightness(.8); transform: scale(1.2); }
+  .media.fit > .fg, .media.fit > video { object-fit: contain; }
+  .media .mono-ic { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; font-weight: 200; color: rgba(255,255,255,.9); }
+  .badge { position: absolute; top: 10px; left: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(14,24,23,.62); color: #fff;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 9px; }
+
+  .ic { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,.22);
+    display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 300; }
+
+  /* the get-it pill: colour says what kind of access it is */
+  .pill { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 15px;
+    border-radius: 10px; color: #fff; white-space: nowrap; text-decoration: none; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; box-shadow: 0 6px 14px -8px rgba(0,0,0,.8); }
+  .pill.big { min-height: 48px; padding: 0 24px; font-size: 12px; }
+  .play  { background: linear-gradient(135deg, var(--go-a), var(--go-b)); color: var(--accent-ink); }
+  .open  { background: linear-gradient(135deg, var(--open-a), var(--open-b)); }
+  .watch { background: linear-gradient(135deg, var(--watch-a), var(--watch-b)); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .pill[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+  footer { max-width: 1240px; margin: 46px auto 0; padding: 22px var(--gut) 40px; border-top: 1px solid var(--line); color: var(--ink-3);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+  footer a { color: var(--ink-2); }
+  .footer-home { display: inline-flex; gap: 8px; align-items: center; }
+
+  /* ── details sheet ── */
+  dialog { width: min(920px, 100vw - 24px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 22px; border: 1px solid var(--line); background: var(--card-solid);
+    color: var(--ink); box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); overflow: auto; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(14,24,23,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  dialog[open] { animation: rise .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+  .d-media { aspect-ratio: 16 / 9; border-radius: 0; }
+  .d-media.phone { aspect-ratio: 16 / 11; }
+  .d-media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .d-media .playbtn { position: absolute; inset: 0; display: grid; place-items: center; }
+  .d-media .playbtn span { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px; background: rgba(14,24,23,.7); color: #fff;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .x { position: sticky; top: 12px; float: right; margin: 12px 12px -48px 0; z-index: 3; width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(14,24,23,.65); color: #fff; font-size: 18px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .d-body { padding: 24px 28px 30px; }
+  .d-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .d-top .ic { width: 72px; height: 72px; border-radius: 17px; font-size: 32px; }
+  .d-top h2 { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 38px; letter-spacing: -.01em; line-height: 1; }
+  .d-top .who { flex: 1; min-width: 180px; }
+  .getit { margin-top: 20px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.05); display: flex; gap: 14px; align-items: flex-start; }
+  .getit b { font-weight: 600; }
+  .getit p { margin: 2px 0 0; color: var(--ink-2); }
+  .getit .note { margin-top: 6px; color: var(--accent); }
+  /* add to home screen */
+  .a2hs { margin-top: 12px; }
+  .a2hs > button { min-width: 72px; min-height: 34px; padding: 0 22px; border-radius: 999px; border: 0; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+  .a2hs > button:hover, .a2hs > button[aria-expanded="true"] { background: rgba(255,255,255,.22); }
+  .a2hs-steps { margin-top: 10px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.05); display: flex; gap: 16px; align-items: flex-start; }
+  .a2hs-steps .ic { width: 64px; height: 64px; border-radius: 15px; flex-shrink: 0; font-size: 28px; }
+  .a2hs-steps ol { margin: 0; padding-left: 18px; color: var(--ink-2); }
+  .a2hs-steps li { margin: 2px 0; }
+  .a2hs-steps b { color: #fff; font-weight: 600; }
+  .a2hs-steps .fine { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; }
+  .facts { margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts div { padding: 12px 14px 12px 0; }
+  .facts dt { color: var(--ink-3); }
+  .facts dd { margin: 3px 0 0; font-size: 14px; }
+  .d-desc { font-size: 16px; line-height: 1.65; color: var(--ink-2); margin: 20px 0 0; max-width: 640px; }
+  .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(70%, 300px); gap: 10px; overflow-x: auto; margin-top: 20px; scrollbar-width: thin; }
+  .shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
+  .shots img.tall { aspect-ratio: 1290 / 2796; object-position: top; }
+  .shots:has(img.tall) { grid-auto-columns: min(40%, 170px); }
+
+  @media (max-width: 760px) {
+    .legend { display: none; }
+    header .tabs { display: none; }
+    .tabs.m { display: inline-flex; margin-top: 18px; }
+    .arrows { display: none; }
+    .hero .txt { flex-direction: column; align-items: flex-start; padding: 18px; }
+    .hero { aspect-ratio: 4 / 5; }
+    .hero .media.phone { --dh: 64%; --dt: 5%; --dl: 50%; }
+    .hero .media.phone .dev.b { display: none; }
+    .hero.phone .txt { right: 0; }
+    .d-media.phone { --dl: 50%; --dh: 86%; }
+    .d-media.phone .dev.b { display: none; }
+    .d-body { padding: 20px 18px 26px; }
+    .d-media.phone { aspect-ratio: 1; }
+    .shelf-h { flex-wrap: wrap; row-gap: 2px; }
+    .shelf-h p { flex-basis: 100%; order: 3; font-size: 13px; }
+    .hero .pill.big { min-height: 46px; padding: 0 20px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 22px; }
+    .x { width: 44px; height: 44px; margin: 8px 8px -52px 0; }
+    .d-top h2 { font-size: 32px; }
+    .getit { flex-wrap: wrap; }
+    .d-top .pill.big, .getit .pill { flex: 1 1 100%; }
+    footer { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  }
+  @media (hover: none) { .card:hover { transform: none; box-shadow: none; } .arrows { display: none; } }
+  @media (min-width: 761px) { .tabs.m { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, dialog[open] { transition: none; animation: none; } }
+  [hidden] { display: none !important; }
+</style>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header>
+  <a class="back mono" href="../"><img src="/favicon.svg" alt="" width="22" height="22"> The harbour</a>
+  <span class="spacer"></span>
+  <a class="back mono" href="../search/">⌕ Search</a>
+  <nav class="tabs mono" aria-label="Show"></nav>
+</header>
+
+<div class="intro">
+  <div class="mono kicker"><i></i>Lucy Lu · Paperbox Studio</div>
+  <h1>Apps &amp; Games</h1>
+  <p>Things I've made that you can try. Most run right here in your browser; the rest open on their own sites. A couple of retired iPad games live on as gameplay videos.</p>
+  <nav class="tabs mono m" aria-label="Show"></nav>
+</div>
+
+<div class="legend" aria-label="How to get them">
+  <div><span class="chip play mono">Play</span><span><b>Runs right here</b><i>Hosted on this site. Nothing to install, no account.</i></span></div>
+  <div><span class="chip open mono">Open</span><span><b>A live web app</b><i>Opens its own site in a new tab. Nothing to install.</i></span></div>
+  <div><span class="chip watch mono">Watch</span><span><b>Retired from the App Store</b><i>Can't be downloaded anymore; watch it being played.</i></span></div>
+</div>
+
+<section class="featured wrap" aria-label="Featured"><div class="rail" id="featured"></div>
+  <button class="fnav prev" aria-label="Previous featured app" hidden>←</button><button class="fnav next" aria-label="Next featured app">→</button></section>
+<main id="shelves"></main>
+
+<footer class="mono">
+  <span>© Lucy Lu</span>
+  <a class="footer-home" href="../"><img src="/favicon.svg" alt="" width="24" height="24">lucylu.org</a>
+  <a href="../search/">Search</a>
+  <a href="https://github.com/lucyellu">GitHub</a>
+  <a href="https://www.youtube.com/@lucyxlu">YouTube</a>
+</footer>
+
+<dialog id="sheet" aria-labelledby="d-name"></dialog>
+
+<script src="catalog.js"></script>
+<script>
+const { featured } = window.CATALOG;
+const apps = window.CATALOG.apps.filter(a => !a.hidden);   // hidden: true keeps an entry in catalog.js but off the page
+const byId = Object.fromEntries(apps.map(a => [a.id, a]));
+const SHELVES = [
+  { kind: 'app', title: 'Apps', blurb: 'Useful, mostly. Live on the web.' },
+  { kind: 'game', title: 'Games', blurb: 'Puzzles, a trading game and two retired iPad titles.' },
+  { kind: 'toy', title: 'Toys & experiments', blurb: 'Small single-page things, all hosted here.' },
+  { kind: 'archive', title: 'Archive', blurb: 'Older, smaller and unfinished things, kept for completeness.' },
+];
+const DEVICES = { desktop: 'Computer', phone: 'Phone', ipad: 'iPad' };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const host = u => { try { return new URL(u, location.href).host.replace(/^www\./, ''); } catch { return u; } };
+
+// what the button says, and the one-line answer to "how do I get it?"
+function access(a) {
+  if (a.access === 'play') return { cls: 'play', label: 'Play', cta: 'Play in your browser', how: 'Runs here',
+    long: 'It runs right here on lucylu.org, in your browser. Nothing to install and no account. It opens in a new tab.' };
+  if (a.access === 'open') return { cls: 'open', label: 'Open ↗', cta: 'Open ↗', how: host(a.url),
+    long: `A live web app on its own site, ${host(a.url)}. It opens in a new tab; nothing to install.` };
+  const vid = a.media.youtube;
+  return { cls: 'watch', label: 'Watch', cta: vid ? 'Watch gameplay' : 'No footage yet', how: 'Retired · video', disabled: !vid,
+    long: vid ? `${a.status || 'Retired'}, so it can't be downloaded anymore. Watch it being played instead.` : `${a.status || 'Retired'}, and there's no footage of it here yet.` };
+}
+function icon(a, cls = 'ic') {
+  if (a.icon) return `<img class="${cls}" src="${esc(a.icon)}" alt="" loading="lazy">`;
+  return `<span class="${cls}" style="background:linear-gradient(135deg,${a.hue[0]},${a.hue[1]})" aria-hidden="true">${esc(a.name[0])}</span>`;
+}
+function media(a, cls = '') {
+  const m = a.media || {}, poster = m.poster ? 'media/' + m.poster : '';
+  let inner;
+  if (!poster) inner = `<div class="mono-ic" style="background:linear-gradient(135deg,${a.hue[0]},${a.hue[1]})">${esc(a.name[0])}</div>`;
+  else if (m.fit) inner = `<img class="blur" src="${poster}" alt="" loading="lazy"><img class="fg" src="${poster}" alt="" loading="lazy">`;
+  else inner = `<img src="${poster}" alt="" loading="lazy">`;
+  const vid = m.video ? `<video muted loop playsinline preload="none" data-src="media/${m.video}"></video>` : '';
+  if (m.phone && poster) {
+    const b = m.shots && m.shots[0] ? `<div class="dev b"><img src="media/${m.shots[0]}" alt="" loading="lazy"></div>` : '';
+    return `<div class="media phone ${cls}"><img class="blur" src="${poster}" alt="" loading="lazy">${b}<div class="dev a"><img src="${poster}" alt="" loading="lazy">${vid}</div></div>`;
+  }
+  inner += vid;
+  return `<div class="media${m.phone ? ' phone' : ''}${m.fit ? ' fit' : ''} ${cls}">${inner}</div>`;
+}
+function button(a, big) {
+  const x = access(a);
+  const attrs = a.access === 'watch' ? `href="#${a.id}" data-watch="${a.id}"` : `href="${esc(a.url)}" target="_blank" rel="noopener"`;
+  return `<a class="pill ${x.cls}${big ? ' big' : ''}" ${attrs}${x.disabled ? ' aria-disabled="true"' : ''} aria-label="${esc(x.cta)}: ${esc(a.name)}">${esc(big ? x.cta : x.label)}</a>`;
+}
+
+// ── featured rail ──
+document.getElementById('featured').innerHTML = featured.map(id => byId[id]).filter(Boolean).map(a => {
+  const x = access(a);
+  const eyebrow = { play: 'Play in your browser', open: 'Live on the web', watch: 'Watch it in action' }[a.access];
+  return `<article class="hero${a.media && a.media.phone ? ' phone' : ''}" data-id="${a.id}" data-kind="${a.kind}" tabindex="0" aria-label="${esc(a.name)}: details">
+    ${media(a)}
+    <div class="txt"><div><div class="mono eyebrow">${eyebrow}</div><h2>${esc(a.name)}</h2><p>${esc(a.subtitle)}</p></div>${button(a, true)}</div>
+  </article>`;
+}).join('');
+
+// ── shelves ──
+document.getElementById('shelves').innerHTML = SHELVES.map(s => {
+  const list = apps.filter(a => a.kind === s.kind);
+  return `<section class="shelf" data-kind="${s.kind}">
+    <div class="shelf-h"><h2>${s.title}</h2><p>${s.blurb}</p>
+      <div class="arrows"><button data-dir="-1" aria-label="Scroll ${s.title} left">←</button><button data-dir="1" aria-label="Scroll ${s.title} right">→</button></div></div>
+    <div class="wrap"><div class="rail">${list.map(a => {
+      const x = access(a);
+      return `<article class="card" data-id="${a.id}" tabindex="0" aria-label="${esc(a.name)}: details">
+        ${media(a)}
+        <div class="row">${icon(a)}<div class="who"><div class="nm">${esc(a.name)}</div><div class="sub">${esc(a.subtitle)}</div>
+          <div class="how mono">${esc(x.how)}</div></div>${button(a)}</div>
+      </article>`;
+    }).join('')}</div></div>
+  </section>`;
+}).join('');
+
+// ── filter tabs ──
+const TABS = [['all', 'All'], ['app', 'Apps'], ['game', 'Games'], ['toy', 'Toys'], ['archive', 'Archive']];
+document.querySelectorAll('.tabs').forEach(nav => nav.innerHTML = TABS.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join(''));
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tabs button'); if (!t) return;
+  const k = t.dataset.k;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  document.getElementById('shelves').classList.toggle('grid', k !== 'all');
+  document.querySelectorAll('.shelf').forEach(s => s.hidden = k !== 'all' && s.dataset.kind !== k);
+  document.querySelectorAll('.hero').forEach(h => h.hidden = k !== 'all' && h.dataset.kind !== k);
+  document.querySelector('.featured').hidden = ![...document.querySelectorAll('.hero')].some(h => !h.hidden);
+});
+// ── featured arrows: step one hero at a time, hide at either end ──
+const fRail = document.getElementById('featured'), fPrev = document.querySelector('.fnav.prev'), fNext = document.querySelector('.fnav.next');
+function fSync() {
+  fPrev.hidden = fRail.scrollLeft < 4;
+  fNext.hidden = fRail.scrollLeft + fRail.clientWidth >= fRail.scrollWidth - 4;
+}
+[fPrev, fNext].forEach(b => b.addEventListener('click', () => {
+  const hero = fRail.querySelector('.hero:not([hidden])'); if (!hero) return;
+  fRail.scrollBy({ left: (b === fNext ? 1 : -1) * (hero.offsetWidth + 16), behavior: reduceMotion ? 'auto' : 'smooth' });
+}));
+fRail.addEventListener('scroll', fSync, { passive: true });
+addEventListener('resize', fSync);
+fSync();
+document.addEventListener('click', e => { if (e.target.closest('.tabs button')) setTimeout(fSync, 0); });
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.arrows button'); if (!b) return;
+  const rail = b.closest('.shelf').querySelector('.rail');
+  rail.scrollBy({ left: +b.dataset.dir * rail.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+
+// ── loops: featured ones all play together while the row is on screen; shelf ones play on hover ──
+function play(m, on) {
+  const v = m && m.querySelector('video'); if (!v) return;
+  if (on && !reduceMotion) {
+    if (!v.src) v.src = v.dataset.src;
+    v.play().then(() => m.classList.add('playing')).catch(() => {});
+  } else { v.pause(); m.classList.remove('playing'); }
+}
+const seen = new IntersectionObserver(es => es.forEach(e => document.querySelectorAll('.hero .media').forEach(m => play(m, e.isIntersecting))));
+seen.observe(document.querySelector('.featured'));
+document.querySelectorAll('.card').forEach(c => {
+  const m = c.querySelector('.media');
+  c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(m, true); });
+  c.addEventListener('pointerleave', () => play(m, false));
+  c.addEventListener('focus', () => play(m, true));
+  c.addEventListener('blur', () => play(m, false));
+});
+
+// ── details sheet ──
+const sheet = document.getElementById('sheet');
+function openSheet(id, autoplay) {
+  const a = byId[id]; if (!a) return;
+  const x = access(a), m = a.media;
+  const yt = m.youtube ? `<button class="playbtn" data-yt="${m.youtube}" aria-label="Play the gameplay video"><span class="mono">▶ Play gameplay video</span></button>` : '';
+  const shots = [m.poster, ...(m.shots || [])].filter(Boolean);
+  sheet.innerHTML = `<button class="x" aria-label="Close">×</button>
+    ${media(a, 'd-media')}
+    <div class="d-body">
+      <div class="d-top">${icon(a)}<div class="who"><h2 id="d-name">${esc(a.name)}</h2><div class="sub" style="white-space:normal">${esc(a.subtitle)}</div></div>${button(a, true)}</div>
+      <div class="getit"><span class="chip ${x.cls} mono">${esc(x.label.replace(' ↗', ''))}</span><div><b>How to get it</b><p>${esc(x.long)}</p>${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}</div></div>
+      ${a.access === 'watch' ? '' : `<div class="a2hs"><button type="button" data-a2hs="${a.id}" aria-expanded="false" aria-label="Get: add to your home screen">Get</button></div>`}
+      <dl class="facts">
+        <div><dt class="mono">Works on</dt><dd>${a.devices.map(d => DEVICES[d]).join(', ')}</dd></div>
+        <div><dt class="mono">${a.access === 'open' ? 'Lives at' : 'Hosted'}</dt><dd>${a.access === 'open' ? esc(host(a.url)) : a.access === 'play' ? 'lucylu.org' : 'Not available'}</dd></div>
+        <div><dt class="mono">Made with</dt><dd>${esc(a.made)}</dd></div>
+        <div><dt class="mono">Year</dt><dd>${a.year}</dd></div>
+      </dl>
+      <p class="d-desc">${esc(a.body)}</p>
+      ${shots.length > 1 || (shots.length && m.video) ? `<div class="shots">${shots.map(s => `<img src="media/${s}" alt="${esc(a.name)} screenshot" loading="lazy"${m.phone ? ' class="tall"' : ''}>`).join('')}</div>` : ''}
+    </div>`;
+  const dm = sheet.querySelector('.d-media');
+  if (yt) dm.insertAdjacentHTML('beforeend', yt);
+  if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0;
+  if (history.replaceState) history.replaceState(null, '', '#' + id);
+  if (autoplay && m.youtube) startYT(dm.querySelector('.playbtn')); else play(dm, true);
+}
+// Steps differ by device and browser, so work out which one this is. Order matters: iOS Chrome/Firefox/Edge also say "Safari" in their user agent.
+function a2hsSteps(ua, platform, touch) {
+  const ios = /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && touch > 1), android = /Android/i.test(ua);
+  const open = 'Open the app with the button above.';
+  const done = 'Confirm, and it appears on your home screen with its icon.';
+  if (ios) {
+    if (/CriOS/.test(ua)) return [open, 'Tap the <b>Share</b> button (the square with an arrow) in the address bar, or open the <b>⋯</b> menu and tap <b>Share</b>.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.'];
+    if (/FxiOS/.test(ua)) return [open, 'Tap the <b>☰</b> menu, then <b>Share</b>.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.'];
+    if (/EdgiOS/.test(ua)) return [open, 'Tap the <b>⋯</b> menu, then <b>Share</b>.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.'];
+    return [open, 'Tap the <b>Share</b> button (the square with an arrow) in Safari.', 'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.'];
+  }
+  if (android) {
+    if (/SamsungBrowser/.test(ua)) return [open, 'Tap the <b>☰</b> menu.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', done];
+    if (/Firefox/.test(ua)) return [open, 'Tap the <b>⋮</b> menu.', 'Tap <b>Install</b> (or <b>Add to Home screen</b>).', done];
+    if (/EdgA/.test(ua)) return [open, 'Tap the <b>☰</b> menu.', 'Tap <b>Add to phone</b>.', done];
+    return [open, 'Tap the <b>⋮</b> menu in Chrome.', 'Tap <b>Add to Home screen</b> (or <b>Install app</b>).', done];
+  }
+  if (/Edg\//.test(ua)) return [open, 'Click the <b>install</b> icon at the right of the address bar, or open <b>⋯ ▸ Apps ▸ Install this site as an app</b>.', 'Click <b>Install</b>. It gets its own window and a Start menu or Dock icon.'];
+  if (/Firefox/.test(ua)) return ['Firefox on a computer can’t install web apps, so this one is best opened in Chrome, Edge or Safari.', 'You can still bookmark it (<b>Ctrl/⌘ + D</b>), or open this page on your phone for the home-screen steps.'];
+  if (/Chrome/.test(ua)) return [open, 'Click the <b>install</b> icon at the right of the address bar, or open <b>⋮ ▸ Cast, save and share ▸ Install page as app</b>.', 'Click <b>Install</b>. It gets its own window and a Start menu or Dock icon.'];
+  return [open, 'In Safari on a Mac, choose <b>File ▸ Add to Dock</b>.', 'On an iPhone or iPad, open this page there for the home-screen steps.'];
+}
+// Browsers won't let one page install another as an app, so this shows the device's own steps and the icon that will land on the home screen.
+function toggleA2HS(btn) {
+  const box = btn.parentElement, open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', open);
+  box.querySelector('.a2hs-steps')?.remove();
+  if (!open) return;
+  const a = byId[btn.dataset.a2hs]; if (!a) return;
+  const steps = a2hsSteps(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
+  box.insertAdjacentHTML('beforeend', `<div class="a2hs-steps">${icon(a)}<div><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <p class="fine">${a.access === 'play' ? 'It gets the icon shown here and opens full screen, like an app.' : 'Add it from the app’s own page. The icon depends on what that site provides.'}</p></div></div>`);
+}
+function startYT(btn) {
+  const dm = btn.closest('.media');
+  play(dm, false);
+  dm.insertAdjacentHTML('beforeend', `<iframe src="https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="Gameplay video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
+  btn.remove();
+}
+function closeSheet() { sheet.close(); }
+sheet.addEventListener('close', () => { sheet.innerHTML = ''; if (history.replaceState) history.replaceState(null, '', location.pathname + location.search); });
+sheet.addEventListener('click', e => {
+  if (e.target === sheet) return closeSheet();   // the backdrop
+  if (e.target.closest('.x')) return closeSheet();
+  const h = e.target.closest('[data-a2hs]'); if (h) return toggleA2HS(h);
+  const y = e.target.closest('[data-yt]'); if (y) startYT(y);
+  const w = e.target.closest('[data-watch]'); if (w) { e.preventDefault(); const p = sheet.querySelector('.playbtn'); if (p) startYT(p); }
+});
+document.addEventListener('click', e => {
+  if (sheet.contains(e.target)) return;
+  const w = e.target.closest('[data-watch]');
+  if (w) { e.preventDefault(); return openSheet(w.dataset.watch, true); }
+  if (e.target.closest('a, button')) return;
+  const c = e.target.closest('.card, .hero'); if (c) openSheet(c.dataset.id);
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card, .hero')) { e.preventDefault(); openSheet(e.target.dataset.id); }
+});
+if (location.hash.length > 1) openSheet(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>

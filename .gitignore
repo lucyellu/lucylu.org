@@ -29,3 +29,7 @@ assets/resume/
 
 # The ARC-AGI-2 viewer's own tab icon
 !/apps/arc-agi2-viewer/favicon.ico
+
+# App Center favicon and app icons
+!/apps/app-center.ico
+!/apps/icons/*.ico
