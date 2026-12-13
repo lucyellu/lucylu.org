@@ -115,7 +115,7 @@ header.topbar {
 .wx-module:hover .wx-chev { opacity: 0.9; }
 .wx-module[aria-expanded="true"] .wx-chev { transform: rotate(180deg); opacity: 0.9; }
 
-/* Collapsible Snark Weather Shelf */
+/* Collapsible Weather Month Calendar Shelf (half-screen default, expandable) */
 .wx-shelf {
   display: grid;
   grid-template-rows: 0fr;
@@ -124,67 +124,192 @@ header.topbar {
   pointer-events: none;
   margin-bottom: 0;
   transition:
-    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s ease,
-    margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.36s;
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.34s;
 }
 .wx-shelf.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   transition:
-    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s ease,
-    margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
-.wx-shelf-inner {
-  overflow: hidden;
-}
+.wx-shelf-inner { overflow: hidden; }
 .wx-shelf-card {
   background: var(--th-card);
   border: 1px solid var(--th-border);
   border-radius: 22px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 46dvh;
+  transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wx-shelf.is-expanded .wx-shelf-card {
+  max-height: 82dvh;
 }
 .wx-shelf-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--th-border-faint);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--th-muted);
+  flex-shrink: 0;
 }
+.wx-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wx-month-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  min-width: 126px;
+  text-align: center;
+}
+.wx-icon-btn {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--th-border-faint);
+  background: transparent;
+  color: var(--th-text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color 0.15s ease;
+}
+.wx-icon-btn:hover { background: var(--th-card2); }
 .wx-shelf-actions {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
-.wx-shelf-actions a:hover { color: var(--th-text); }
-.wx-shelf-close {
+.wx-bar-btn {
   appearance: none;
-  border: 0;
+  border: 1px solid var(--th-border-faint);
   background: transparent;
   color: var(--th-muted);
-  font: 700 11px var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 600 10.5px var(--font-sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 2px 4px;
+  padding: 5px 9px;
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.wx-shelf-close:hover { color: var(--th-text); }
+.wx-bar-btn:hover { background: var(--th-card2); color: var(--th-text); }
+.wx-cal-body {
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.wx-dow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--th-faint);
+}
+.wx-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.wx-day {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--th-text);
+  font: inherit;
+  border-radius: 11px;
+  padding: 5px 3px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.wx-day:hover { background: var(--th-card); }
+.wx-day.is-out { opacity: 0.32; }
+.wx-day.is-today {
+  background: var(--th-card2);
+  border-color: var(--th-border);
+}
+.wx-day.is-selected {
+  border-color: var(--th-text);
+  background: var(--th-card2);
+}
+.wx-day-num {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.wx-day-glyph {
+  font-size: 14px;
+  line-height: 1.15;
+  height: 16px;
+}
+.wx-day-temps {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--th-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wx-day-temps b { color: var(--th-text); font-weight: 700; }
+.wx-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--th-border-faint);
+  font-size: 12px;
+  color: var(--th-muted);
+  flex-shrink: 0;
+}
+.wx-detail strong { color: var(--th-text); font-weight: 600; }
+.wx-detail a {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wx-frame-wrap {
+  display: none;
+  border-top: 1px solid var(--th-border-faint);
+  flex: 1 1 auto;
+}
+.wx-shelf.is-expanded .wx-frame-wrap.is-active {
+  display: block;
+}
 .wx-frame {
   display: block;
   width: 100%;
-  height: min(560px, 72dvh);
+  height: 58dvh;
   border: 0;
   background: var(--th-bg);
 }
@@ -763,17 +888,33 @@ footer.contact-card {
     </div>
   </header>
 
-  <section class="wx-shelf" id="wx-shelf" aria-label="Snark Weather" aria-hidden="true">
+  <section class="wx-shelf" id="wx-shelf" aria-label="Weather month calendar" aria-hidden="true">
     <div class="wx-shelf-inner">
       <div class="wx-shelf-card">
         <div class="wx-shelf-bar">
-          <span>Snark Weather</span>
+          <div class="wx-cal-nav">
+            <button class="wx-icon-btn" id="wx-prev" type="button" aria-label="Previous month">&lsaquo;</button>
+            <span class="wx-month-label" id="wx-month-label">&mdash;</span>
+            <button class="wx-icon-btn" id="wx-next" type="button" aria-label="Next month">&rsaquo;</button>
+          </div>
           <div class="wx-shelf-actions">
-            <a href="https://snark-weather.vercel.app/" target="_blank" rel="noopener">Open full app &#8599;</a>
-            <button class="wx-shelf-close" id="wx-close" type="button">Close &#10005;</button>
+            <button class="wx-bar-btn" id="wx-expand" type="button" aria-expanded="false">Expand &#8597;</button>
+            <button class="wx-bar-btn" id="wx-close" type="button">Close &#10005;</button>
           </div>
         </div>
-        <iframe class="wx-frame" id="wx-frame" title="Snark Weather app" data-src="https://snark-weather.vercel.app/" allow="geolocation" loading="lazy"></iframe>
+        <div class="wx-cal-body" id="wx-cal-body">
+          <div class="wx-dow" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="wx-days" id="wx-days" role="grid" aria-label="Monthly weather"></div>
+        </div>
+        <div class="wx-frame-wrap" id="wx-frame-wrap">
+          <iframe class="wx-frame" id="wx-frame" title="Snark Weather app" data-src="https://snark-weather.vercel.app/" allow="geolocation" loading="lazy"></iframe>
+        </div>
+        <div class="wx-detail" id="wx-detail">
+          <span id="wx-detail-text">Select a day to inspect the forecast.</span>
+          <a href="https://snark-weather.vercel.app/" target="_blank" rel="noopener">Snark Weather &#8599;</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1013,19 +1154,114 @@ footer.contact-card {
   updateClock();
   setInterval(updateClock, 15000);
 
-  // Collapsible Snark Weather shelf (lazy-loads iframe on first open)
+  // Collapsible Month Weather Calendar Shelf (half-screen default, expandable to full Snark Weather)
   const wxToggle = document.getElementById('wx-toggle');
   const wxShelf = document.getElementById('wx-shelf');
   const wxClose = document.getElementById('wx-close');
+  const wxExpand = document.getElementById('wx-expand');
+  const wxPrev = document.getElementById('wx-prev');
+  const wxNext = document.getElementById('wx-next');
+  const wxMonthLabel = document.getElementById('wx-month-label');
+  const wxDaysEl = document.getElementById('wx-days');
+  const wxDetailText = document.getElementById('wx-detail-text');
+  const wxFrameWrap = document.getElementById('wx-frame-wrap');
   const wxFrame = document.getElementById('wx-frame');
+
+  const today = new Date();
+  const todayYmd = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+  let selectedYmd = todayYmd;
+  const dailyMap = new Map();
+
+  function wmoGlyph(code) {
+    if (code == null) return '';
+    if (code <= 1) return '☀';
+    if (code === 2) return '⛅';
+    if (code === 3) return '☁';
+    if (code >= 45 && code <= 48) return '🌫';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '🌧';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '❄';
+    if (code >= 95) return '⛈';
+    return '☁';
+  }
+  function wmoLabel(code) {
+    if (code == null) return 'No forecast data';
+    if (code === 0) return 'Clear sky';
+    if (code === 1) return 'Mainly clear';
+    if (code === 2) return 'Partly cloudy';
+    if (code === 3) return 'Overcast';
+    if (code >= 45 && code <= 48) return 'Fog';
+    if (code >= 51 && code <= 57) return 'Drizzle';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'Rain';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow';
+    if (code >= 95) return 'Thunderstorm';
+    return 'Cloudy';
+  }
+
+  function updateDetail(ymd) {
+    selectedYmd = ymd;
+    const d = dailyMap.get(ymd);
+    const dt = new Date(ymd + 'T12:00:00');
+    const nice = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(dt);
+    if (d) {
+      const precip = d.precip != null ? ' · ' + d.precip + '% precip' : '';
+      wxDetailText.innerHTML = '<strong>' + nice + '</strong> · ' + wmoLabel(d.code) + ' · <strong>' + d.max + '°</strong> / ' + d.min + '°' + precip;
+    } else {
+      wxDetailText.innerHTML = '<strong>' + nice + '</strong> · Outside live 16-day forecast window';
+    }
+  }
+
+  function renderCalendar() {
+    const first = new Date(viewYear, viewMonth, 1);
+    wxMonthLabel.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(first);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+    const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+    wxDaysEl.innerHTML = '';
+    for (let i = 0; i < totalCells; i++) {
+      let y = viewYear, m = viewMonth, day = i - startDow + 1, isOut = false;
+      if (day < 1) { day = prevDays + day; m -= 1; if (m < 0) { m = 11; y -= 1; } isOut = true; }
+      else if (day > daysInMonth) { day = day - daysInMonth; m += 1; if (m > 11) { m = 0; y += 1; } isOut = true; }
+      const ymd = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      const info = dailyMap.get(ymd);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wx-day' + (isOut ? ' is-out' : '') + (ymd === todayYmd ? ' is-today' : '') + (ymd === selectedYmd ? ' is-selected' : '');
+      btn.innerHTML =
+        '<span class="wx-day-num">' + day + '</span>' +
+        '<span class="wx-day-glyph">' + (info ? wmoGlyph(info.code) : '&middot;') + '</span>' +
+        '<span class="wx-day-temps">' + (info ? '<b>' + info.max + '°</b> ' + info.min + '°' : '&nbsp;') + '</span>';
+      btn.addEventListener('click', () => {
+        updateDetail(ymd);
+        renderCalendar();
+      });
+      wxDaysEl.appendChild(btn);
+    }
+  }
+
+  function setExpanded(exp) {
+    wxShelf.classList.toggle('is-expanded', exp);
+    wxExpand.setAttribute('aria-expanded', String(exp));
+    wxExpand.innerHTML = exp ? 'Compact &#8597;' : 'Expand &#8597;';
+    wxFrameWrap.classList.toggle('is-active', exp);
+    if (exp && !wxFrame.src) wxFrame.src = wxFrame.dataset.src;
+  }
+
   function setShelf(open) {
     wxShelf.classList.toggle('is-open', open);
     wxShelf.setAttribute('aria-hidden', String(!open));
     wxToggle.setAttribute('aria-expanded', String(open));
-    if (open && !wxFrame.src) wxFrame.src = wxFrame.dataset.src;
+    if (open) { renderCalendar(); updateDetail(selectedYmd); }
+    else setExpanded(false);
   }
+
   wxToggle.addEventListener('click', () => setShelf(!wxShelf.classList.contains('is-open')));
+  wxExpand.addEventListener('click', () => setExpanded(!wxShelf.classList.contains('is-expanded')));
   wxClose.addEventListener('click', () => { setShelf(false); wxToggle.focus(); });
+  wxPrev.addEventListener('click', () => { viewMonth -= 1; if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; } renderCalendar(); });
+  wxNext.addEventListener('click', () => { viewMonth += 1; if (viewMonth > 11) { viewMonth = 0; viewYear += 1; } renderCalendar(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && wxShelf.classList.contains('is-open')) {
       setShelf(false);
@@ -1033,17 +1269,29 @@ footer.contact-card {
     }
   });
 
-  // Visitor's own approximate weather (no browser geolocation prompt, cached 15 min)
+  // Visitor's own approximate weather + full month daily forecast (no geolocation prompt, cached 15 min)
+  function hydrateWeather(data) {
+    wxCityEl.textContent = data.city || 'Local';
+    wxTempEl.textContent = data.temp + '°';
+    renderGlassWeather(data.type);
+    dailyMap.clear();
+    if (Array.isArray(data.days)) {
+      for (const d of data.days) dailyMap.set(d.ymd, d);
+    }
+    if (wxShelf.classList.contains('is-open')) {
+      renderCalendar();
+      updateDetail(selectedYmd);
+    }
+  }
+
   (async () => {
     try {
-      const CACHE_KEY = 'lucy-visitor-wx';
+      const CACHE_KEY = 'lucy-visitor-wx-v2';
       const raw = sessionStorage.getItem(CACHE_KEY);
       if (raw) {
         const cached = JSON.parse(raw);
         if (Date.now() - cached.ts < 15 * 60 * 1000) {
-          wxCityEl.textContent = cached.city || 'Local';
-          wxTempEl.textContent = cached.temp + '°';
-          renderGlassWeather(cached.type);
+          hydrateWeather(cached);
           return;
         }
       }
@@ -1052,16 +1300,30 @@ footer.contact-card {
       const geo = await geoRes.json();
       const lat = parseFloat(geo.latitude), lon = parseFloat(geo.longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      const wxRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code&timezone=auto');
+      const wxRes = await fetch(
+        'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+        '&current=temperature_2m,weather_code' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&past_days=31&forecast_days=16&timezone=auto'
+      );
       if (!wxRes.ok) return;
       const wx = await wxRes.json();
-      const temp = Math.round(wx.current.temperature_2m);
-      const type = mapWmoToType(wx.current.weather_code);
-      const city = geo.city || 'Local';
-      wxCityEl.textContent = city;
-      wxTempEl.textContent = temp + '°';
-      renderGlassWeather(type);
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), city, temp, type }));
+      const days = (wx.daily?.time || []).map((ymd, i) => ({
+        ymd,
+        code: wx.daily.weather_code[i],
+        max: Math.round(wx.daily.temperature_2m_max[i]),
+        min: Math.round(wx.daily.temperature_2m_min[i]),
+        precip: wx.daily.precipitation_probability_max?.[i] ?? null,
+      }));
+      const payload = {
+        ts: Date.now(),
+        city: geo.city || 'Local',
+        temp: Math.round(wx.current.temperature_2m),
+        type: mapWmoToType(wx.current.weather_code),
+        days,
+      };
+      hydrateWeather(payload);
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
     } catch {
       // Offline or blocked: graceful fallback keeps the glass cloud + live local clock
     }
