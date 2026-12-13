@@ -21,7 +21,7 @@
 // Apps can also be added/deleted from the UI (the "+" button and per-card
 // delete control) while the launcher is running — that rewrites this file.
 window.APP_GARDEN = {
-  featured: "breathe",
+  featured: ["booklit", "noteforge", "myspot"],
 
   categories: [
     { id: "health", name: "Health", palette: "mint" },

@@ -341,16 +341,28 @@
   /* --------------------------------------------------------------- views */
 
   function viewToday() {
-    const featured = data.apps.find(a => a.id === data.featured) || data.apps[0];
-    const recent = recentApps().filter(a => a !== featured);
+    const featuredIds = Array.isArray(data.featured)
+      ? data.featured
+      : (data.featured ? [data.featured] : []);
+    const featuredList = featuredIds
+      .map(id => data.apps.find(a => a.id === id))
+      .filter(Boolean);
+    if (!featuredList.length && data.apps[0]) featuredList.push(data.apps[0]);
+    const featuredSet = new Set(featuredList);
+
+    const recent = recentApps().filter(a => !featuredSet.has(a));
     const others = sortApps(
-      data.apps.filter(a => a !== featured && isLive(a) && recent.indexOf(a) === -1)
+      data.apps.filter(a => !featuredSet.has(a) && isLive(a) && recent.indexOf(a) === -1)
     ).slice(0, 3);
+
+    const heroBlock = featuredList.length > 1
+      ? '<div class="hero-grid">' + featuredList.map(heroMarkup).join('') + '</div>'
+      : (featuredList[0] ? heroMarkup(featuredList[0]) : '');
 
     let html = '<div class="title-block">' +
       '<div class="eyebrow">A personal garden · v0</div>' +
       '<h1 class="view-title">Today</h1></div>' +
-      '<div class="section">' + (featured ? heroMarkup(featured) : '') + '</div>';
+      '<div class="section">' + heroBlock + '</div>';
 
     if (recent.length) {
       html += '<div class="section">' +

@@ -393,6 +393,39 @@ body::after {
 
 /* ----------------------------------------------------------------- hero */
 
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.hero-grid .hero-wrap {
+  display: flex;
+}
+.hero-grid .hero {
+  min-height: 260px;
+  padding: 22px;
+  border-radius: 30px;
+}
+.hero-grid .hero-head {
+  margin-top: 18px;
+  gap: 14px;
+}
+.hero-grid .hero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.hero-grid .hero-name {
+  font-size: clamp(24px, 5vw, 30px);
+}
+.hero-grid .hero-actions {
+  margin-top: 16px;
+}
+.hero-grid .hero-actions .pill {
+  min-height: 38px;
+  padding: 0 15px;
+}
+
 .hero {
   position: relative;
   isolation: isolate;
@@ -1003,6 +1036,9 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
   .add-fab { bottom: 32px; }
   .grid-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-grid .hero { min-height: 300px; }
+  .hero-grid .hero-name { font-size: clamp(22px, 2.2vw, 28px); }
 }
 
 /* --------------------------------------------------- machined extras only */
@@ -1049,6 +1085,9 @@ body[data-theme="machined"] .hero {
               inset 0 -1px 0 rgba(0, 0, 0, 0.35),
               0 22px 50px -22px rgba(0, 0, 0, 0.9);
 }
+body[data-theme="machined"] .hero-grid .hero { border-radius: 30px; }
+body[data-theme="machined"] .hero-grid .hero-wrap { border-radius: 30px; }
+body[data-theme="machined"] .hero-grid .hero-rim { border-radius: 33px; }
 body[data-theme="machined"] .hero-rim {
   position: absolute;
   inset: -3px;
