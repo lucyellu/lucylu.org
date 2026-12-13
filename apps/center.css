@@ -1043,16 +1043,8 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
 
 /* --------------------------------------------------- machined extras only */
 
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 120deg;
-  inherits: true;
-}
-@keyframes lightdrift { to { --angle: 480deg; } }
-
-/* one light source, drifting; every gradient that reads --angle turns with it */
-[data-theme="machined"] body,
-body[data-theme="machined"] { animation: lightdrift 30s linear infinite; }
+/* static angle for brushed grain and hero rim — no moving sheen */
+body[data-theme="machined"] { --angle: 120deg; }
 
 /* brushed grain, following the light */
 body[data-theme="machined"] .page-aura {
@@ -1099,30 +1091,9 @@ body[data-theme="machined"] .hero-rim {
 body[data-theme="machined"] .hero-rim { display: block; }
 body[data-theme="machined"] .hero-wrap { position: relative; isolation: isolate; border-radius: 36px; }
 
-/* metal type: a hard specular at each end over a tonal ramp */
-body[data-theme="machined"] .wordmark,
-body[data-theme="machined"] .view-title,
-body[data-theme="machined"] .detail-name {
-  color: transparent;
-  background: linear-gradient(var(--angle), #0d0d10 7%, transparent 7%, transparent 93%, #ffffff 93%),
-              linear-gradient(var(--angle), #8a8b93, #f6f7fb);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
 body[data-theme="machined"] .wordmark em {
-  background: linear-gradient(var(--angle), #16171a 7%, transparent 7%, transparent 93%, #ffffff 93%),
-              linear-gradient(var(--angle), #a8a9b2, #ffffff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-/* on a lit steel panel the ramp needs to start brighter to stay readable */
-body[data-theme="machined"] .hero-name {
-  color: transparent;
-  background: linear-gradient(var(--angle), #5a5b63 7%, transparent 7%, transparent 93%, #ffffff 93%),
-              linear-gradient(var(--angle), #cfd0d8, #ffffff);
-  -webkit-background-clip: text;
-  background-clip: text;
+  background: none;
+  color: var(--strong);
 }
 
 body[data-theme="machined"] .mode-toggle {
@@ -1135,7 +1106,3 @@ body[data-theme="machined"] .mode-btn.is-active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 body[data-theme="machined"] .tabbar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-
-@media (prefers-reduced-motion: reduce) {
-  body[data-theme="machined"] { animation: none; }
-}
