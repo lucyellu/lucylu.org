@@ -413,7 +413,7 @@ body::after {
 .hero-grid .hero-icon {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: 0;
 }
 .hero-grid .hero-name {
   font-size: clamp(24px, 5vw, 30px);
@@ -468,10 +468,10 @@ body::after {
 .hero-icon {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
 }
 .hero-name {
   font-size: clamp(30px, 8vw, 38px);
@@ -541,11 +541,11 @@ body::after {
 .row-icon {
   width: 52px;
   height: 52px;
-  border-radius: 13px;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
   flex-shrink: 0;
   opacity: var(--icon-opacity);
-  box-shadow: var(--icon-shadow);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
 }
 .row-mono {
   width: 52px;
@@ -699,9 +699,9 @@ body::after {
 .tile-icons img {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 .tile-icons img + img { margin-left: -10px; }
 
@@ -727,11 +727,11 @@ body::after {
 .detail-icon {
   width: 104px;
   height: 104px;
-  border-radius: 26px;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
   flex-shrink: 0;
   opacity: var(--icon-opacity);
-  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.2);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
 }
 .detail-mono {
   width: 104px;
