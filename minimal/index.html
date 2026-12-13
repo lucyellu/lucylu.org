@@ -72,28 +72,207 @@ a {
   padding: 24px 20px 72px;
 }
 
-/* Top Bar (Snark Weather style) */
+/* Top Bar (Snark Weather glass weather + visitor local clock) */
 header.topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 14px;
+  margin-bottom: 22px;
 }
-.loc {
+.wx-module {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: -0.01em;
+  gap: 11px;
+  min-width: 0;
 }
-.loc svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
+.wx-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.wx-top {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.wx-temp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.wx-time {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--th-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 3D Glass Weather Icon (exact Snark Weather / Vincent Durand port, scaled to top bar) */
+@keyframes cp-rotation { 100% { transform: rotate(1turn); } }
+@keyframes cp-rain { 0% { transform: translateY(-11em) rotate(14deg); } 100% { transform: translateY(8.5em) rotate(14deg); } }
+@keyframes cp-snow { 0% { transform: translateY(-12em) rotate(45deg); } 50%, 100% { transform: translateY(12em) rotate(45deg); } }
+@keyframes cp-floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+.wx-icon-slot {
+  position: relative;
+  width: 46px;
+  height: 34px;
+  flex-shrink: 0;
+  overflow: visible;
+  animation: cp-floating 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-icon-slot, .cp-icon__sun-lights, .cp-icon__rain-drops, .cp-icon__snow-flakes { animation: none !important; }
+}
+.cp-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18em;
+  height: 13em;
+  font-size: 15px;
+  transform: scale(0.17);
+  transform-origin: top left;
+  overflow: visible;
+}
+.cp-icon__sun {
+  position: absolute;
+  top: 1em;
+  right: 3.5em;
+  height: 5em;
+  width: 5em;
+  background: linear-gradient(45deg, #f09559 40%, #f0ca43);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 10px rgba(239, 218, 144, 0.45)) drop-shadow(0 0 28px rgba(240, 202, 67, 0.45));
+}
+.cp-icon__sun-lights {
+  position: absolute;
+  inset: 0;
+  animation: cp-rotation 8s linear infinite;
+}
+.cp-icon__sun-light {
+  position: absolute;
+  top: -2.75em;
+  left: 50%;
+  margin-left: -0.45em;
+  border-radius: 1em;
+  width: 0.9em;
+  height: 2.5em;
+  background: linear-gradient(45deg, #f0b343, #f0ca43);
+  transform-origin: 50% 5.25em;
+}
+.cp-icon__sun-light:nth-child(2) { transform: rotate(45deg); }
+.cp-icon__sun-light:nth-child(3) { transform: rotate(90deg); }
+.cp-icon__sun-light:nth-child(4) { transform: rotate(135deg); }
+.cp-icon__sun-light:nth-child(5) { transform: rotate(180deg); }
+.cp-icon__sun-light:nth-child(6) { transform: rotate(225deg); }
+.cp-icon__sun-light:nth-child(7) { transform: rotate(270deg); }
+.cp-icon__sun-light:nth-child(8) { transform: rotate(315deg); }
+.cp-icon__cloud {
+  position: absolute;
+  left: 0;
+  top: 1em;
+  width: 18em;
+  height: 12em;
+  background: rgba(215, 226, 242, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 -1.3em 0.9em -1em rgba(255, 255, 255, 0.65),
+    inset 0 0 5em 0 rgba(255, 255, 255, 0.55);
+}
+.cp-icon__cloud--snow    { background: rgba(140, 170, 224, 0.78); }
+.cp-icon__cloud--thunder { background: rgba(145, 152, 176, 0.78); }
+.cp-icon__cloud--dark    { background: rgba(175, 188, 210, 0.74); }
+.cp-icon__cloud-reflect {
+  height: 12em;
+  width: 11.9em;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -1.1em 0.8em -1em rgba(255, 255, 255, 0.65),
+    inset 0.45em 0 0.25em -0.25em #fff,
+    inset -0.45em 0.5em 0.25em -0.45em #fff,
+    inset 0.25em 0.25em 0.5em 0 rgba(0, 0, 0, 0.26);
+  clip-path: polygon(0 0, 100% 0%, 100% 33%, 50% 30%, 50% 100%, 0% 100%);
+}
+.cp-icon__cloud-reflect--2 {
+  position: absolute;
+  width: 8.7em;
+  height: 8.7em;
+  bottom: 0.1em;
+  right: 0.5em;
+  clip-path: polygon(0 0, 100% 0%, 100% 100%, 50% 100%, 29% 0%);
+}
+.cp-icon__cloud-svg clipPath { transform: scale(0.65); }
+.cp-icon__cloud-shadow {
+  position: absolute;
+  left: 30em;
+  top: -30em;
+  width: 18em;
+  height: 9em;
+  border-radius: 50%;
+  box-shadow: -36em 38em 7em rgba(0, 0, 0, 0.28);
+  z-index: -1;
+}
+.cp-icon__rain {
+  position: absolute;
+  top: 8.5em;
+  left: 0;
+  width: 100%;
+  height: 8.5em;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 60%, transparent);
+}
+.cp-icon__rain-drops {
+  position: absolute;
+  top: 0;
+  left: 9em;
+  height: 3.4em;
+  width: 0.65em;
+  background: #3f6fe0;
+  border-radius: 1em;
+  animation: cp-rain 2.4s linear infinite;
+  transform: translateY(-11em) rotate(14deg);
+  color: #3f6fe0;
+  box-shadow:
+    -6em 4em, -2em 2em, 2em 7em, 4em 3em, 6em 10em,
+    -4em 9em rgba(63, 111, 224, 0.55), 0em 5em rgba(63, 111, 224, 0.55);
+}
+.cp-icon__rain-drops--b { left: 10em; animation-delay: -1.2s; opacity: 0.75; }
+.cp-icon__snow {
+  position: absolute;
+  top: 8.5em;
+  left: 0;
+  width: 100%;
+  height: 12em;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+.cp-icon__snow-flakes {
+  position: absolute;
+  top: 0;
+  left: 12em;
+  height: 1.3em;
+  width: 1.3em;
+  background: #fff;
+  animation: cp-snow 3s linear infinite;
+  transform: translateY(-12em) rotate(45deg);
+  opacity: 0.7;
+  color: #fff;
+  box-shadow: -6em 3em, -2em 7em, 2em 4em, -4em 10em, 4em 8em;
 }
 .topbar-right {
   display: flex;
@@ -462,12 +641,17 @@ footer.contact-card {
 
 <div class="shell">
   <header class="topbar">
-    <div class="loc">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-      <span>Vancouver</span>
+    <div class="wx-module" aria-live="polite">
+      <div class="wx-icon-slot" id="wx-icon" aria-hidden="true"></div>
+      <div class="wx-meta">
+        <span class="wx-top">
+          <span id="wx-city">Local</span>
+          <span class="wx-temp" id="wx-temp"></span>
+        </span>
+        <span class="wx-time" id="wx-clock">&mdash;</span>
+      </div>
     </div>
     <div class="topbar-right">
-      <a class="pill-link" href="/cv/">CV</a>
       <a class="pill-link" href="/">3D Scene &#8599;</a>
       <button class="palette-btn" id="palette-toggle" type="button" aria-label="Change color theme" aria-expanded="false" aria-controls="theme-popover">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
@@ -493,7 +677,7 @@ footer.contact-card {
 
     <section class="card bio-card" aria-label="About">
       <div class="card-label">
-        <span>About &middot; Metro Vancouver</span>
+        <span>About</span>
         <a href="/research/">Research &#8599;</a>
       </div>
       <p>I run small, controlled experiments on self-report, introspection, and honesty in language models &mdash; whether their stated internal states track real interventions, and whether they can tell their own knowledge from something a user mentioned once in passing.</p>
@@ -516,10 +700,10 @@ footer.contact-card {
         <span class="stat-v">Netflix</span>
         <span class="stat-s">Beat Bugs</span>
       </a>
-      <a class="stat-tile" href="/cv/">
-        <span class="stat-k">Training</span>
+      <a class="stat-tile" href="#writing">
+        <span class="stat-k">Writing</span>
         <span class="stat-v">Bio &middot; 3D</span>
-        <span class="stat-s">U of A &middot; VFS</span>
+        <span class="stat-s">Essays &amp; math</span>
       </a>
     </section>
 
@@ -654,6 +838,97 @@ footer.contact-card {
   mail.textContent = addr;
   mail.hidden = false;
 
+  // ── Top-Bar Visitor Local Clock & 3D Glass Weather Module ──
+  const CLOUD_PATH = 'M 146.5 293 C 65.644 293 0 227.356 0 146.5 C 0 65.644 65.644 0 146.5 0 C 205.641 0 256.643 35.12 279.772 85.624 C 293.416 79.445 308.559 76 324.5 76 C 384.383 76 433 124.617 433 184.5 C 433 244.383 384.383 293 324.5 293 L 146.5 293 Z';
+  const wxIconEl = document.getElementById('wx-icon');
+  const wxCityEl = document.getElementById('wx-city');
+  const wxTempEl = document.getElementById('wx-temp');
+  const wxClockEl = document.getElementById('wx-clock');
+
+  function mapWmoToType(code) {
+    if (code <= 1) return 'sunny';
+    if (code === 2) return 'partly-cloudy';
+    if (code === 3) return 'cloudy';
+    if (code >= 45 && code <= 48) return 'foggy';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rainy';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snowy';
+    if (code >= 95) return 'thunderstorm';
+    return 'partly-cloudy';
+  }
+
+  function renderGlassWeather(type) {
+    const variant = (type === 'thunderstorm' || type === 'rainy') ? 'thunder'
+      : type === 'snowy' ? 'snow'
+      : (type === 'foggy' || type === 'cloudy') ? 'dark' : 'default';
+    const sunHtml = (type === 'sunny' || type === 'partly-cloudy')
+      ? '<div class="cp-icon__sun"><div class="cp-icon__sun-lights">' + '<div class="cp-icon__sun-light"></div>'.repeat(8) + '</div></div>'
+      : '';
+    const rainHtml = (type === 'rainy' || type === 'thunderstorm')
+      ? '<div class="cp-icon__rain"><div class="cp-icon__rain-drops"></div><div class="cp-icon__rain-drops cp-icon__rain-drops--b"></div></div>'
+      : '';
+    const snowHtml = type === 'snowy'
+      ? '<div class="cp-icon__snow"><div class="cp-icon__snow-flakes"></div></div>'
+      : '';
+    wxIconEl.innerHTML =
+      '<div class="cp-icon">' +
+        sunHtml +
+        '<div class="cp-icon__cloud cp-icon__cloud--' + variant + '" style="clip-path:url(#wx-cloud-clip);-webkit-clip-path:url(#wx-cloud-clip)">' +
+          '<div class="cp-icon__cloud-reflect"></div>' +
+          '<div class="cp-icon__cloud-reflect cp-icon__cloud-reflect--2"></div>' +
+          '<svg class="cp-icon__cloud-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 500" width="50%">' +
+            '<clipPath id="wx-cloud-clip"><path d="' + CLOUD_PATH + '" fill="currentColor"/></clipPath>' +
+          '</svg>' +
+        '</div>' +
+        rainHtml + snowHtml +
+        '<div class="cp-icon__cloud-shadow"></div>' +
+      '</div>';
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const timeStr = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now);
+    const dateStr = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
+    wxClockEl.textContent = timeStr + ' · ' + dateStr;
+  }
+
+  renderGlassWeather('partly-cloudy');
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Visitor's own approximate weather (no browser geolocation prompt, cached 15 min)
+  (async () => {
+    try {
+      const CACHE_KEY = 'lucy-visitor-wx';
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (Date.now() - cached.ts < 15 * 60 * 1000) {
+          wxCityEl.textContent = cached.city || 'Local';
+          wxTempEl.textContent = cached.temp + '°';
+          renderGlassWeather(cached.type);
+          return;
+        }
+      }
+      const geoRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
+      if (!geoRes.ok) return;
+      const geo = await geoRes.json();
+      const lat = parseFloat(geo.latitude), lon = parseFloat(geo.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      const wxRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code&timezone=auto');
+      if (!wxRes.ok) return;
+      const wx = await wxRes.json();
+      const temp = Math.round(wx.current.temperature_2m);
+      const type = mapWmoToType(wx.current.weather_code);
+      const city = geo.city || 'Local';
+      wxCityEl.textContent = city;
+      wxTempEl.textContent = temp + '°';
+      renderGlassWeather(type);
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), city, temp, type }));
+    } catch {
+      // Offline or blocked: graceful fallback keeps the glass cloud + live local clock
+    }
+  })();
+
   // ── Snark Weather 6-Theme Palette System ──
   const THEMES = [
     {
@@ -688,9 +963,9 @@ footer.contact-card {
     },
     {
       id: 'lilac', label: 'Lilac', bg: 'hsl(262,58%,85%)', swatch: 'hsl(262,58%,85%)',
-      text: 'hsl(262,42%,30%)', muted: 'hsla(262,42%,30%,0.68)', faint: 'hsla(262,42%,30%,0.42)', ultra: 'hsla(262,42%,30%,0.22)',
-      card: 'hsla(262,42%,30%,0.065)', card2: 'hsla(262,42%,30%,0.13)', border: 'hsla(262,42%,30%,0.20)', borderFaint: 'hsla(262,42%,30%,0.10)',
-      face1: 'hsl(262,65%,95%)', face2: 'hsl(262,45%,74%)', face3: 'hsl(262,42%,30%)',
+      text: 'hsl(262,48%,24%)', muted: 'hsla(262,48%,24%,0.72)', faint: 'hsla(262,48%,24%,0.46)', ultra: 'hsla(262,48%,24%,0.22)',
+      card: 'hsla(262,48%,24%,0.065)', card2: 'hsla(262,48%,24%,0.13)', border: 'hsla(262,48%,24%,0.20)', borderFaint: 'hsla(262,48%,24%,0.10)',
+      face1: 'hsl(262,65%,95%)', face2: 'hsl(262,45%,74%)', face3: 'hsl(262,48%,24%)',
     },
   ];
 
