@@ -2140,16 +2140,14 @@ a.social-chip:hover { background: var(--th-card2); }
     setTimeout(() => morphLoader.classList.add('is-done'), 2600);
   }
 
-  // ── Inline Collapsible Link Preview Shelf (no modal popup — expands inside section) ──
+  // ── Inline Collapsible Link Preview Shelves (multiple can stay open simultaneously) ──
   const NO_FRAME_HOSTS = /(^|\.)(github\.com|huggingface\.co|x\.com|twitter\.com|linkedin\.com|youtube\.com|instagram\.com|imdb\.com)$/i;
-  let activeShelf = null;
-  let activeHref = null;
+  const openShelves = new Map(); // href -> shelf element
 
-  function closeInlinePreview() {
-    if (!activeShelf) return;
-    const shelf = activeShelf;
-    activeShelf = null;
-    activeHref = null;
+  function closeInlinePreview(href) {
+    const shelf = openShelves.get(href);
+    if (!shelf) return;
+    openShelves.delete(href);
     shelf.classList.remove('is-open', 'is-expanded');
     setTimeout(() => { if (shelf.parentNode) shelf.remove(); }, 360);
   }
@@ -2157,12 +2155,11 @@ a.social-chip:hover { background: var(--th-card2); }
   function openInlinePreview(anchor, href, label) {
     let u;
     try { u = new URL(href, window.location.href); } catch { return; }
-    // Clicking the same link toggles it closed
-    if (activeShelf && activeHref === u.href) {
-      closeInlinePreview();
+    // Clicking the same link toggles just that shelf closed
+    if (openShelves.has(u.href)) {
+      closeInlinePreview(u.href);
       return;
     }
-    closeInlinePreview();
 
     const cleanLabel = (label || u.hostname).replace(/\s*[↗→]\s*$/g, '').trim() || u.hostname;
     const hostText = u.origin === window.location.origin ? ('lucylu.org' + u.pathname + u.hash) : u.hostname;
@@ -2206,7 +2203,7 @@ a.social-chip:hover { background: var(--th-card2); }
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button'; closeBtn.className = 'preview-btn'; closeBtn.textContent = 'Close ✕';
-    closeBtn.addEventListener('click', closeInlinePreview);
+    closeBtn.addEventListener('click', () => closeInlinePreview(u.href));
     actions.appendChild(closeBtn);
     head.append(meta, actions);
     card.appendChild(head);
@@ -2235,8 +2232,7 @@ a.social-chip:hover { background: var(--th-card2); }
     else if (ticker) ticker.insertAdjacentElement('afterend', shelf);
     else anchor.insertAdjacentElement('afterend', shelf);
 
-    activeShelf = shelf;
-    activeHref = u.href;
+    openShelves.set(u.href, shelf);
     requestAnimationFrame(() => {
       shelf.classList.add('is-open');
       shelf.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2244,7 +2240,10 @@ a.social-chip:hover { background: var(--th-card2); }
   }
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && activeShelf) closeInlinePreview();
+    if (e.key === 'Escape' && openShelves.size > 0) {
+      const lastHref = [...openShelves.keys()].pop();
+      closeInlinePreview(lastHref);
+    }
   });
 
   document.addEventListener('click', e => {
