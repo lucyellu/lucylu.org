@@ -90,6 +90,168 @@ a {
   padding: 24px 20px 72px;
 }
 
+/* Left-Hand Side Navigation Panel (desktop rail + mobile slide-out drawer) */
+.side-nav {
+  position: fixed;
+  left: max(18px, calc(50% - 506px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  width: 146px;
+  padding: 14px 12px;
+  border-radius: 20px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.side-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--th-faint);
+  padding: 0 8px 8px;
+}
+.side-close {
+  display: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--th-muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+}
+.side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.side-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--th-muted);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.side-list a::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.28;
+  flex-shrink: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.side-list a:hover {
+  background: var(--th-card);
+  color: var(--th-text);
+}
+.side-list a.is-active {
+  background: var(--th-card2);
+  color: var(--th-text);
+}
+.side-list a.is-active::before {
+  opacity: 1;
+  transform: scale(1.25);
+}
+.side-sep {
+  height: 1px;
+  background: var(--th-border-faint);
+  margin: 8px 8px;
+}
+.side-ext {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.side-ext a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--th-faint);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.side-ext a:hover {
+  color: var(--th-text);
+  background: var(--th-card);
+}
+
+.menu-btn {
+  display: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--th-border);
+  background: var(--th-card);
+  color: var(--th-text);
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.menu-btn:hover { background: var(--th-card2); transform: translateY(-1px); }
+.menu-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.nav-backdrop.is-open { display: block; }
+
+@media (max-width: 1040px) {
+  .menu-btn { display: inline-grid; }
+  .side-close { display: inline-block; }
+  .side-nav {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(260px, 78vw);
+    transform: translateX(-104%);
+    border-radius: 0 22px 22px 0;
+    border-left: 0;
+    padding: 22px 16px;
+    z-index: 50;
+    background: color-mix(in srgb, var(--th-bg) 94%, transparent);
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.18);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .side-nav.is-open {
+    transform: translateX(0);
+  }
+  .side-list a { font-size: 14.5px; padding: 10px 12px; }
+  .side-ext a { font-size: 13px; padding: 8px 12px; }
+}
+
 /* Top Bar (Snark Weather glass weather + visitor local clock) */
 header.topbar {
   display: flex;
@@ -123,6 +285,7 @@ header.topbar {
 .wx-chev {
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
   stroke: currentColor;
   fill: none;
   stroke-width: 2;
@@ -532,11 +695,16 @@ header.topbar {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--th-card);
   border: 1px solid var(--th-border);
   transition: background-color 0.18s ease, transform 0.18s ease;
+}
+@media (max-width: 480px) {
+  .topbar-right .pill-link { display: none; }
 }
 .pill-link:hover {
   background: var(--th-card2);
@@ -688,23 +856,97 @@ h1.hero-name {
 }
 .card-label a:hover { color: var(--th-text); }
 
-.bio-card p {
-  margin: 0 0 12px;
-  font-size: 14.5px;
-  line-height: 1.65;
+/* Breaking-News / Stock-Ticker Marquee (replaces dense bio card) */
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  min-height: 46px;
+}
+.ticker-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 15px;
+  background: var(--th-text);
+  color: var(--th-bg);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ticker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: ticker-pulse 2s ease-in-out infinite;
+}
+@keyframes ticker-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+.ticker-viewport {
+  flex: 1 1 auto;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+.ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: ticker-scroll 42s linear infinite;
+}
+.ticker-bar:hover .ticker-track,
+.ticker-bar:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   color: var(--th-text);
+  transition: opacity 0.15s ease;
 }
-.bio-card p:last-child { margin-bottom: 0; }
-.bio-card p.secondary {
+.ticker-item:hover { opacity: 0.72; text-decoration: underline; text-underline-offset: 3px; }
+.ticker-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--th-muted);
-  font-size: 13.5px;
 }
-.bio-card a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--th-border);
+.ticker-sep {
+  font-size: 9px;
+  color: var(--th-faint);
+  user-select: none;
 }
-.bio-card a:hover { text-decoration-color: var(--th-text); }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-viewport { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
+  .ticker-dot { animation: none; }
+}
 
 /* 4-Tile Metrics Row (just like Humidity / Wind / UV / Vis) */
 .stat-grid {
@@ -795,29 +1037,82 @@ a.stat-tile:hover {
   color: var(--th-muted);
 }
 
-/* Apps Grid inside Card (Hourly-style tonal tiles) */
+/* Apps Grid inside Card (with thumbnails & hover video previews) */
 .apps-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 @media (max-width: 520px) {
   .apps-grid { grid-template-columns: 1fr; }
 }
 .app-tile {
-  display: block;
-  padding: 13px 15px;
-  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
   background: var(--th-card);
   border: 1px solid var(--th-border-faint);
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 .app-tile:hover {
   background: var(--th-card2);
-  transform: translateY(-1px);
+  border-color: var(--th-border);
+  transform: translateY(-2px);
+}
+.app-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--th-card2);
+  border-bottom: 1px solid var(--th-border-faint);
+}
+.app-thumb img,
+.app-thumb video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.app-thumb img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-tile:hover .app-thumb img {
+  transform: scale(1.03);
+}
+.app-thumb video {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.app-tile.is-playing .app-thumb video {
+  opacity: 1;
+}
+.app-preview-pill {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--th-bg) 86%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--th-border);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--th-text);
+  opacity: 0.85;
+  transition: opacity 0.18s ease;
+}
+.app-tile.is-playing .app-preview-pill { opacity: 1; }
+.app-info {
+  padding: 12px 14px 13px;
 }
 .app-title {
   font-family: var(--font-display);
@@ -886,9 +1181,30 @@ footer.contact-card {
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<div class="shell">
+<div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+<nav class="side-nav" id="side-nav" aria-label="Page sections">
+  <div class="side-nav-head">
+    <span>Index</span>
+    <button class="side-close" id="side-close" type="button" aria-label="Close menu">&times;</button>
+  </div>
+  <ul class="side-list">
+    <li><a href="#top" data-sec="top" class="is-active">Top</a></li>
+    <li><a href="#research" data-sec="research">Research</a></li>
+    <li><a href="#apps" data-sec="apps">Made</a></li>
+    <li><a href="#writing" data-sec="writing">Writing</a></li>
+    <li><a href="#contact" data-sec="contact">Elsewhere</a></li>
+  </ul>
+  <div class="side-sep" aria-hidden="true"></div>
+  <ul class="side-ext">
+    <li><a href="/blog/">Blog &#8599;</a></li>
+    <li><a href="/apps/">All Apps &#8599;</a></li>
+    <li><a href="/">3D Scene &#8599;</a></li>
+  </ul>
+</nav>
+
+<div class="shell" id="top">
   <header class="topbar">
-    <button class="wx-module" id="wx-toggle" type="button" aria-expanded="false" aria-controls="wx-shelf" title="Open Snark Weather">
+    <button class="wx-module" id="wx-toggle" type="button" aria-expanded="false" aria-controls="wx-shelf" title="Open Month Weather Calendar">
       <div class="wx-icon-slot" id="wx-icon" aria-hidden="true"></div>
       <div class="wx-meta">
         <span class="wx-top">
@@ -903,6 +1219,9 @@ footer.contact-card {
       <a class="pill-link" href="/">3D Scene &#8599;</a>
       <button class="palette-btn" id="palette-toggle" type="button" aria-label="Change color theme" aria-expanded="false" aria-controls="theme-popover">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+      </button>
+      <button class="menu-btn" id="menu-toggle" type="button" aria-label="Open section menu" aria-expanded="false" aria-controls="side-nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
       <div class="theme-popover" id="theme-popover" role="group" aria-label="Color palettes" hidden></div>
     </div>
@@ -954,14 +1273,35 @@ footer.contact-card {
       <p class="hero-sub">Testing whether what language models say about themselves is true.</p>
     </section>
 
-    <section class="card bio-card" aria-label="About">
-      <div class="card-label">
-        <span>About</span>
-        <a href="/research/">Research &#8599;</a>
+    <div class="ticker-bar" aria-label="Latest posts and updates">
+      <a class="ticker-badge" href="/blog/">
+        <span class="ticker-dot" aria-hidden="true"></span>
+        <span>Personal Blog</span>
+      </a>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="ticker-track">
+          <div class="ticker-group" id="ticker-a">
+            <a class="ticker-item" href="/blog/hours-ahead-not-years-away/"><span class="ticker-tag">New</span> Hours Ahead, Not Years Away</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="/blog/sepsis-the-missing-killer/"><span class="ticker-tag">Essay</span> Sepsis: The Leading Killer Missing From the Lists</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="/blog/the-sun-as-a-telescope/"><span class="ticker-tag">Essay</span> The Sun as a Telescope</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="/blog/meditations-on-mammon/"><span class="ticker-tag">Note</span> Meditations on Mammon</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="/blog/well-know-when-they-get-dressed/"><span class="ticker-tag">Note</span> We&rsquo;ll Know When They Get Dressed</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="https://x.com/laissez_fairie"><span class="ticker-tag">X</span> @laissez_fairie &#8599;</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="https://www.youtube.com/@lucyxlu"><span class="ticker-tag">YouTube</span> @lucyxlu &#8599;</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+            <a class="ticker-item" href="https://github.com/lucyellu"><span class="ticker-tag">GitHub</span> @lucyellu &#8599;</a>
+            <span class="ticker-sep" aria-hidden="true">&diams;</span>
+          </div>
+          <div class="ticker-group" id="ticker-b" aria-hidden="true"></div>
+        </div>
       </div>
-      <p>I run small, controlled experiments on self-report, introspection, and honesty in language models &mdash; whether their stated internal states track real interventions, and whether they can tell their own knowledge from something a user mentioned once in passing.</p>
-      <p class="secondary">Before this I founded Neuralens (computer-vision self-checkout) and Paperbox Studio (three iPad games), animated on <a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix) and Little Charmers, and studied biology at the University of Alberta and 3D animation at Vancouver Film School.</p>
-    </section>
+    </div>
 
     <section class="stat-grid" aria-label="Highlights">
       <a class="stat-tile" href="#research">
@@ -1023,39 +1363,79 @@ footer.contact-card {
       </div>
       <ul class="apps-grid">
         <li>
-          <a class="app-tile" href="/apps/#23andsee">
-            <h3 class="app-title">23andsee</h3>
-            <p class="app-desc">Offline genome comparison in the browser.</p>
+          <a class="app-tile" href="/apps/#23andsee" data-video="/apps/media/23andsee.mp4">
+            <div class="app-thumb">
+              <img src="/apps/media/23andsee.jpg" alt="23andsee genome comparison preview" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="app-preview-pill">Preview</span>
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">23andsee</h3>
+              <p class="app-desc">Offline genome comparison in the browser.</p>
+            </div>
           </a>
         </li>
         <li>
           <a class="app-tile" href="/apps/#yamanaka-viewer">
-            <h3 class="app-title">OSKM Explorer</h3>
-            <p class="app-desc">The four Yamanaka factors in 3D.</p>
+            <div class="app-thumb">
+              <img src="/apps/media/yamanaka-viewer.jpg" alt="OSKM Explorer 3D viewer preview" loading="lazy">
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">OSKM Explorer</h3>
+              <p class="app-desc">The four Yamanaka factors in 3D.</p>
+            </div>
           </a>
         </li>
         <li>
-          <a class="app-tile" href="/apps/#world-sense">
-            <h3 class="app-title">Earth&rsquo;s Sensorium</h3>
-            <p class="app-desc">124 live instruments measuring the planet.</p>
+          <a class="app-tile" href="/apps/#world-sense" data-video="/apps/media/world-sense.mp4">
+            <div class="app-thumb">
+              <img src="/apps/media/world-sense.jpg" alt="Earth's Sensorium live instruments preview" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="app-preview-pill">Preview</span>
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">Earth&rsquo;s Sensorium</h3>
+              <p class="app-desc">124 live instruments measuring the planet.</p>
+            </div>
           </a>
         </li>
         <li>
-          <a class="app-tile" href="/apps/#paper-sim">
-            <h3 class="app-title">Paper Sim</h3>
-            <p class="app-desc">Fold paper in 3D, flatten back to the pattern.</p>
+          <a class="app-tile" href="/apps/#paper-sim" data-video="/apps/media/paper-sim.mp4">
+            <div class="app-thumb">
+              <img src="/apps/media/paper-sim.jpg" alt="Paper Sim 3D folding preview" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="app-preview-pill">Preview</span>
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">Paper Sim</h3>
+              <p class="app-desc">Fold paper in 3D, flatten back to the pattern.</p>
+            </div>
           </a>
         </li>
         <li>
-          <a class="app-tile" href="/apps/#atlas-library">
-            <h3 class="app-title">Atlas Library</h3>
-            <p class="app-desc">The scale of everything, electrons to galaxies.</p>
+          <a class="app-tile" href="/apps/#atlas-library" data-video="/apps/media/atlas-library.mp4">
+            <div class="app-thumb">
+              <img src="/apps/media/atlas-library.jpg" alt="Atlas Library cosmic scale preview" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="app-preview-pill">Preview</span>
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">Atlas Library</h3>
+              <p class="app-desc">The scale of everything, electrons to galaxies.</p>
+            </div>
           </a>
         </li>
         <li>
-          <a class="app-tile" href="/apps/#starbreaker">
-            <h3 class="app-title">Starbreaker &amp; Lunescape</h3>
-            <p class="app-desc">Paperbox Studio&rsquo;s retired iPad games.</p>
+          <a class="app-tile" href="/apps/#starbreaker" data-video="/apps/media/starbreaker.mp4">
+            <div class="app-thumb">
+              <img src="/apps/media/starbreaker.jpg" alt="Starbreaker and Lunescape gameplay preview" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="app-preview-pill">Preview</span>
+            </div>
+            <div class="app-info">
+              <h3 class="app-title">Starbreaker &amp; Lunescape</h3>
+              <p class="app-desc">Paperbox Studio&rsquo;s retired iPad games.</p>
+            </div>
           </a>
         </li>
       </ul>
@@ -1116,6 +1496,114 @@ footer.contact-card {
   mail.href = 'mailto:' + addr;
   mail.textContent = addr;
   mail.hidden = false;
+
+  // ── Seamless Marquee Ticker (auto-synced with /blog/feed.xml) ──
+  const tickerA = document.getElementById('ticker-a');
+  const tickerB = document.getElementById('ticker-b');
+  function syncTickerClone() { tickerB.innerHTML = tickerA.innerHTML; }
+  syncTickerClone();
+  (async () => {
+    try {
+      const res = await fetch('/blog/feed.xml');
+      if (!res.ok) return;
+      const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
+      const items = [...xml.querySelectorAll('item')].slice(0, 6);
+      if (!items.length) return;
+      const frag = document.createDocumentFragment();
+      const addSep = () => {
+        const s = document.createElement('span');
+        s.className = 'ticker-sep';
+        s.setAttribute('aria-hidden', 'true');
+        s.textContent = '♦';
+        frag.appendChild(s);
+      };
+      items.forEach((it, idx) => {
+        const title = it.querySelector('title')?.textContent?.trim();
+        const link = it.querySelector('link')?.textContent?.trim();
+        if (!title || !link) return;
+        const a = document.createElement('a');
+        a.className = 'ticker-item';
+        a.href = link.replace(/^https:\/\/lucylu\.org/, '');
+        const tag = document.createElement('span');
+        tag.className = 'ticker-tag';
+        tag.textContent = idx === 0 ? 'New' : 'Post';
+        a.append(tag, ' ', title);
+        frag.appendChild(a);
+        addSep();
+      });
+      for (const [label, handle, url] of [
+        ['X', '@laissez_fairie ↗', 'https://x.com/laissez_fairie'],
+        ['YouTube', '@lucyxlu ↗', 'https://www.youtube.com/@lucyxlu'],
+        ['GitHub', '@lucyellu ↗', 'https://github.com/lucyellu'],
+      ]) {
+        const a = document.createElement('a');
+        a.className = 'ticker-item';
+        a.href = url;
+        const tag = document.createElement('span');
+        tag.className = 'ticker-tag';
+        tag.textContent = label;
+        a.append(tag, ' ', handle);
+        frag.appendChild(a);
+        addSep();
+      }
+      tickerA.replaceChildren(frag);
+      syncTickerClone();
+    } catch {}
+  })();
+
+  // ── Hover Video Previews on Things I've Made ──
+  const canHoverPlay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.app-tile[data-video]').forEach(tile => {
+    const vid = tile.querySelector('video');
+    if (!vid) return;
+    const start = () => {
+      if (!canHoverPlay) return;
+      if (!vid.src) vid.src = tile.dataset.video;
+      vid.play().then(() => tile.classList.add('is-playing')).catch(() => {});
+    };
+    const stop = () => {
+      tile.classList.remove('is-playing');
+      vid.pause();
+    };
+    tile.addEventListener('pointerenter', start);
+    tile.addEventListener('pointerleave', stop);
+    tile.addEventListener('focusin', start);
+    tile.addEventListener('focusout', stop);
+  });
+
+  // ── Left-Hand Side Nav (Active Section Tracking + Mobile Drawer) ──
+  const sideNav = document.getElementById('side-nav');
+  const navBackdrop = document.getElementById('nav-backdrop');
+  const menuToggle = document.getElementById('menu-toggle');
+  const sideClose = document.getElementById('side-close');
+  const navLinks = [...document.querySelectorAll('.side-list a[data-sec]')];
+
+  function setDrawer(open) {
+    sideNav.classList.toggle('is-open', open);
+    navBackdrop.classList.toggle('is-open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+  }
+  menuToggle.addEventListener('click', () => setDrawer(!sideNav.classList.contains('is-open')));
+  sideClose.addEventListener('click', () => { setDrawer(false); menuToggle.focus(); });
+  navBackdrop.addEventListener('click', () => setDrawer(false));
+  navLinks.forEach(a => a.addEventListener('click', () => setDrawer(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sideNav.classList.contains('is-open')) {
+      setDrawer(false);
+      menuToggle.focus();
+    }
+  });
+
+  const sections = ['top', 'research', 'apps', 'writing', 'contact']
+    .map(id => document.getElementById(id)).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const io = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.sec === visible.target.id));
+    }, { rootMargin: '-18% 0px -55% 0px', threshold: [0.1, 0.4, 0.7] });
+    sections.forEach(s => io.observe(s));
+  }
 
   // ── Top-Bar Visitor Local Clock & 3D Glass Weather Module ──
   const CLOUD_PATH = 'M 146.5 293 C 65.644 293 0 227.356 0 146.5 C 0 65.644 65.644 0 146.5 0 C 205.641 0 256.643 35.12 279.772 85.624 C 293.416 79.445 308.559 76 324.5 76 C 384.383 76 433 124.617 433 184.5 C 433 244.383 384.383 293 324.5 293 L 146.5 293 Z';
