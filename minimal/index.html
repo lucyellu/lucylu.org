@@ -112,10 +112,10 @@ a {
   padding: 18px 12px 16px;
   display: flex;
   flex-direction: column;
-  background: color-mix(in srgb, var(--th-bg) 88%, transparent);
+  background: color-mix(in srgb, var(--th-bg) 74%, transparent);
   border-left: 1px solid var(--th-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   transition:
     width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1476,14 +1476,12 @@ footer.contact-card {
   <ul class="side-list">
     <li><a href="#top" data-sec="top" class="is-active" title="Top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8 12 12 8 16 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg><span class="side-label-text">Top</span></a></li>
     <li><a href="#research" data-sec="research" title="Research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span class="side-label-text">Research</span></a></li>
-    <li><a href="#apps" data-sec="apps" title="Things I've Made"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="side-label-text">Made</span></a></li>
-    <li><a href="#writing" data-sec="writing" title="Writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="side-label-text">Writing</span></a></li>
+    <li><a href="#apps" data-sec="apps" title="Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="side-label-text">Apps</span></a></li>
+    <li><a href="#writing" data-sec="writing" title="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span class="side-label-text">Blog</span></a></li>
     <li><a href="#contact" data-sec="contact" title="Elsewhere"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg><span class="side-label-text">Elsewhere</span></a></li>
   </ul>
   <div class="side-sep" aria-hidden="true"></div>
   <ul class="side-ext">
-    <li><a href="/blog/" title="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span class="side-label-text">Blog &#8599;</span></a></li>
-    <li><a href="/apps/" title="All Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span class="side-label-text">All Apps &#8599;</span></a></li>
     <li><a href="/" title="3D Scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span class="side-label-text">3D Scene &#8599;</span></a></li>
   </ul>
   <div class="side-foot">
@@ -2034,8 +2032,8 @@ footer.contact-card {
 
   function updateClock() {
     const now = new Date();
-    const timeStr = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now);
-    const dateStr = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
+    const timeStr = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(now);
+    const dateStr = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
     wxClockEl.textContent = timeStr + ' · ' + dateStr;
   }
 
