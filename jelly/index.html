@@ -1,0 +1,2364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<script>
+try {
+  const saved = localStorage.getItem('jelly-color-scheme');
+  if (saved === 'light' || saved === 'dark') {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch {}
+</script>
+<title>Jelly Cube — Lucy Lu</title>
+<meta name="description" content="A tactile, translucent jelly-candy Rubik's cube digital fidget toy.">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<!--
+  Standalone Jelly Cube digital fidget toy.
+  Raymarched subsurface-scattering Rubik's cube shader inspired by Matthias Hurrle (@atzedent).
+  Self-hosted fonts from /fonts/ with zero external requests.
+-->
+<style>
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light dark;
+  --accent: #ff7a6b;
+  --bg: light-dark(#f8f2ea, #09080c);
+  --ink: light-dark(#1d1614, #f5efe6);
+  --ink-dim: light-dark(rgba(29, 22, 20, 0.68), rgba(245, 239, 230, 0.68));
+  --glass: light-dark(rgba(255, 250, 244, 0.62), rgba(18, 16, 24, 0.54));
+  --glass-strong: light-dark(rgba(255, 250, 244, 0.86), rgba(22, 19, 30, 0.80));
+  --glass-border: light-dark(rgba(29, 22, 20, 0.12), rgba(255, 255, 255, 0.12));
+  --glass-highlight: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+  --shadow: light-dark(0 14px 36px rgba(62, 34, 24, 0.10), 0 18px 46px rgba(0, 0, 0, 0.45));
+  --radius-pill: 999px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease, color 0.35s ease;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+:where(a:any-link, button):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+#stage.dragging { cursor: grabbing; }
+
+.fallback-orb {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 45%);
+}
+
+/* Minimal floating header */
+.top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.top > * { pointer-events: auto; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+.brand:hover { opacity: 1; }
+.brand .mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #e0a48e;
+  color: #41140e;
+  box-shadow: 0 2px 8px rgba(45, 16, 10, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+.brand .mark svg { width: 20px; height: 15px; fill: currentColor; }
+.brand .label { font-weight: 700; }
+
+.spacer { flex: 1; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gummy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+.gummy-btn:hover {
+  background: var(--glass-strong);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border));
+  transform: translateY(-1px);
+}
+.gummy-btn:active { transform: scale(0.96); }
+.gummy-btn .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* Theme toggle icon branching via CSS */
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+@media (prefers-color-scheme: dark) { .theme-toggle .icon-sun { display: inline-flex; } }
+@media (prefers-color-scheme: light) { .theme-toggle .icon-moon { display: inline-flex; } }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-sun { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-moon { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-sun { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-moon { display: inline-flex; }
+
+/* Popovers */
+.color-pop {
+  position: fixed;
+  inset: auto;
+  top: 66px;
+  right: 22px;
+  margin: 0;
+  width: 248px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--ink);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.color-pop:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pop-slider-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.pop-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.color-well {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  cursor: pointer;
+}
+.color-well::-webkit-color-swatch-wrapper { padding: 0; }
+.color-well::-webkit-color-swatch { border: 0; border-radius: 999px; }
+.color-well::-moz-color-swatch { border: 0; border-radius: 999px; }
+.hue-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(90deg, #e86b7a, #f29d5e, #d8d96a, #5cd69a, #63b4f0, #a374f0, #e86b7a);
+  outline: none;
+  cursor: pointer;
+}
+.hue-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.pop-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+.preset-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--glass-border));
+}
+.preset-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.p-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Persistent collapsible Twist Panel (Side panel OR Top shelf) */
+.twist-panel {
+  position: fixed;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.twist-panel[hidden] {
+  display: none;
+}
+
+/* Side panel mode (default: docked on the left) */
+.twist-panel[data-dock="side"] {
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 236px;
+}
+
+/* Top shelf mode (docked horizontally under the top bar) */
+.twist-panel[data-dock="top"] {
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  padding: 10px 14px;
+  gap: 8px;
+}
+.twist-panel[data-dock="top"] .twist-sections {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.twist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.twist-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.mini-btn:hover {
+  color: var(--ink);
+  background: var(--glass-strong);
+}
+
+.twist-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.twist-group { display: flex; flex-direction: column; gap: 5px; }
+.twist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.twist-chip {
+  min-height: 29px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.twist-chip:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.twist-chip:active { transform: scale(0.95); }
+.twist-footer { display: flex; gap: 6px; padding-top: 2px; }
+.twist-footer .preset-chip { flex: 1; justify-content: center; }
+
+body.zen .twist-panel,
+body.zen .cube-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 3D-projected On-Cube slice arrow buttons */
+.cube-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.cube-overlay[hidden] {
+  display: none;
+}
+.cube-arrow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+.cube-arrow:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.cube-arrow:active {
+  filter: brightness(1.15);
+}
+
+@media (max-width: 720px) {
+  .twist-panel[data-dock="side"],
+  .twist-panel[data-dock="top"] {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 14px;
+    width: auto;
+    transform: none;
+  }
+  .twist-panel[data-dock="top"] .twist-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Bottom camera projection mode pill (3D / Iso / Ortho) */
+.view-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: opacity 0.3s ease;
+}
+.view-btn {
+  min-height: 34px;
+  min-width: 64px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.view-btn:hover { color: var(--ink); }
+.view-btn:active { transform: scale(0.95); }
+.view-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Wide intuitive screen-edge camera rotation paddles */
+.edge-nav {
+  position: fixed;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.3s ease, transform 0.15s ease, left 0.25s ease, top 0.25s ease;
+}
+.edge-nav:hover {
+  background: var(--glass-strong);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border));
+}
+.edge-nav.left,
+.edge-nav.right {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 112px;
+  border-radius: 22px;
+}
+.edge-nav.left  { left: 16px; }
+.edge-nav.right { right: 16px; }
+.edge-nav.left:active,
+.edge-nav.right:active { transform: translateY(-50%) scale(0.95); }
+
+.edge-nav.up,
+.edge-nav.down {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 38px;
+  border-radius: 19px;
+}
+.edge-nav.up   { top: 70px; }
+.edge-nav.down { bottom: 92px; }
+.edge-nav.up:active,
+.edge-nav.down:active { transform: translateX(-50%) scale(0.95); }
+
+body.zen .edge-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .edge-nav.left, .edge-nav.right { width: 38px; height: 84px; }
+  .edge-nav.up, .edge-nav.down { width: 96px; height: 34px; }
+}
+
+/* Subtle bottom hint */
+.hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 6;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s ease;
+}
+
+/* Zen / hide UI mode */
+body.zen .top,
+body.zen .view-bar,
+body.zen .hint {
+  opacity: 0;
+  pointer-events: none;
+}
+body.zen .top > * { pointer-events: none; }
+.zen-exit {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 12;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+body.zen .zen-exit {
+  opacity: 0.45;
+  pointer-events: auto;
+}
+body.zen .zen-exit:hover { opacity: 1; }
+
+@media (max-width: 640px) {
+  .top { padding: 14px 14px; }
+  .brand .label { display: none; }
+  .gummy-btn { padding: 7px 11px; font-size: 12px; }
+  .hint { display: none; }
+}
+
+@media (pointer: coarse) {
+  .gummy-btn { min-height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gummy-btn, .top, .hint, html, body { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="fallback-orb" aria-hidden="true"></div>
+<canvas id="stage" aria-label="Interactive 3D jelly Rubik's cube" role="img"></canvas>
+
+<header class="top">
+  <a class="brand" href="../" aria-label="Back to lucylu.org">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="18 18 848 597" aria-hidden="true">
+        <path transform="translate(861,20)" d="M0 0 C2.16 6.35 2.78 12.33 3 19 C-0.35 21.23 -2.9 21.78 -6.81 22.69 C-24.84 27.38 -38.47 37.02 -49 52.38 C-68.2 86.17 -67.15 127.71 -67.15 165.35 C-67.15 168.51 -67.15 171.68 -67.16 174.84 C-67.16 183.39 -67.17 191.94 -67.17 200.49 C-67.17 205.85 -67.17 211.2 -67.17 216.56 C-67.18 235.28 -67.19 253.99 -67.19 272.71 C-67.18 290.1 -67.2 307.49 -67.21 324.88 C-67.22 339.86 -67.23 354.83 -67.23 369.81 C-67.23 378.73 -67.23 387.66 -67.24 396.58 C-67.25 404.98 -67.25 413.39 -67.24 421.79 C-67.24 424.85 -67.25 427.92 -67.25 430.98 C-67.42 520.98 -67.42 520.98 -40 552 C-29.41 562.61 -16.37 567.85 -1.95 571.18 C1 572 1 572 3 574 C2.82 577.05 2.51 580.09 2.12 583.12 C1.92 584.78 1.72 586.43 1.51 588.13 C1.34 589.41 1.17 590.69 1 592 C-3.73 592.95 -5.62 592.9 -10.14 591.93 C-11.36 591.67 -12.58 591.42 -13.83 591.16 C-15.15 590.88 -16.46 590.6 -17.81 590.31 C-28.9 588.07 -39.96 586.15 -51.19 584.75 C-52.36 584.6 -53.53 584.45 -54.73 584.29 C-81.19 581.12 -107.57 580.63 -134.19 580.69 C-135.98 580.69 -137.77 580.69 -139.61 580.69 C-168.2 580.75 -196.51 581.52 -225 584 C-227.67 584.23 -230.34 584.46 -233.01 584.68 C-284.29 589.08 -284.29 589.08 -309.22 592.09 C-315.18 592.78 -321 593.13 -327 593 C-328.31 585.86 -329.24 579.29 -329 572 C-328.2 571.79 -327.39 571.58 -326.56 571.37 C-255.86 552.84 -255.86 552.84 -236.34 521.77 C-217.05 485.5 -216.69 444.13 -216.73 403.98 C-216.72 400.98 -216.72 397.97 -216.71 394.96 C-216.7 386.88 -216.7 378.8 -216.7 370.72 C-216.7 363.94 -216.69 357.16 -216.69 350.39 C-216.68 334.38 -216.68 318.38 -216.68 302.37 C-216.69 285.93 -216.68 269.48 -216.66 253.04 C-216.64 238.85 -216.63 224.67 -216.64 210.48 C-216.64 202.04 -216.64 193.59 -216.62 185.15 C-216.61 177.21 -216.61 169.27 -216.62 161.32 C-216.63 158.43 -216.62 155.54 -216.62 152.64 C-216.52 116.1 -218.07 73.35 -244.68 45.25 C-261.47 28.95 -280.86 25.64 -303.32 25.79 C-336.66 27.03 -365.43 43.36 -388 67.12 C-417.46 100.33 -427.2 145.63 -424.72 188.91 C-422.54 215.22 -414.68 239.65 -406.52 264.57 C-406.12 265.81 -405.72 267.04 -405.31 268.32 C-404.55 270.64 -403.78 272.97 -403.01 275.29 C-395.66 297.69 -392.27 321.24 -402.5 343.31 C-410.23 357.69 -423.25 368.08 -438.8 373.19 C-465.53 379.94 -493.31 377.71 -518 365 C-526.42 359.89 -533.98 353.89 -541 347 C-541.37 346.64 -541.37 346.64 -543.23 344.84 C-574.1 312.93 -578.84 265.9 -578.28 223.85 C-577.01 167.93 -555.13 118.23 -516.94 77.69 C-513.03 74.03 -509.01 70.62 -504.83 67.28 C-503.02 65.82 -501.22 64.33 -499.45 62.82 C-460.51 29.67 -407.94 12.86 -358.19 5.19 C-356.93 4.99 -355.67 4.8 -354.37 4.6 C-333.08 1.51 -311.92 0.62 -290.44 0.69 C-289.17 0.69 -287.9 0.69 -286.59 0.69 C-255.08 0.76 -223.73 2.62 -192.31 4.81 C-132.24 8.99 -74.1 8.84 -14.35 0.38 C-9.53 -0.17 -4.84 -0.13 0 0 Z "/>
+        <path transform="translate(27.48,19.85)" d="M0 0 C5.08 0.14 9.77 0.66 14.77 1.5 C16.52 1.79 18.26 2.08 20.06 2.38 C21.9 2.7 23.74 3.01 25.64 3.33 C29.52 3.98 33.4 4.62 37.28 5.27 C39.19 5.59 41.1 5.91 43.07 6.24 C139.43 22.35 236.01 16.96 332.42 3.62 C333.82 3.43 335.23 3.23 336.68 3.03 C337.89 2.86 339.1 2.69 340.35 2.51 C343.52 2.15 343.52 2.15 348.52 2.15 C352.54 8.18 351.63 16.11 351.52 23.15 C350.49 23.32 349.46 23.49 348.4 23.66 C315.8 29.21 287.8 38.96 263.52 62.15 C262.38 63.18 261.25 64.21 260.08 65.27 C224.12 104.39 212.36 162.39 212.37 214.1 C212.37 215.32 212.36 216.55 212.36 217.81 C212.35 221.87 212.34 225.93 212.34 229.99 C212.33 232.92 212.33 235.85 212.32 238.78 C212.3 248.35 212.29 257.93 212.28 267.51 C212.27 270.81 212.27 274.12 212.27 277.43 C212.25 292.97 212.23 308.5 212.22 324.04 C212.21 341.93 212.19 359.83 212.15 377.73 C212.12 391.59 212.1 405.45 212.1 419.31 C212.1 427.58 212.09 435.85 212.06 444.11 C212.04 451.89 212.04 459.67 212.05 467.45 C212.05 470.29 212.04 473.13 212.03 475.98 C211.92 499.47 212.72 523.08 230.08 540.97 C248.75 557.66 275.51 560.06 299.52 559.15 C324.93 557.28 348.88 549.14 365.98 529.43 C381.15 509.78 389.33 486.72 396.95 463.4 C401.19 450.47 405.54 437.66 410.77 425.09 C411.17 424.11 411.58 423.13 411.99 422.13 C421.66 399.32 436.43 380.58 459.66 370.83 C470.63 366.94 481.7 365.77 493.27 365.83 C494.4 365.84 495.54 365.84 496.7 365.85 C517.88 366.14 536.49 372 552.2 386.74 C567.78 402.92 570.97 424.59 570.73 446.2 C569.58 478.11 554.39 505.21 531.82 527.12 C481.22 573.47 406.82 584.33 340.91 584.25 C339.04 584.25 337.18 584.25 335.26 584.24 C314.05 584.19 292.85 583.72 271.64 583.21 C267.77 583.12 263.89 583.03 260.02 582.95 C229.88 582.26 229.88 582.26 217.18 581.87 C193.78 581.15 170.4 580.93 147 580.91 C142.76 580.9 138.53 580.89 134.3 580.87 C91.62 580.64 49.21 582.4 7.42 591.66 C2.56 592.71 -0.54 593.14 -5.48 592.15 C-5.87 589.19 -6.24 586.23 -6.61 583.27 C-6.82 581.62 -7.03 579.98 -7.24 578.28 C-7.32 576.92 -7.4 575.55 -7.48 574.15 C-4.8 571.46 -2.56 571.35 1.14 570.52 C19.57 565.76 34.37 556.3 44.52 540.15 C63.52 506.06 62.83 464.75 62.77 426.79 C62.78 423.63 62.78 420.47 62.79 417.3 C62.79 408.79 62.79 400.28 62.78 391.77 C62.78 382.82 62.78 373.86 62.79 364.91 C62.79 349.88 62.79 334.85 62.78 319.81 C62.77 302.5 62.77 285.18 62.78 267.87 C62.79 252.93 62.79 238 62.79 223.07 C62.78 214.18 62.78 205.29 62.79 196.4 C62.79 188.03 62.79 179.67 62.78 171.31 C62.78 168.26 62.78 165.21 62.78 162.16 C62.9 69.39 62.9 69.39 31.52 37.02 C21.54 28.56 9.3 24.39 -3.23 21.35 C-4.3 20.95 -5.38 20.56 -6.48 20.15 C-7.58 15.75 -7.24 12.93 -6.61 8.46 C-6.43 7.12 -6.24 5.77 -6.05 4.39 C-5.31 0.17 -5.31 0.17 0 0 Z "/>
+      </svg>
+    </span>
+    <span class="label">Jelly</span>
+  </a>
+
+  <div class="spacer"></div>
+
+  <div class="top-actions">
+    <button type="button" class="gummy-btn" id="btnColor" popovertarget="color-popover" aria-label="Choose jelly colour">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Colour</span>
+    </button>
+    <button type="button" class="gummy-btn" id="btnOnCube" aria-pressed="true" aria-label="Toggle on-cube arrow controls">
+      <span>On-Cube</span>
+    </button>
+    <button type="button" class="gummy-btn" id="btnTwist" aria-expanded="false" aria-controls="twist-panel" aria-label="Toggle twist controls panel">
+      <span>Twist</span>
+    </button>
+    <button type="button" class="gummy-btn" id="btnSound" popovertarget="sound-popover" aria-label="Choose sound effects">
+      <span id="sound-icon" aria-hidden="true">🔊</span>
+      <span id="sound-label">Thocky</span>
+    </button>
+    <button type="button" class="gummy-btn" id="btnPause" aria-pressed="true" aria-label="Resume cube spin">
+      <span id="pause-icon" aria-hidden="true">▶</span>
+      <span id="pause-label">Spin</span>
+    </button>
+    <button type="button" class="gummy-btn theme-toggle" id="btnTheme">
+      <span class="icon-sun">
+        <span aria-hidden="true">☀</span>
+        <span>Light</span>
+        <span class="visually-hidden">Switch to light theme</span>
+      </span>
+      <span class="icon-moon">
+        <span aria-hidden="true">☾</span>
+        <span>Dark</span>
+        <span class="visually-hidden">Switch to dark theme</span>
+      </span>
+    </button>
+    <button type="button" class="gummy-btn" id="btnZen" aria-label="Hide interface for pure visual mode">
+      <span>Hide UI</span>
+    </button>
+  </div>
+</header>
+
+<button type="button" class="gummy-btn zen-exit" id="btnZenExit" aria-label="Show interface">
+  <span>Show UI</span>
+</button>
+
+<div id="color-popover" popover="auto" class="color-pop" aria-label="Jelly colour picker">
+  <div class="pop-row">
+    <label for="jellyColorInput" class="pop-label">Pick a colour</label>
+    <input type="color" id="jellyColorInput" class="color-well" value="#ff7a6b">
+  </div>
+  <div class="pop-row pop-slider-row">
+    <label for="jellyHueSlider" class="pop-label">Hue</label>
+    <input type="range" id="jellyHueSlider" class="hue-slider" min="0" max="2.33" step="0.01" value="0.50">
+  </div>
+  <div class="pop-presets" role="group" aria-label="Colour presets">
+    <button type="button" class="preset-chip" data-preset="original" aria-pressed="true">
+      <span class="p-dot" style="background:linear-gradient(135deg,#ff7666,#ffbb55,#ff5ca8)"></span>Original
+    </button>
+    <button type="button" class="preset-chip" data-preset="mint" aria-pressed="false">
+      <span class="p-dot" style="background:#7d978f"></span>Mint
+    </button>
+    <button type="button" class="preset-chip" data-preset="mango" aria-pressed="false">
+      <span class="p-dot" style="background:#ce9764"></span>Mango
+    </button>
+    <button type="button" class="preset-chip" data-preset="grape" aria-pressed="false">
+      <span class="p-dot" style="background:#8f71c6"></span>Grape
+    </button>
+    <button type="button" class="preset-chip" data-preset="pink" aria-pressed="false">
+      <span class="p-dot" style="background:#e4729f"></span>Pink
+    </button>
+  </div>
+</div>
+
+<div id="sound-popover" popover="auto" class="color-pop" aria-label="Sound effects">
+  <div class="pop-row">
+    <span class="pop-label">Sound Pack</span>
+    <button type="button" class="mini-btn" id="btnMuteToggle" aria-pressed="false">Mute</button>
+  </div>
+  <div class="pop-presets" role="group" aria-label="Sound pack presets">
+    <button type="button" class="preset-chip" data-sfx="mech" aria-pressed="true">Thocky Key</button>
+    <button type="button" class="preset-chip" data-sfx="typewriter" aria-pressed="false">Typewriter</button>
+    <button type="button" class="preset-chip" data-sfx="golf" aria-pressed="false">Golf</button>
+    <button type="button" class="preset-chip" data-sfx="drop" aria-pressed="false">Drop</button>
+    <button type="button" class="preset-chip" data-sfx="bubble" aria-pressed="false">Bubble Wrap</button>
+    <button type="button" class="preset-chip" data-sfx="kalimba" aria-pressed="false">Kalimba</button>
+    <button type="button" class="preset-chip" data-sfx="bamboo" aria-pressed="false">Bamboo</button>
+    <button type="button" class="preset-chip" data-sfx="rain" aria-pressed="false">Raindrop</button>
+    <button type="button" class="preset-chip" data-sfx="jelly" aria-pressed="false">Jelly</button>
+    <button type="button" class="preset-chip" data-sfx="cube" aria-pressed="false">Speedcube</button>
+    <button type="button" class="preset-chip" data-sfx="glass" aria-pressed="false">Glass</button>
+  </div>
+</div>
+
+<aside id="twist-panel" class="twist-panel" data-dock="side" aria-label="Twist cube slices">
+  <div class="twist-head">
+    <span class="pop-label">Twist Slices</span>
+    <div class="twist-head-actions">
+      <button type="button" class="mini-btn" id="btnTwistDock" aria-label="Switch panel between side and top shelf">⬒ Top</button>
+      <button type="button" class="mini-btn" id="btnTwistClose" aria-label="Collapse twist panel">✕</button>
+    </div>
+  </div>
+  <div class="twist-sections">
+    <div class="twist-group">
+      <span class="pop-label">Rows</span>
+      <div class="twist-grid">
+        <button type="button" class="twist-chip" data-axis="0" data-layer="1" data-dir="1">Top ↻</button>
+        <button type="button" class="twist-chip" data-axis="0" data-layer="0" data-dir="1">Mid ↻</button>
+        <button type="button" class="twist-chip" data-axis="0" data-layer="-1" data-dir="1">Bot ↻</button>
+        <button type="button" class="twist-chip" data-axis="0" data-layer="1" data-dir="-1">Top ↺</button>
+        <button type="button" class="twist-chip" data-axis="0" data-layer="0" data-dir="-1">Mid ↺</button>
+        <button type="button" class="twist-chip" data-axis="0" data-layer="-1" data-dir="-1">Bot ↺</button>
+      </div>
+    </div>
+    <div class="twist-group">
+      <span class="pop-label">Columns</span>
+      <div class="twist-grid">
+        <button type="button" class="twist-chip" data-axis="1" data-layer="-1" data-dir="1">Left ↻</button>
+        <button type="button" class="twist-chip" data-axis="1" data-layer="0" data-dir="1">Mid ↻</button>
+        <button type="button" class="twist-chip" data-axis="1" data-layer="1" data-dir="1">Right ↻</button>
+        <button type="button" class="twist-chip" data-axis="1" data-layer="-1" data-dir="-1">Left ↺</button>
+        <button type="button" class="twist-chip" data-axis="1" data-layer="0" data-dir="-1">Mid ↺</button>
+        <button type="button" class="twist-chip" data-axis="1" data-layer="1" data-dir="-1">Right ↺</button>
+      </div>
+    </div>
+    <div class="twist-group">
+      <span class="pop-label">Faces</span>
+      <div class="twist-grid">
+        <button type="button" class="twist-chip" data-axis="2" data-layer="-1" data-dir="1">Front ↻</button>
+        <button type="button" class="twist-chip" data-axis="2" data-layer="0" data-dir="1">Mid ↻</button>
+        <button type="button" class="twist-chip" data-axis="2" data-layer="1" data-dir="1">Back ↻</button>
+        <button type="button" class="twist-chip" data-axis="2" data-layer="-1" data-dir="-1">Front ↺</button>
+        <button type="button" class="twist-chip" data-axis="2" data-layer="0" data-dir="-1">Mid ↺</button>
+        <button type="button" class="twist-chip" data-axis="2" data-layer="1" data-dir="-1">Back ↺</button>
+      </div>
+    </div>
+  </div>
+  <div class="twist-footer">
+    <button type="button" class="preset-chip" id="btnRandomTwist">Random</button>
+    <button type="button" class="preset-chip" id="btnResetCube">Reset</button>
+  </div>
+</aside>
+
+<div id="cube-overlay" class="cube-overlay" aria-label="On-cube slice controls"></div>
+
+<button type="button" class="edge-nav left"  id="edgeLeft"  aria-label="Rotate view 90 degrees left">‹</button>
+<button type="button" class="edge-nav right" id="edgeRight" aria-label="Rotate view 90 degrees right">›</button>
+<button type="button" class="edge-nav up"    id="edgeUp"    aria-label="Tilt view up">⌃</button>
+<button type="button" class="edge-nav down"  id="edgeDown"  aria-label="Tilt view down">⌄</button>
+
+<nav class="view-bar" aria-label="Camera projection">
+  <button type="button" class="view-btn" data-view="3d" aria-pressed="true">3D</button>
+  <button type="button" class="view-btn" data-view="iso" aria-pressed="false">Iso</button>
+  <button type="button" class="view-btn" data-view="ortho" aria-pressed="false">Ortho</button>
+</nav>
+
+<div class="hint">Drag or use edge arrows to turn · Scroll to zoom · Space for random twist · H to hide UI</div>
+
+<script type="x-shader/x-fragment" id="frag-shader">#version 300 es
+precision highp float;
+
+out vec4 O;
+
+uniform float uTime;
+uniform vec2  uResolution;
+uniform vec2  uOffset;
+uniform vec2  uCamRot;
+uniform float uZoom;
+uniform float uOrtho;
+uniform float uHueShift;
+uniform float uHueSpread;
+uniform vec3  uCustomColor;
+uniform float uCustomMix;
+uniform float uTwistAngle;
+uniform int   uTwistAxis;
+uniform float uTwistLayer;
+uniform float uLightMode;
+uniform vec3  uAccentColor;
+uniform float uCubieSeeds[27];
+
+#define FC gl_FragCoord.xy
+#define R  uResolution
+#define N  normalize
+#define S  smoothstep
+#define MN min(R.x, R.y)
+#define NUM 2.4
+#define grid(p) (clamp(round(p / NUM), -1.0, 1.0) * NUM)
+
+mat2 rot(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+vec3 hue(float a) {
+  return 0.6 + 0.4 * sin(2.7 * a + vec3(1.0, 2.0, 2.5));
+}
+
+vec3 shiftHue(vec3 col, float angle) {
+  vec3 k = vec3(0.57735);
+  float c = cos(angle), s = sin(angle);
+  return col * c + cross(k, col) * s + k * dot(k, col) * (1.0 - c);
+}
+
+float noise(vec3 p) {
+  const vec3 s = vec3(7.0, 157.0, 113.0);
+  vec3 ip = floor(p);
+  vec4 h = vec4(0.0, s.yz, s.y + s.z) + dot(ip, s);
+  p -= ip;
+  p = p * p * (3.0 - 2.0 * p);
+  h = mix(fract(sin(h) * 43758.5453), fract(sin(h + s.x) * 43758.5453), p.x);
+  h.xy = mix(h.xz, h.yw, p.y);
+  return mix(h.x, h.y, p.z);
+}
+
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+float box(vec3 p, vec3 s) {
+  p = abs(p) - s;
+  return length(max(p, 0.0)) + min(0.0, max(max(p.x, p.y), p.z)) - 0.06;
+}
+
+bool inSlice(float coord, float layer) {
+  float halfBand = NUM * 0.5;
+  if (layer > 0.5) return coord > halfBand;
+  if (layer < -0.5) return coord < -halfBand;
+  return abs(coord) < halfBand;
+}
+
+// Fully 90°-rotation-symmetric local coordinates (invariant under any cube rotation!)
+vec3 symCoord(vec3 p) {
+  vec3 a = abs(p);
+  float mn = min(a.x, min(a.y, a.z));
+  float mx = max(a.x, max(a.y, a.z));
+  float md = a.x + a.y + a.z - mn - mx;
+  return vec3(mn, md, mx);
+}
+
+vec4 map(vec3 p, out vec3 q) {
+  if (abs(uTwistAngle) > 1e-4) {
+    if (uTwistAxis == 0 && inSlice(p.y, uTwistLayer)) {
+      p.xz *= rot(uTwistAngle);
+    } else if (uTwistAxis == 1 && inSlice(p.x, uTwistLayer)) {
+      p.yz *= rot(uTwistAngle);
+    } else if (uTwistAxis == 2 && inSlice(p.z, uTwistLayer)) {
+      p.xy *= rot(uTwistAngle);
+    }
+  }
+  q = p;
+  vec3 id = clamp(round(p / NUM), -1.0, 1.0);
+  p -= grid(p);
+  vec3 sp = symCoord(p);
+  float d = box(p, vec3(1.0)) * 0.5 - 5.0e-3 * (noise(sp * 24.0) + noise(sp * 48.0));
+  return vec4(d, id);
+}
+
+vec3 calcNorm(vec3 p) {
+  float h = 1.0e-3;
+  vec2 k = vec2(-1.0, 1.0) * 0.5773;
+  vec3 q = p;
+  return N(
+    k.xyy * map(p + k.xyy * h, q).x +
+    k.yxy * map(p + k.yxy * h, q).x +
+    k.yyx * map(p + k.yyx * h, q).x +
+    k.xxx * map(p + k.xxx * h, q).x
+  );
+}
+
+float getsss(vec3 p, vec3 ldir, float dist, float k) {
+  if (dist < 5e-5) return 0.0;
+  float ddist = dist * k;
+  vec3 q = p;
+  return
+    clamp(map(p + ldir * dist, q).x / dist, 0.0, 1.0) +
+    clamp(map(p + ldir * ddist, q).x / ddist, 0.0, 1.0);
+}
+
+vec3 aces(const vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void applyCam(inout vec3 p) {
+  p.yz *= rot(uCamRot.x);
+  p.xz *= rot(uCamRot.y);
+}
+
+void main() {
+  vec2 uv = (FC - 0.5 * R) / MN - uOffset;
+
+  float radial = length(uv);
+  vec3 darkBg  = vec3(0.032, 0.028, 0.044) + uAccentColor * exp(-radial * 2.4) * 0.14;
+  vec3 lightBg = vec3(0.973, 0.949, 0.918) - vec3(0.04, 0.05, 0.06) * clamp(radial * 0.65, 0.0, 1.0)
+                 + uAccentColor * exp(-radial * 2.2) * 0.09;
+  vec3 bg = mix(darkBg, lightBg, uLightMode);
+
+  if (uLightMode > 0.01) {
+    vec2 sh = uv - vec2(0.0, -0.34);
+    float shadow = exp(-dot(sh * vec2(1.4, 3.6), sh * vec2(1.4, 3.6)) * 5.5);
+    bg -= uLightMode * shadow * (vec3(0.11, 0.09, 0.08) - uAccentColor * 0.04);
+  }
+
+  float camDist = max(uZoom, 7.2);
+  float focal   = 1.25 * (camDist / max(uZoom, 0.5));
+  vec3 roPersp = vec3(0.0, 0.0, -camDist);
+  vec3 rdPersp = N(vec3(uv, focal));
+  vec3 roOrtho = vec3(uv * (uZoom / 1.25), -camDist);
+  vec3 rdOrtho = vec3(0.0, 0.0, 1.0);
+  vec3 ro = mix(roPersp, roOrtho, uOrtho);
+  vec3 rd = N(mix(rdPersp, rdOrtho, uOrtho));
+  applyCam(ro);
+  applyCam(rd);
+
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - 46.0;
+  float disc = b * b - c;
+
+  vec3 col = bg;
+
+  if (disc > 0.0) {
+    float tStart = max(0.0, -b - sqrt(disc));
+    float tEnd   = -b + sqrt(disc);
+    vec3 p = ro + rd * tStart;
+    float dd = tStart;
+    bool hit = false;
+    vec3 id = vec3(0.0), q = vec3(0.0);
+
+    for (int i = 0; i < 180; i++) {
+      vec4 d = map(p, q);
+      if (abs(d.x) < 8.0e-4) {
+        hit = true;
+        id = d.yzw;
+        break;
+      }
+      dd += d.x;
+      if (dd > tEnd) break;
+      p = ro + rd * dd;
+    }
+
+    if (hit) {
+      vec3 n = calcNorm(p);
+      vec3 lp = vec3(1.0, 12.0, -14.0);
+      applyCam(lp);
+      vec3 l = N(lp - p);
+
+      vec3 lp2 = vec3(-10.0, -6.0, 8.0);
+      applyCam(lp2);
+      vec3 l2 = N(lp2 - p);
+
+      float dif   = clamp(dot(l, n), 0.0, 1.0);
+      float spec  = pow(clamp(dot(reflect(rd, n), l), 0.0, 1.0), 36.0);
+      float spec2 = pow(clamp(dot(reflect(rd, n), l2), 0.0, 1.0), 20.0);
+
+      float steps = 10.0;
+      float sss = 0.0;
+      float jitter = mix(0.88, 1.0, ign(FC));
+      vec3 ldir = N(lp);
+      for (float i = 0.0; i < 10.0; i += 1.0) {
+        float dist = (i / steps) * jitter;
+        sss += getsss(p, ldir, dist, 12.0);
+      }
+      sss *= 0.215;
+
+      ivec3 cid = clamp(ivec3(round(id)) + 1, 0, 2);
+      int cIdx = cid.x * 9 + cid.y * 3 + cid.z;
+      float f = uCubieSeeds[cIdx];
+      vec3 spLocal = symCoord(q - grid(q));
+      float swirl = 0.065 * noise(spLocal * (2.2 - f) + f * 7.3);
+      vec3 baseMat = hue(uHueShift + f * uHueSpread + swirl);
+      vec3 customMat = clamp(shiftHue(uCustomColor, (f - 0.5) * 0.72 + swirl * 2.2) * (0.88 + 0.24 * f), 0.08, 1.0);
+      vec3 mat = mix(baseMat, customMat, uCustomMix);
+
+      vec3 jelly = vec3(0.0);
+      jelly += sss * mat;
+      jelly += 0.10 * mat + 0.02 * dif * mat;
+      jelly += spec * 0.50 * mat + spec * 0.75;
+      jelly += spec2 * 0.10 * mat;
+      jelly = tanh(jelly * jelly * jelly);
+      jelly = sqrt(max(jelly, 0.0));
+      jelly = aces(jelly);
+      jelly = S(0.0, 1.0, jelly);
+
+      if (uLightMode > 0.01) {
+        jelly = mix(jelly, mix(jelly, mat * 0.85 + 0.20, 0.16), uLightMode);
+      }
+      col = jelly;
+    }
+  }
+
+  O = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas         = document.getElementById('stage');
+  const btnSound       = document.getElementById('btnSound');
+  const soundIcon      = document.getElementById('sound-icon');
+  const soundLabel     = document.getElementById('sound-label');
+  const btnMuteToggle  = document.getElementById('btnMuteToggle');
+  const sfxBtns        = [...document.querySelectorAll('.preset-chip[data-sfx]')];
+  const btnPause       = document.getElementById('btnPause');
+  const pauseIcon      = document.getElementById('pause-icon');
+  const pauseLabel     = document.getElementById('pause-label');
+  const btnOnCube      = document.getElementById('btnOnCube');
+  const cubeOverlay    = document.getElementById('cube-overlay');
+  const viewBtns       = [...document.querySelectorAll('.view-btn')];
+  const edgeLeft       = document.getElementById('edgeLeft');
+  const edgeRight      = document.getElementById('edgeRight');
+  const edgeUp         = document.getElementById('edgeUp');
+  const edgeDown       = document.getElementById('edgeDown');
+  const btnTwist       = document.getElementById('btnTwist');
+  const twistPanel     = document.getElementById('twist-panel');
+  const btnTwistDock   = document.getElementById('btnTwistDock');
+  const btnTwistClose  = document.getElementById('btnTwistClose');
+  const btnRandomTwist = document.getElementById('btnRandomTwist');
+  const btnResetCube   = document.getElementById('btnResetCube');
+  const btnTheme       = document.getElementById('btnTheme');
+  const btnZen         = document.getElementById('btnZen');
+  const btnZenExit     = document.getElementById('btnZenExit');
+  const colorInput     = document.getElementById('jellyColorInput');
+  const hueSlider      = document.getElementById('jellyHueSlider');
+  const presetBtns     = [...document.querySelectorAll('.preset-chip[data-preset]')];
+  const twistBtns      = [...document.querySelectorAll('.twist-chip')];
+  const schemeMeta     = document.querySelector('meta[name="color-scheme"]');
+
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const darkSchemeQuery    = window.matchMedia('(prefers-color-scheme: dark)');
+
+  // ── Color scheme toggle ──
+  function getRenderedScheme() {
+    const content = schemeMeta.content;
+    if (content === 'light' || content === 'dark') return content;
+    return darkSchemeQuery.matches ? 'dark' : 'light';
+  }
+  function applyStoredScheme(val) {
+    schemeMeta.content = (val === 'light' || val === 'dark') ? val : 'light dark';
+  }
+  btnTheme.addEventListener('click', () => {
+    const current = getRenderedScheme();
+    const target = current === 'dark' ? 'light' : 'dark';
+    const system = darkSchemeQuery.matches ? 'dark' : 'light';
+    try {
+      if (target === system) {
+        localStorage.removeItem('jelly-color-scheme');
+        applyStoredScheme(null);
+      } else {
+        localStorage.setItem('jelly-color-scheme', target);
+        applyStoredScheme(target);
+      }
+    } catch {
+      applyStoredScheme(target);
+    }
+    SFX.playSoftTap(target === 'light');
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'jelly-color-scheme') applyStoredScheme(e.newValue);
+  });
+
+  // ── 5-Pack Tactile ASMR Web Audio SFX engine (100% synthesized, zero external files) ──
+  const SFX = (() => {
+    const PACK_LABELS = {
+      mech: 'Thocky',
+      typewriter: 'Typewriter',
+      golf: 'Golf',
+      drop: 'Drop',
+      bubble: 'Bubble Wrap',
+      kalimba: 'Kalimba',
+      bamboo: 'Bamboo',
+      rain: 'Raindrop',
+      jelly: 'Jelly',
+      cube: 'Speedcube',
+      glass: 'Glass'
+    };
+
+    const KALIMBA_SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    let kalimbaStep = 0;
+
+    // Real trimmed golf recordings (loaded lazily into Web Audio buffers for zero-latency playback)
+    const GOLF_HIT_URLS = [
+      './audio/golf/hit-1.wav', './audio/golf/hit-2.wav',
+      './audio/golf/hit-3.wav', './audio/golf/hit-4.wav',
+      './audio/golf/hit-5.wav', './audio/golf/hit-6.wav',
+      './audio/golf/hit-7.wav', './audio/golf/hit-8.wav'
+    ];
+    const GOLF_SWING_URL = './audio/golf/swing.wav';
+    let golfHits = [];
+    let golfSwing = null;
+    let golfLoading = false;
+    let lastGolfIdx = -1;
+
+    function loadGolfSamples(c) {
+      if (golfLoading || !c) return;
+      golfLoading = true;
+      GOLF_HIT_URLS.forEach((url) => {
+        fetch(url)
+          .then((r) => r.ok ? r.arrayBuffer() : null)
+          .then((buf) => buf ? c.decodeAudioData(buf) : null)
+          .then((decoded) => { if (decoded) golfHits.push(decoded); })
+          .catch(() => {});
+      });
+      fetch(GOLF_SWING_URL)
+        .then((r) => r.ok ? r.arrayBuffer() : null)
+        .then((buf) => buf ? c.decodeAudioData(buf) : null)
+        .then((decoded) => { if (decoded) golfSwing = decoded; })
+        .catch(() => {});
+    }
+
+    function playBuffer(c, buffer, gainVal = 0.72, rate = 1.0, delay = 0) {
+      if (!c || !buffer) return false;
+      const src = c.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.setValueAtTime(rate, c.currentTime + delay);
+      const g = c.createGain();
+      g.gain.setValueAtTime(gainVal, c.currentTime + delay);
+      src.connect(g).connect(c.destination);
+      src.start(c.currentTime + delay);
+      return true;
+    }
+
+    function pickGolfHit() {
+      if (!golfHits.length) return null;
+      let i = Math.floor(Math.random() * golfHits.length);
+      if (golfHits.length > 1 && i === lastGolfIdx) i = (i + 1) % golfHits.length;
+      lastGolfIdx = i;
+      return golfHits[i];
+    }
+
+    let ctx = null;
+    let pinkBuf = null;
+    let whiteBuf = null;
+    let enabled = true;
+    let pack = 'mech';
+
+    try {
+      if (localStorage.getItem('jelly-sound') === 'off') enabled = false;
+      const savedPack = localStorage.getItem('jelly-sfx-pack');
+      if (savedPack && PACK_LABELS[savedPack]) pack = savedPack;
+    } catch {}
+
+    function syncUI() {
+      soundIcon.textContent = enabled ? '🔊' : '🔇';
+      soundLabel.textContent = enabled ? PACK_LABELS[pack] : 'Muted';
+      btnMuteToggle.textContent = enabled ? 'Mute' : 'Unmute';
+      btnMuteToggle.setAttribute('aria-pressed', enabled ? 'false' : 'true');
+      sfxBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.sfx === pack ? 'true' : 'false'));
+    }
+    syncUI();
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const len = ctx.sampleRate;
+        pinkBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        whiteBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const pd = pinkBuf.getChannelData(0);
+        const wd = whiteBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          wd[i] = w;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          pd[i] = (b0 + b1 + b2 + w * 0.015) * 1.4;
+        }
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (pack === 'golf' && !golfLoading) loadGolfSamples(ctx);
+      return ctx;
+    }
+
+    function jitter(base, spread = 0.07) {
+      return base * (1 + (Math.random() * 2 - 1) * spread);
+    }
+
+    // Helper: short filtered noise burst
+    function noiseBurst(c, buf, now, dur, freq, q, gainPeak, type = 'bandpass', freqEnd = null) {
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const flt = c.createBiquadFilter();
+      flt.type = type;
+      flt.Q.setValueAtTime(q, now);
+      flt.frequency.setValueAtTime(freq, now);
+      if (freqEnd) flt.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.006, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(flt).connect(g).connect(c.destination);
+      src.start(now, Math.random() * 0.5, dur + 0.02);
+    }
+
+    // Helper: pitched percussive tone
+    function tone(c, now, dur, f0, f1, gainPeak, wave = 'sine', delay = 0) {
+      const t = now + delay;
+      const osc = c.createOscillator();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.85);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainPeak, t + Math.min(0.005, dur * 0.18));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(c.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.015);
+    }
+
+    // Helper: wobbly gelatinous oscillator with decaying pitch & filter LFO ("boing-wub-wub")
+    function wobbleTone(c, now, dur, f0, f1, gainPeak, lfoHz = 13, lfoDepth = 42) {
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f0, now);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.75);
+
+      const lfo = c.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(lfoHz, now);
+      const lfoGain = c.createGain();
+      lfoGain.gain.setValueAtTime(lfoDepth, now);
+      lfoGain.gain.exponentialRampToValueAtTime(1.5, now + dur);
+      lfo.connect(lfoGain).connect(osc.frequency);
+
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.Q.setValueAtTime(5.0, now);
+      lp.frequency.setValueAtTime(f0 * 2.8, now);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(220, (f1 || f0) * 1.8), now + dur);
+
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(lp).connect(g).connect(c.destination);
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + dur + 0.02);
+      lfo.stop(now + dur + 0.02);
+    }
+
+    function playTwistStart(dir = 1, axis = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const axPitch = [0.94, 1.0, 1.08][axis] || 1.0;
+
+      if (pack === 'mech') {
+        // Lubed PBT mechanical keyboard keystroke: crisp tactile bump + deep hollow thock
+        noiseBurst(c, whiteBuf, now, 0.022, jitter(2600 * axPitch), 2.8, 0.14);
+        tone(c, now, 0.068, jitter(215 * axPitch), 96, 0.20, 'triangle');
+        tone(c, now, 0.032, jitter(620 * axPitch), 290, 0.07, 'sine', 0.003);
+      } else if (pack === 'typewriter') {
+        // Vintage mechanical typewriter hammer strike + crisp metallic clack
+        noiseBurst(c, whiteBuf, now, 0.028, jitter(3800 * axPitch), 1.8, 0.19, 'highpass');
+        noiseBurst(c, pinkBuf, now, 0.045, jitter(1400 * axPitch), 3.2, 0.15);
+        tone(c, now, 0.042, jitter(310 * axPitch), 125, 0.16, 'square');
+      } else if (pack === 'golf') {
+        // Real trimmed golf ball whack samples (consistent across single/double/triple clicks)
+        const hitBuf = pickGolfHit();
+        if (!playBuffer(c, hitBuf, 0.78, jitter(axPitch, 0.04))) {
+          noiseBurst(c, whiteBuf, now, 0.022, jitter(3600 * axPitch), 1.7, 0.22);
+          tone(c, now, 0.055, jitter(340 * axPitch), 120, 0.20, 'triangle');
+        }
+      } else if (pack === 'drop') {
+        // Synthesized crisp clubhead ping + whoosh ("Drop")
+        noiseBurst(c, pinkBuf, now, 0.045, 520, 2.0, 0.09, 'bandpass', 1500);
+        const hit = now + 0.022;
+        noiseBurst(c, whiteBuf, hit, 0.022, jitter(3600 * axPitch), 1.7, 0.24, 'bandpass');
+        tone(c, hit, 0.055, jitter(340 * axPitch), 120, 0.22, 'triangle');
+        const ping = jitter(1040 * axPitch, 0.05);
+        tone(c, hit, 0.16, ping, ping * 0.99, 0.10, 'sine');
+        tone(c, hit, 0.09, ping * 2.18, ping * 2.15, 0.055, 'sine');
+      } else if (pack === 'bubble') {
+        // Crisp bubble-wrap air pop!
+        noiseBurst(c, whiteBuf, now, 0.024, jitter(1800 * axPitch), 1.6, 0.22);
+        tone(c, now, 0.055, jitter(460 * axPitch), 140, 0.24, 'sine');
+      } else if (pack === 'kalimba') {
+        // Warm thumb-piano pentatonic pluck
+        const note = KALIMBA_SCALE[kalimbaStep % KALIMBA_SCALE.length];
+        kalimbaStep++;
+        tone(c, now, 0.42, note, note * 0.998, 0.14, 'sine');
+        tone(c, now, 0.18, note * 2.0, note * 1.995, 0.05, 'triangle');
+        noiseBurst(c, pinkBuf, now, 0.015, 2200, 3.0, 0.06);
+      } else if (pack === 'bamboo') {
+        // Hollow wooden bamboo tok
+        const f = jitter(340 * axPitch, 0.05);
+        tone(c, now, 0.11, f, f * 0.72, 0.20, 'sine');
+        tone(c, now, 0.06, f * 2.75, f * 2.4, 0.06, 'triangle');
+        noiseBurst(c, pinkBuf, now, 0.022, 1100 * axPitch, 4.5, 0.11);
+      } else if (pack === 'rain') {
+        // Resonant water droplet plip
+        const f = jitter(520 * axPitch, 0.12);
+        tone(c, now, 0.12, f, f * 1.85, 0.13, 'sine');
+        noiseBurst(c, pinkBuf, now + 0.01, 0.07, 1600, 2.5, 0.05, 'bandpass', 900);
+      } else if (pack === 'cube') {
+        // Magnetic speedcube plastic slide
+        noiseBurst(c, pinkBuf, now, 0.15, jitter(1150 * axPitch), 4.0, 0.13, 'bandpass', dir > 0 ? 1750 : 880);
+        tone(c, now, 0.045, jitter(280 * axPitch), 185, 0.08, 'triangle');
+      } else if (pack === 'glass') {
+        // Translucent glass marble clink
+        const f = jitter(1120 * axPitch, 0.08);
+        tone(c, now, 0.14, f, f * 0.99, 0.085, 'sine');
+        tone(c, now, 0.09, f * 2.41, f * 2.38, 0.04, 'sine');
+        noiseBurst(c, whiteBuf, now, 0.012, 4600, 3.0, 0.08);
+      } else {
+        // Extra squishy & wobbly gelatin slide!
+        const dur = 0.34;
+        noiseBurst(c, pinkBuf, now, dur, dir > 0 ? 280 : 540, 8.5, 0.20, 'bandpass', dir > 0 ? 960 : 260);
+        noiseBurst(c, whiteBuf, now + 0.015, dur * 0.75, dir > 0 ? 1150 : 720, 7.0, 0.075, 'bandpass', dir > 0 ? 440 : 1280);
+        const base = jitter((dir > 0 ? 165 : 205) * axPitch);
+        wobbleTone(c, now, dur, base, base * (dir > 0 ? 1.45 : 0.82), 0.16, jitter(13.5, 0.1), 46);
+      }
+    }
+
+    function playTwistLock(axis = 0, fast = false) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const axPitch = [0.96, 1.0, 1.06][axis] || 1.0;
+
+      if (pack === 'mech') {
+        // Keycap upstroke return click (lighter, higher)
+        noiseBurst(c, whiteBuf, now, 0.016, jitter(3100 * axPitch), 3.4, 0.09);
+        tone(c, now, 0.045, jitter(290 * axPitch), 155, 0.11, 'sine');
+      } else if (pack === 'typewriter') {
+        // Crisp escapement advance tick
+        noiseBurst(c, whiteBuf, now, 0.018, jitter(4200 * axPitch), 2.5, 0.12);
+        tone(c, now, 0.03, jitter(780 * axPitch), 420, 0.06, 'triangle');
+      } else if (pack === 'golf') {
+        // Soft subtle putt settle tap
+        const hitBuf = pickGolfHit();
+        if (!playBuffer(c, hitBuf, 0.24, jitter(1.22 * axPitch, 0.05))) {
+          tone(c, now, 0.045, jitter(480 * axPitch), 240, 0.09, 'triangle');
+        }
+      } else if (pack === 'drop') {
+        // Crisp hollow cup rattle (tock-klunk!)
+        noiseBurst(c, whiteBuf, now, 0.015, jitter(2200 * axPitch), 3.0, 0.11);
+        tone(c, now, 0.048, jitter(540 * axPitch), 270, 0.13, 'triangle');
+        tone(c, now, 0.062, jitter(390 * axPitch), 185, 0.12, 'sine', 0.036);
+      } else if (pack === 'bubble') {
+        // Softer secondary micro-pop
+        noiseBurst(c, whiteBuf, now, 0.016, jitter(2400 * axPitch), 2.2, 0.12);
+        tone(c, now, 0.04, jitter(580 * axPitch), 220, 0.13, 'sine');
+      } else if (pack === 'kalimba') {
+        // Gentle harmonic fifth settle
+        const note = KALIMBA_SCALE[(kalimbaStep + 2) % KALIMBA_SCALE.length] * 1.5;
+        tone(c, now, 0.28, note, note * 0.998, 0.065, 'sine');
+      } else if (pack === 'bamboo') {
+        // Higher hollow bamboo reply tok
+        const f = jitter(460 * axPitch, 0.05);
+        tone(c, now, 0.09, f, f * 0.78, 0.14, 'sine');
+        noiseBurst(c, pinkBuf, now, 0.016, 1500 * axPitch, 5.0, 0.08);
+      } else if (pack === 'rain') {
+        // Tiny water ripple overtone
+        const f = jitter(760 * axPitch, 0.1);
+        tone(c, now, 0.10, f, f * 1.55, 0.08, 'sine');
+      } else if (pack === 'cube') {
+        // Snappy neodymium magnet alignment click
+        noiseBurst(c, whiteBuf, now, 0.014, jitter(2900 * axPitch), 4.2, 0.14);
+        tone(c, now, 0.04, jitter(380 * axPitch), 170, 0.14, 'triangle');
+      } else if (pack === 'glass') {
+        // Soft crystal settle ping
+        const f = jitter(1480 * axPitch, 0.08);
+        tone(c, now, 0.18, f, f * 0.995, 0.06, 'sine');
+        tone(c, now, 0.11, f * 1.5, f * 1.49, 0.028, 'sine');
+      } else {
+        // Plump wobbly jelly bloop + jiggle settle!
+        noiseBurst(c, pinkBuf, now, 0.09, 680 * axPitch, 7.5, 0.13, 'bandpass', 260);
+        wobbleTone(c, now, 0.28, jitter(225 * axPitch), jitter(145 * axPitch), 0.19, jitter(15.0, 0.08), 52);
+        // Wet little bubble pop on top
+        tone(c, now, 0.09, jitter(390 * axPitch), jitter(760 * axPitch), 0.075, 'sine', 0.012);
+      }
+    }
+
+    function playDrop(pitchMult = 1) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      if (pack === 'golf') {
+        const hitBuf = pickGolfHit();
+        if (!playBuffer(c, hitBuf, 0.45, Math.max(0.75, Math.min(1.4, pitchMult)))) {
+          tone(c, now, 0.05, 360 * pitchMult, 160 * pitchMult, 0.14, 'triangle');
+        }
+      } else if (pack === 'drop') {
+        // Crisp iron chip / putter tap
+        noiseBurst(c, whiteBuf, now, 0.016, 3100 * pitchMult, 2.2, 0.15);
+        tone(c, now, 0.05, 360 * pitchMult, 160 * pitchMult, 0.16, 'triangle');
+        tone(c, now, 0.11, 1180 * pitchMult, 1160 * pitchMult, 0.05, 'sine');
+      } else if (pack === 'mech' || pack === 'typewriter') {
+        noiseBurst(c, whiteBuf, now, 0.018, 2800 * pitchMult, 3.0, 0.11);
+        tone(c, now, 0.055, 240 * pitchMult, 130 * pitchMult, 0.14, 'triangle');
+      } else if (pack === 'glass') {
+        tone(c, now, 0.16, 980 * pitchMult, 970 * pitchMult, 0.075, 'sine');
+        tone(c, now, 0.09, 1960 * pitchMult, 1940 * pitchMult, 0.03, 'sine');
+      } else {
+        // Squishy wobbly jelly drop
+        const f0 = 290 * pitchMult;
+        wobbleTone(c, now, 0.22, f0, f0 * 1.48, 0.13, 14, 38);
+        noiseBurst(c, pinkBuf, now, 0.06, 560 * pitchMult, 7.0, 0.08, 'bandpass', 980 * pitchMult);
+      }
+    }
+
+    function playSoftTap(bright = false) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      if (pack === 'golf') {
+        const hitBuf = pickGolfHit();
+        if (!playBuffer(c, hitBuf, 0.30, bright ? 1.18 : 0.94)) {
+          tone(c, now, 0.045, bright ? 380 : 300, 160, 0.10, 'triangle');
+        }
+      } else if (pack === 'drop') {
+        const m = bright ? 1.12 : 0.92;
+        noiseBurst(c, whiteBuf, now, 0.014, 3000 * m, 2.4, 0.11);
+        tone(c, now, 0.045, 340 * m, 160 * m, 0.11, 'triangle');
+      } else if (pack === 'mech' || pack === 'typewriter') {
+        noiseBurst(c, whiteBuf, now, 0.014, bright ? 3200 : 2200, 3.0, 0.08);
+        tone(c, now, 0.04, bright ? 280 : 210, bright ? 150 : 115, 0.09, 'triangle');
+      } else {
+        tone(c, now, 0.06, bright ? 520 : 340, bright ? 380 : 210, 0.065, 'sine');
+      }
+    }
+
+    function playReset() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      if (pack === 'golf') {
+        // Metallic swing + clean drive hit!
+        if (golfSwing) playBuffer(c, golfSwing, 0.65, 1.0);
+        const hitBuf = pickGolfHit();
+        if (hitBuf) playBuffer(c, hitBuf, 0.72, 1.05, 0.14);
+      } else if (pack === 'drop') {
+        // Hole-in-one cup rattle!
+        [0, 0.055, 0.115].forEach((d, i) => {
+          const f = [640, 480, 340][i];
+          noiseBurst(c, whiteBuf, now + d, 0.016, 2400 - i * 350, 3.0, 0.11);
+          tone(c, now + d, 0.06, f, f * 0.55, 0.14, 'triangle');
+        });
+      } else if (pack === 'typewriter') {
+        // Classic typewriter carriage-return bell ding!
+        tone(c, now, 0.55, 1980, 1975, 0.11, 'sine');
+        tone(c, now, 0.35, 3960, 3950, 0.045, 'sine');
+        noiseBurst(c, pinkBuf, now + 0.04, 0.14, 1600, 2.5, 0.10, 'bandpass', 900);
+      } else {
+        [0.88, 1.06, 1.26].forEach((m, i) => setTimeout(() => playDrop(m), i * 60));
+      }
+    }
+
+    btnMuteToggle.addEventListener('click', () => {
+      enabled = !enabled;
+      syncUI();
+      try { localStorage.setItem('jelly-sound', enabled ? 'on' : 'off'); } catch {}
+      if (enabled) playDrop(1.1);
+    });
+
+    sfxBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pack = btn.dataset.sfx;
+        enabled = true;
+        syncUI();
+        try {
+          localStorage.setItem('jelly-sfx-pack', pack);
+          localStorage.setItem('jelly-sound', 'on');
+        } catch {}
+        const c = ensureCtx();
+        if (pack === 'golf' && c && !golfHits.length) {
+          setTimeout(() => playTwistStart(1, 1, false), 180);
+        } else {
+          playTwistStart(1, 1, false);
+        }
+      });
+    });
+
+    return { playTwistStart, playTwistLock, playDrop, playSoftTap, playReset };
+  })();
+
+  // ── On-Cube 3D-projected arrow controls toggle ──
+  let onCubeEnabled = true;
+  function setOnCube(enabled) {
+    onCubeEnabled = enabled;
+    cubeOverlay.hidden = !enabled;
+    btnOnCube.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    try { localStorage.setItem('jelly-on-cube', enabled ? '1' : '0'); } catch {}
+  }
+  try {
+    setOnCube(localStorage.getItem('jelly-on-cube') !== '0');
+  } catch {}
+  btnOnCube.addEventListener('click', () => {
+    setOnCube(!onCubeEnabled);
+    SFX.playSoftTap(onCubeEnabled);
+  });
+
+  // 12 floating arrow buttons positioned around the currently front-facing cube face
+  // 0..2: right-edge row twists (layer +1, 0, -1)
+  // 3..5: left-edge row twists  (layer +1, 0, -1)
+  // 6..8: top-edge col twists   (layer -1, 0, +1)
+  // 9..11: bot-edge col twists  (layer -1, 0, +1)
+  const onCubeButtons = [];
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cube-arrow';
+    b.addEventListener('click', () => {
+      triggerTwist(Number(b.dataset.axis), Number(b.dataset.layer), Number(b.dataset.dir));
+    });
+    b.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      snapOrthoToSlice(Number(b.dataset.axis), Number(b.dataset.layer));
+    });
+    cubeOverlay.appendChild(b);
+    onCubeButtons.push(b);
+  }
+
+  // Exact world -> camera view-space transform matching GLSL applyCam() inverse
+  function worldToView(x, y, z, pitch, yaw) {
+    const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+    const x1 = cy * x - sy * z;
+    const z1 = sy * x + cy * z;
+    const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+    const y2 = cp * y - sp * z1;
+    const z2 = sp * y + cp * z1;
+    return [x1, y2, z2];
+  }
+
+  // 6 cube face frames: normal n, screen-aligned right axis u, up axis v,
+  // plus which (axis, layer, dir) rotates rows (along u) and cols (along v).
+  const CUBE_FACES = [
+    { n: [0, 0, -1], u: [1, 0, 0],  v: [0, 1, 0],  rowAxis: 0, rowSign: 1,  colAxis: 1, colSign: -1 }, // Front (-Z)
+    { n: [0, 0, 1],  u: [-1, 0, 0], v: [0, 1, 0],  rowAxis: 0, rowSign: -1, colAxis: 1, colSign: 1  }, // Back (+Z)
+    { n: [1, 0, 0],  u: [0, 0, 1],  v: [0, 1, 0],  rowAxis: 0, rowSign: 1,  colAxis: 2, colSign: 1  }, // Right (+X)
+    { n: [-1, 0, 0], u: [0, 0, -1], v: [0, 1, 0],  rowAxis: 0, rowSign: -1, colAxis: 2, colSign: -1 }, // Left (-X)
+    { n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, 1],  rowAxis: 2, rowSign: 1,  colAxis: 1, colSign: 1  }, // Top (+Y)
+    { n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, -1], rowAxis: 2, rowSign: -1, colAxis: 1, colSign: -1 }  // Bottom (-Y)
+  ];
+
+  function updateOnCubeButtons(W, H, MN, finalZoom) {
+    if (!onCubeEnabled || document.body.classList.contains('zen')) return;
+
+    // Pick whichever face normal points closest toward the camera (-Z in view space)
+    let bestFace = CUBE_FACES[0];
+    let bestDot = Infinity;
+    for (const f of CUBE_FACES) {
+      const vn = worldToView(f.n[0], f.n[1], f.n[2], state.pitch, state.yaw);
+      if (vn[2] < bestDot) {
+        bestDot = vn[2];
+        bestFace = f;
+      }
+    }
+
+    const camDist = Math.max(finalZoom, 7.2);
+    const focal = 1.25 * (camDist / Math.max(finalZoom, 0.5));
+    const faceD = 3.55;
+    const edgeD = 4.35;
+    const step = 2.4;
+
+    function project(wx, wy, wz) {
+      const [vx, vy, vz] = worldToView(wx, wy, wz, state.pitch, state.yaw);
+      const dz = Math.max(0.5, vz + camDist);
+      const uvPx = vx * (focal / dz);
+      const uvPy = vy * (focal / dz);
+      const uvOx = vx * (1.25 / finalZoom);
+      const uvOy = vy * (1.25 / finalZoom);
+      const uvx = uvPx + (uvOx - uvPx) * state.ortho;
+      const uvy = uvPy + (uvOy - uvPy) * state.ortho;
+      return [
+        W * 0.5 + (uvx + state.offsetX) * MN,
+        H * 0.5 - (uvy + state.offsetY) * MN
+      ];
+    }
+
+    // Orient arrow glyphs by actual 2D screen direction of u and v!
+    const pCenter = project(bestFace.n[0] * faceD, bestFace.n[1] * faceD, bestFace.n[2] * faceD);
+    const pU = project(bestFace.n[0] * faceD + bestFace.u[0], bestFace.n[1] * faceD + bestFace.u[1], bestFace.n[2] * faceD + bestFace.u[2]);
+    const pV = project(bestFace.n[0] * faceD + bestFace.v[0], bestFace.n[1] * faceD + bestFace.v[1], bestFace.n[2] * faceD + bestFace.v[2]);
+    const uAng = Math.atan2(pU[1] - pCenter[1], pU[0] - pCenter[0]);
+    const vAng = Math.atan2(pV[1] - pCenter[1], pV[0] - pCenter[0]);
+
+    function placeBtn(idx, wx, wy, wz, axis, layer, dir, angleRad, label) {
+      const [sx, sy] = project(wx, wy, wz);
+      const b = onCubeButtons[idx];
+      const visible = sx > 16 && sx < W - 16 && sy > 56 && sy < H - 92;
+      b.style.opacity = visible ? '1' : '0';
+      b.style.pointerEvents = visible ? 'auto' : 'none';
+      b.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${angleRad.toFixed(3)}rad)`;
+      b.textContent = '›';
+      b.dataset.axis = String(axis);
+      b.dataset.layer = String(layer);
+      b.dataset.dir = String(dir);
+      b.setAttribute('aria-label', label);
+    }
+
+    const { n, u, v, rowAxis, rowSign, colAxis, colSign } = bestFace;
+    const axisToCoord = [1, 0, 2]; // axis 0=Y(1), 1=X(0), 2=Z(2)
+    const layers = [1, 0, -1];
+    // Right & Left edges (twist rows along ±u)
+    layers.forEach((L, i) => {
+      const rowL = L * (v[axisToCoord[rowAxis]] || 1);
+      // +u edge
+      placeBtn(
+        i,
+        n[0] * faceD + u[0] * edgeD + v[0] * (L * step),
+        n[1] * faceD + u[1] * edgeD + v[1] * (L * step),
+        n[2] * faceD + u[2] * edgeD + v[2] * (L * step),
+        rowAxis, rowL, -1 * rowSign, uAng, `Twist row ${i + 1} right`
+      );
+      // -u edge
+      placeBtn(
+        3 + i,
+        n[0] * faceD - u[0] * edgeD + v[0] * (L * step),
+        n[1] * faceD - u[1] * edgeD + v[1] * (L * step),
+        n[2] * faceD - u[2] * edgeD + v[2] * (L * step),
+        rowAxis, rowL, 1 * rowSign, uAng + Math.PI, `Twist row ${i + 1} left`
+      );
+    });
+
+    // Top & Bottom edges (twist columns along ±v)
+    [-1, 0, 1].forEach((L, i) => {
+      const colL = L * (u[axisToCoord[colAxis]] || 1);
+      // +v edge
+      placeBtn(
+        6 + i,
+        n[0] * faceD + u[0] * (L * step) + v[0] * edgeD,
+        n[1] * faceD + u[1] * (L * step) + v[1] * edgeD,
+        n[2] * faceD + u[2] * (L * step) + v[2] * edgeD,
+        colAxis, colL, 1 * colSign, vAng, `Twist column ${i + 1} up`
+      );
+      // -v edge
+      placeBtn(
+        9 + i,
+        n[0] * faceD + u[0] * (L * step) - v[0] * edgeD,
+        n[1] * faceD + u[1] * (L * step) - v[1] * edgeD,
+        n[2] * faceD + u[2] * (L * step) - v[2] * edgeD,
+        colAxis, colL, -1 * colSign, vAng + Math.PI, `Twist column ${i + 1} down`
+      );
+    });
+  }
+
+  // ── Collapsible Side / Top Twist Panel ──
+  function setTwistOpen(open) {
+    twistPanel.hidden = !open;
+    btnTwist.setAttribute('aria-expanded', open ? 'true' : 'false');
+    try { localStorage.setItem('jelly-twist-open', open ? '1' : '0'); } catch {}
+  }
+  function setTwistDock(dock) {
+    const mode = dock === 'top' ? 'top' : 'side';
+    twistPanel.dataset.dock = mode;
+    btnTwistDock.textContent = mode === 'top' ? '◧ Side' : '⬒ Top';
+    try { localStorage.setItem('jelly-twist-dock', mode); } catch {}
+  }
+  try {
+    setTwistDock(localStorage.getItem('jelly-twist-dock') || 'side');
+    setTwistOpen(localStorage.getItem('jelly-twist-open') !== '0');
+  } catch {}
+
+  btnTwist.addEventListener('click', () => {
+    setTwistOpen(twistPanel.hidden);
+    SFX.playSoftTap(!twistPanel.hidden);
+  });
+  btnTwistClose.addEventListener('click', () => {
+    setTwistOpen(false);
+    SFX.playSoftTap(false);
+  });
+  btnTwistDock.addEventListener('click', () => {
+    setTwistDock(twistPanel.dataset.dock === 'side' ? 'top' : 'side');
+    SFX.playSoftTap(true);
+  });
+
+  // ── Zen mode (hide/show UI) ──
+  function toggleZen(force) {
+    document.body.classList.toggle('zen', force);
+  }
+  btnZen.addEventListener('click', () => toggleZen(true));
+  btnZenExit.addEventListener('click', () => toggleZen(false));
+
+  // ── Cube state ──
+  const state = {
+    pitch: 0.36,
+    yaw: -0.58,
+    targetPitch: 0.36,
+    targetYaw: -0.58,
+    zoom: 14.6,
+    targetZoom: 14.6,
+    ortho: 0,
+    targetOrtho: 0,
+    offsetX: 0,
+    offsetY: 0,
+    extraZoom: 0,
+    hueShift: 0.50,
+    targetHueShift: 0.50,
+    hueSpread: 0.26,
+    customColor: [1.0, 0.48, 0.42],
+    targetCustomColor: [1.0, 0.48, 0.42],
+    customMix: 0,
+    targetCustomMix: 0,
+    accentRgb: [1.0, 0.48, 0.42],
+    targetAccentRgb: [1.0, 0.48, 0.42],
+    lightMode: getRenderedScheme() === 'light' ? 1 : 0,
+    paused: true,
+    twisting: false,
+    twistQueue: [],
+    twistAxis: 0,
+    twistLayer: 0,
+    twistDir: 1,
+    twistTurns: 1,
+    twistFast: false,
+    twistStartAngle: 0,
+    twistTargetAngle: 0,
+    twistStart: 0,
+    twistDuration: 680,
+    twistAngle: 0
+  };
+
+  // Persistent 3x3x3 cubie colour seeds
+  function hashSeed(x, y, z) {
+    let px = (x * 1.5 - 12) * 12.9898; px -= Math.floor(px);
+    let py = (y * 1.5 - 12) * 78.233;  py -= Math.floor(py);
+    let pz = (z * 1.5 - 12) * 156.345; pz -= Math.floor(pz);
+    const d = px * (px + 12.56) + py * (py + 12.56) + pz * (pz + 12.56);
+    px += d; py += d; pz += d;
+    const prod = px * py * pz;
+    return prod - Math.floor(prod);
+  }
+
+  const cubieSeeds = new Float32Array(27);
+  function resetCubies() {
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          cubieSeeds[(x + 1) * 9 + (y + 1) * 3 + (z + 1)] = hashSeed(x, y, z);
+        }
+      }
+    }
+  }
+  resetCubies();
+
+  function permuteSlice(axis, layer, dir) {
+    const prev = new Float32Array(cubieSeeds);
+    const idx = (x, y, z) => (x + 1) * 9 + (y + 1) * 3 + (z + 1);
+    for (let u = -1; u <= 1; u++) {
+      for (let v = -1; v <= 1; v++) {
+        const su = dir > 0 ? -v : v;
+        const sv = dir > 0 ? u : -u;
+        if (axis === 0) {
+          cubieSeeds[idx(u, layer, v)] = prev[idx(su, layer, sv)];
+        } else if (axis === 1) {
+          cubieSeeds[idx(layer, u, v)] = prev[idx(layer, su, sv)];
+        } else {
+          cubieSeeds[idx(u, v, layer)] = prev[idx(su, sv, layer)];
+        }
+      }
+    }
+  }
+
+  function startTwistMove(move, fast = false) {
+    state.twisting = true;
+    state.twistAxis = move.axis;
+    state.twistLayer = move.layer;
+    state.twistDir = move.dir;
+    state.twistTurns = move.turns || 1;
+    state.twistFast = fast;
+    state.twistStartAngle = 0;
+    state.twistTargetAngle = (Math.PI * 0.5 * state.twistTurns) * state.twistDir;
+    state.twistStart = performance.now();
+    const baseDur = reducedMotionQuery.matches ? 200 : (fast ? 420 : 680);
+    state.twistDuration = state.twistTurns > 1 ? Math.round(baseDur * 1.1) : baseDur;
+    SFX.playTwistStart(move.dir, move.axis, fast);
+  }
+
+  function triggerTwist(axis, layer, dir) {
+    const move = {
+      axis: axis !== undefined ? axis : Math.floor(Math.random() * 3),
+      layer: layer !== undefined ? layer : (Math.floor(Math.random() * 3) - 1),
+      dir: dir !== undefined ? dir : (Math.random() < 0.5 ? 1 : -1),
+      turns: 1
+    };
+
+    if (state.twisting) {
+      // Double-pressing the same slice & direction smoothly eases from the current angle into a brisk 180° turn
+      if (
+        state.twistQueue.length === 0 &&
+        state.twistTurns < 3 &&
+        state.twistAxis === move.axis &&
+        state.twistLayer === move.layer &&
+        state.twistDir === move.dir
+      ) {
+        state.twistTurns += 1;
+        state.twistFast = true;
+        state.twistStartAngle = state.twistAngle;
+        state.twistTargetAngle = (Math.PI * 0.5 * state.twistTurns) * state.twistDir;
+        state.twistStart = performance.now();
+        state.twistDuration = reducedMotionQuery.matches ? 220 : 540;
+        SFX.playTwistStart(move.dir, move.axis, true);
+        return;
+      }
+
+      // Rapidly tapping other slices gently eases up the current turn and chains smoothly
+      if (state.twistQueue.length < 6) {
+        state.twistQueue.push(move);
+        if (!state.twistFast) {
+          state.twistFast = true;
+          state.twistStartAngle = state.twistAngle;
+          state.twistStart = performance.now();
+          state.twistDuration = reducedMotionQuery.matches ? 180 : 360;
+        }
+      }
+      return;
+    }
+
+    startTwistMove(move, false);
+  }
+
+  // Smoothly snap camera to an orthographic head-on view of a face or the nearest face
+  function nearestAngle(current, targetMod) {
+    const twoPi = Math.PI * 2;
+    let diff = ((targetMod - current) % twoPi + twoPi * 1.5) % twoPi - Math.PI;
+    return current + diff;
+  }
+
+  const ISO_PITCH = Math.atan(1 / Math.SQRT2); // Exact true isometric angle (~35.264°)
+  let cameraMode = '3d'; // '3d' | 'iso' | 'ortho'
+
+  function setActiveViewBtn(name) {
+    cameraMode = name;
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
+  }
+
+  function setCameraView(name) {
+    const halfPi = Math.PI * 0.5;
+    const quarterPi = Math.PI * 0.25;
+    if (name === '3d') {
+      state.targetOrtho = 0;
+      state.targetPitch = 0.36;
+      state.targetYaw = nearestAngle(state.targetYaw, -0.58);
+      setActiveViewBtn('3d');
+      SFX.playSoftTap(false);
+      return;
+    }
+    if (name === 'iso') {
+      // Quarter-view true isometric: snap yaw to nearest 45° corner (π/4 + k*π/2) and pitch to ±35.264°
+      const kCorner = Math.round((state.targetYaw - quarterPi) / halfPi);
+      state.targetYaw = quarterPi + kCorner * halfPi;
+      state.targetPitch = state.targetPitch < 0 ? -ISO_PITCH : ISO_PITCH;
+      state.targetOrtho = 1;
+      setActiveViewBtn('iso');
+      SFX.playSoftTap(true);
+      return;
+    }
+    if (name === 'ortho') {
+      const snappedPitch = Math.max(-(halfPi - 0.015), Math.min(halfPi - 0.015, Math.round(state.targetPitch / halfPi) * halfPi));
+      state.targetPitch = snappedPitch;
+      state.targetYaw = Math.round(state.targetYaw / halfPi) * halfPi;
+      state.targetOrtho = 1;
+      setActiveViewBtn('ortho');
+      SFX.playSoftTap(true);
+      return;
+    }
+  }
+
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setCameraView(btn.dataset.view));
+  });
+
+  // Wide edge-of-screen camera rotation arrows
+  function stepEdgeYaw(dir) {
+    const halfPi = Math.PI * 0.5;
+    const quarterPi = Math.PI * 0.25;
+    if (cameraMode === 'iso') {
+      const curK = Math.round((state.targetYaw - quarterPi) / halfPi);
+      state.targetYaw = quarterPi + (curK + dir) * halfPi;
+    } else {
+      const curK = Math.round(state.targetYaw / halfPi);
+      state.targetYaw = (curK + dir) * halfPi;
+      if (cameraMode === '3d') {
+        state.targetPitch = 0;
+        state.targetOrtho = 1;
+        setActiveViewBtn('ortho');
+      }
+    }
+    SFX.playSoftTap(true);
+  }
+
+  function stepEdgePitch(dir) {
+    const halfPi = Math.PI * 0.5;
+    if (cameraMode === 'iso') {
+      // Toggle between upper quarter-view iso (+35.26°) and lower quarter-view iso (-35.26°)
+      state.targetPitch = dir > 0 ? -ISO_PITCH : ISO_PITCH;
+    } else {
+      const steps = [-(halfPi - 0.015), 0, halfPi - 0.015];
+      let idx = 1;
+      if (state.targetPitch < -0.5) idx = 0;
+      else if (state.targetPitch > 0.5) idx = 2;
+      const nextIdx = Math.max(0, Math.min(2, idx - dir));
+      state.targetPitch = steps[nextIdx];
+      state.targetYaw = Math.round(state.targetYaw / halfPi) * halfPi;
+      state.targetOrtho = 1;
+      setActiveViewBtn('ortho');
+    }
+    SFX.playSoftTap(true);
+  }
+
+  edgeLeft.addEventListener('click',  () => stepEdgeYaw(-1));
+  edgeRight.addEventListener('click', () => stepEdgeYaw(1));
+  edgeUp.addEventListener('click',    () => stepEdgePitch(1));
+  edgeDown.addEventListener('click',  () => stepEdgePitch(-1));
+
+  function snapOrthoToSlice(axis, layer) {
+    const halfPi = Math.PI * 0.5;
+    if (axis === 0) {
+      state.targetPitch = layer > 0 ? -(halfPi - 0.015) : (layer < 0 ? (halfPi - 0.015) : 0);
+      state.targetYaw = Math.round(state.targetYaw / halfPi) * halfPi;
+    } else if (axis === 1) {
+      state.targetPitch = 0;
+      state.targetYaw = nearestAngle(state.targetYaw, layer < 0 ? -halfPi : (layer > 0 ? halfPi : 0));
+    } else {
+      state.targetPitch = 0;
+      state.targetYaw = nearestAngle(state.targetYaw, layer > 0 ? Math.PI : 0);
+    }
+    state.targetOrtho = 1;
+    setActiveViewBtn('ortho');
+    SFX.playSoftTap(true);
+  }
+
+  function snapOrthoNearest() {
+    if (cameraMode !== '3d') {
+      setCameraView('3d');
+      return;
+    }
+    setCameraView('ortho');
+  }
+
+  // ── Pointer & Keyboard controls ──
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('dragging');
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 1) {
+      // Dragging gently exits ortho snap back into 3D perspective
+      if (state.targetOrtho > 0) {
+        state.targetOrtho = 0;
+        setActiveViewBtn('3d');
+      }
+    }
+    state.targetYaw -= dx * 0.0085;
+    state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch + dy * 0.0085));
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    snapOrthoNearest();
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    canvas.classList.remove('dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(e.deltaY * 0.0012);
+    state.targetZoom = Math.max(1.8, Math.min(48.0, state.targetZoom * factor));
+  }, { passive: false });
+
+  btnPause.addEventListener('click', () => {
+    state.paused = !state.paused;
+    btnPause.setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+    btnPause.setAttribute('aria-label', state.paused ? 'Resume cube spin' : 'Pause cube spin');
+    pauseIcon.textContent = state.paused ? '▶' : '⏸';
+    pauseLabel.textContent = state.paused ? 'Spin' : 'Pause';
+    SFX.playSoftTap(!state.paused);
+  });
+
+  twistBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      triggerTwist(Number(btn.dataset.axis), Number(btn.dataset.layer), Number(btn.dataset.dir));
+    });
+    btn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      snapOrthoToSlice(Number(btn.dataset.axis), Number(btn.dataset.layer));
+    });
+  });
+  btnRandomTwist.addEventListener('click', () => triggerTwist());
+  btnResetCube.addEventListener('click', () => {
+    state.twistQueue.length = 0;
+    state.twisting = false;
+    state.twistAngle = 0;
+    resetCubies();
+    SFX.playReset();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') {
+      e.preventDefault();
+      triggerTwist();
+    } else if (e.key === 'h' || e.key === 'H') {
+      toggleZen();
+    } else if (e.key === 'Escape' && document.body.classList.contains('zen')) {
+      toggleZen(false);
+    }
+  });
+
+  // ── Colour picker & presets ──
+  function hexToRgb01(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function previewHueRgb(a) {
+    return [
+      0.6 + 0.4 * Math.sin(2.7 * a + 1.0),
+      0.6 + 0.4 * Math.sin(2.7 * a + 2.0),
+      0.6 + 0.4 * Math.sin(2.7 * a + 2.5)
+    ];
+  }
+  function rgb01ToHex([r, g, b]) {
+    return '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  function setPresetActive(name) {
+    presetBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.preset === name ? 'true' : 'false'));
+  }
+
+  const PRESETS = {
+    original: { mix: 0, hue: 0.50, accent: '#ff7a6b', pitch: 1.00 },
+    mint:     { mix: 1, hex: '#7d978f', pitch: 1.18 },
+    mango:    { mix: 1, hex: '#ce9764', pitch: 0.92 },
+    grape:    { mix: 1, hex: '#8f71c6', pitch: 1.28 },
+    pink:     { mix: 1, hex: '#e4729f', pitch: 1.08 }
+  };
+
+  let lastScrubSfx = 0;
+
+  colorInput.addEventListener('input', (e) => {
+    const hex = e.target.value;
+    const rgb = hexToRgb01(hex);
+    state.targetCustomMix = 1;
+    state.targetCustomColor = rgb;
+    state.targetAccentRgb = rgb;
+    document.documentElement.style.setProperty('--accent', hex);
+    setPresetActive('');
+    const now = performance.now();
+    if (now - lastScrubSfx > 90) {
+      SFX.playDrop(0.85 + rgb[0] * 0.45);
+      lastScrubSfx = now;
+    }
+  });
+
+  hueSlider.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    const rgb = previewHueRgb(val);
+    const hex = rgb01ToHex(rgb);
+    state.targetCustomMix = 0;
+    state.targetHueShift = val;
+    state.targetAccentRgb = rgb;
+    document.documentElement.style.setProperty('--accent', hex);
+    colorInput.value = hex;
+    setPresetActive('');
+    const now = performance.now();
+    if (now - lastScrubSfx > 75) {
+      SFX.playDrop(0.82 + (val / 2.33) * 0.52);
+      lastScrubSfx = now;
+    }
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      const p = PRESETS[key];
+      if (!p) return;
+      setPresetActive(key);
+      if (p.mix === 0) {
+        state.targetCustomMix = 0;
+        state.targetHueShift = p.hue;
+        hueSlider.value = String(p.hue.toFixed(2));
+        const rgb = previewHueRgb(p.hue);
+        state.targetAccentRgb = rgb;
+        const hex = p.accent || rgb01ToHex(rgb);
+        document.documentElement.style.setProperty('--accent', hex);
+        colorInput.value = hex;
+      } else {
+        const rgb = hexToRgb01(p.hex);
+        state.targetCustomMix = 1;
+        state.targetCustomColor = rgb;
+        state.targetAccentRgb = rgb;
+        document.documentElement.style.setProperty('--accent', p.hex);
+        colorInput.value = p.hex;
+      }
+      SFX.playDrop(p.pitch || 1);
+    });
+  });
+
+  // ── WebGL2 Renderer ──
+  const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+  let program = null;
+  let locs = {};
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+
+  function initWebGL() {
+    if (!gl) return false;
+    const vsSrc = `#version 300 es
+      precision highp float;
+      in vec2 aPos;
+      void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+    const fsSrc = document.getElementById('frag-shader').textContent;
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return false;
+
+    program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(program));
+      return false;
+    }
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, 1, -1, -1, 1, 1, 1, -1]), gl.STATIC_DRAW);
+    const posLoc = gl.getAttribLocation(program, 'aPos');
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    gl.useProgram(program);
+    [
+      'uTime', 'uResolution', 'uOffset', 'uCamRot', 'uZoom', 'uOrtho',
+      'uHueShift', 'uHueSpread', 'uCustomColor', 'uCustomMix',
+      'uTwistAngle', 'uTwistAxis', 'uTwistLayer', 'uLightMode',
+      'uAccentColor', 'uCubieSeeds'
+    ].forEach((n) => { locs[n] = gl.getUniformLocation(program, n); });
+    return true;
+  }
+
+  function resize() {
+    if (!gl) return;
+    const resScale = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    const w = Math.max(1, Math.floor(window.innerWidth * resScale));
+    const h = Math.max(1, Math.floor(window.innerHeight * resScale));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  window.addEventListener('resize', resize);
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  let lastNow = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastNow) * 0.001);
+    lastNow = now;
+
+    const reduced = reducedMotionQuery.matches;
+    if (!dragging && !reduced && !state.paused) {
+      state.targetYaw += dt * 0.11;
+    }
+
+    if (state.twisting) {
+      const p = Math.min(1, (now - state.twistStart) / state.twistDuration);
+      state.twistAngle = state.twistStartAngle + (state.twistTargetAngle - state.twistStartAngle) * easeInOutCubic(p);
+      if (p >= 1) {
+        for (let t = 0; t < state.twistTurns; t++) {
+          permuteSlice(state.twistAxis, state.twistLayer, state.twistDir);
+        }
+        state.twisting = false;
+        state.twistAngle = 0;
+        state.twistStartAngle = 0;
+        state.twistTargetAngle = 0;
+        state.twistTurns = 1;
+        if (state.twistQueue.length > 0) {
+          const next = state.twistQueue.shift();
+          startTwistMove(next, true);
+        } else {
+          state.twistFast = false;
+        }
+      }
+    }
+
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 7.0);
+    const kSlow = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
+
+    state.pitch += (state.targetPitch - state.pitch) * k;
+    state.yaw   += (state.targetYaw - state.yaw) * k;
+    state.zoom  += (state.targetZoom - state.zoom) * k;
+    state.ortho += (state.targetOrtho - state.ortho) * kSlow;
+    state.hueShift += (state.targetHueShift - state.hueShift) * kSlow;
+    state.customMix += (state.targetCustomMix - state.customMix) * kSlow;
+
+    for (let i = 0; i < 3; i++) {
+      state.customColor[i] += (state.targetCustomColor[i] - state.customColor[i]) * kSlow;
+      state.accentRgb[i] += (state.targetAccentRgb[i] - state.accentRgb[i]) * kSlow;
+    }
+
+    const targetLight = getRenderedScheme() === 'light' ? 1 : 0;
+    state.lightMode += (targetLight - state.lightMode) * kSlow;
+
+    // Smoothly push & fit the camera so the Twist panel and bars never overlap the cube
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const MN = Math.max(1, Math.min(W, H));
+    const zen = document.body.classList.contains('zen');
+    let leftBound = zen ? 16 : 70;
+    let rightBound = zen ? W - 16 : W - 70;
+    let topBound = zen ? 16 : 116;
+    let bottomBound = zen ? H - 16 : H - 138;
+
+    let edgeLeftPx = 16;
+    let edgeTopPx = 70;
+    if (!twistPanel.hidden && !zen) {
+      const rect = twistPanel.getBoundingClientRect();
+      if (W <= 720) {
+        bottomBound = Math.min(bottomBound, rect.top - 12);
+      } else if (twistPanel.dataset.dock === 'top') {
+        edgeTopPx = rect.bottom + 10;
+        topBound = Math.max(topBound, edgeTopPx + 46);
+      } else {
+        edgeLeftPx = rect.right + 12;
+        leftBound = Math.max(leftBound, edgeLeftPx + 54);
+      }
+    }
+    edgeLeft.style.left = `${edgeLeftPx}px`;
+    edgeUp.style.top = `${edgeTopPx}px`;
+
+    const availW = Math.max(180, rightBound - leftBound);
+    const availH = Math.max(180, bottomBound - topBound);
+    const midX = (leftBound + rightBound) * 0.5;
+    const midY = (topBound + bottomBound) * 0.5;
+    const targetOffX = (midX - W * 0.5) / MN;
+    const targetOffY = (H * 0.5 - midY) / MN;
+
+    // Fit offset relative to default zoom (14.6), fading smoothly to 0 as you zoom in for macro close-ups
+    const desiredDiam = Math.min(availW, availH) * 0.88;
+    const minZoomForFit = (13.4 * MN) / Math.max(140, desiredDiam);
+    const fitFade = Math.max(0, Math.min(1, (state.zoom - 5.5) / 9.1));
+    const targetExtraZoom = Math.max(0, minZoomForFit - 14.6) * fitFade;
+
+    state.offsetX += (targetOffX - state.offsetX) * k;
+    state.offsetY += (targetOffY - state.offsetY) * k;
+    state.extraZoom += (targetExtraZoom - state.extraZoom) * k;
+
+    const finalZoom = Math.max(1.8, Math.min(54.0, state.zoom + state.extraZoom));
+
+    if (gl && program) {
+      gl.uniform1f(locs.uTime, now * 0.001);
+      gl.uniform2f(locs.uResolution, canvas.width, canvas.height);
+      gl.uniform2f(locs.uOffset, state.offsetX, state.offsetY);
+      gl.uniform2f(locs.uCamRot, state.pitch, state.yaw);
+      gl.uniform1f(locs.uZoom, finalZoom);
+      gl.uniform1f(locs.uOrtho, state.ortho);
+      gl.uniform1f(locs.uHueShift, state.hueShift);
+      gl.uniform1f(locs.uHueSpread, state.hueSpread);
+      gl.uniform3fv(locs.uCustomColor, state.customColor);
+      gl.uniform1f(locs.uCustomMix, state.customMix);
+      gl.uniform1f(locs.uTwistAngle, state.twistAngle);
+      gl.uniform1i(locs.uTwistAxis, state.twistAxis);
+      gl.uniform1f(locs.uTwistLayer, state.twistLayer);
+      gl.uniform1f(locs.uLightMode, state.lightMode);
+      gl.uniform3fv(locs.uAccentColor, state.accentRgb);
+      gl.uniform1fv(locs.uCubieSeeds, cubieSeeds);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    updateOnCubeButtons(W, H, MN, finalZoom);
+
+    requestAnimationFrame(frame);
+  }
+
+  if (initWebGL()) {
+    resize();
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
