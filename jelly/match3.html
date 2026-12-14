@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<script>
+try {
+  const saved = localStorage.getItem('jelly-color-scheme');
+  if (saved === 'light' || saved === 'dark') {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch {}
+</script>
+<title>Jelly Match-3 — Lucy Lu</title>
+<meta name="description" content="Match 3 translucent jelly flavours on a 3D raymarched Rubik's cube.">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<style>
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light dark;
+  --accent: #ff7a6b;
+  --bg: light-dark(#f8f2ea, #09080c);
+  --ink: light-dark(#1d1614, #f5efe6);
+  --ink-dim: light-dark(rgba(29, 22, 20, 0.68), rgba(245, 239, 230, 0.68));
+  --glass: light-dark(rgba(255, 250, 244, 0.66), rgba(18, 16, 24, 0.58));
+  --glass-strong: light-dark(rgba(255, 250, 244, 0.88), rgba(22, 19, 30, 0.84));
+  --glass-border: light-dark(rgba(29, 22, 20, 0.12), rgba(255, 255, 255, 0.12));
+  --glass-highlight: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+  --shadow: light-dark(0 14px 36px rgba(62, 34, 24, 0.10), 0 18px 46px rgba(0, 0, 0, 0.45));
+  --radius-pill: 999px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.3s ease;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+  width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
+}
+:where(a:any-link, button):focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; z-index: 1; }
+#stage.dragging { cursor: grabbing; }
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center; gap: 10px; padding: 16px 20px; pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+
+.mode-nav {
+  display: inline-flex; align-items: center; gap: 3px; padding: 4px;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.mode-nav a {
+  padding: 6px 12px; border-radius: var(--radius-pill); text-decoration: none;
+  color: var(--ink-dim); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.mode-nav a:hover { color: var(--ink); }
+.mode-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+
+.hud {
+  display: inline-flex; align-items: center; gap: 14px; padding: 6px 16px;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.stat { display: flex; flex-direction: column; line-height: 1.1; }
+.stat-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
+.stat-v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.spacer { flex: 1; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.gummy-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 7px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.gummy-btn:hover { background: var(--glass-strong); border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border)); transform: translateY(-1px); }
+.gummy-btn:active { transform: scale(0.96); }
+
+.theme-toggle .icon-sun, .theme-toggle .icon-moon { display: none; align-items: center; gap: 6px; }
+@media (prefers-color-scheme: dark) { .theme-toggle .icon-sun { display: inline-flex; } }
+@media (prefers-color-scheme: light) { .theme-toggle .icon-moon { display: inline-flex; } }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-sun { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-moon { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-sun { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-moon { display: inline-flex; }
+
+.color-pop {
+  position: fixed; inset: auto; top: 64px; right: 20px; margin: 0; width: 248px; padding: 16px;
+  border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--ink);
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.color-pop:popover-open { display: flex; flex-direction: column; gap: 12px; }
+.pop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pop-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
+.pop-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.preset-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mini-btn {
+  min-height: 26px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--glass-border);
+  background: var(--glass); color: var(--ink-dim); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+
+/* Combo toast */
+.toast {
+  position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-8px) scale(0.95);
+  z-index: 12; padding: 8px 18px; border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--ink);
+  font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;
+  box-shadow: var(--shadow); pointer-events: none; opacity: 0;
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+/* 3D-projected On-Cube slice arrow buttons */
+.cube-overlay { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+.cube-arrow {
+  position: fixed; left: 0; top: 0; width: 32px; height: 32px; margin-left: -16px; margin-top: -16px;
+  border-radius: 50%; border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 700; line-height: 1; display: grid; place-items: center;
+  cursor: pointer; pointer-events: auto; backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.2s ease; will-change: transform, opacity;
+}
+.cube-arrow:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Wide edge paddles */
+.edge-nav {
+  position: fixed; z-index: 8; display: grid; place-items: center;
+  border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink-dim);
+  font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.edge-nav:hover { background: var(--glass-strong); color: var(--ink); }
+.edge-nav.left, .edge-nav.right { top: 50%; transform: translateY(-50%); width: 42px; height: 108px; border-radius: 21px; }
+.edge-nav.left { left: 14px; } .edge-nav.right { right: 14px; }
+.edge-nav.up, .edge-nav.down { left: 50%; transform: translateX(-50%); width: 112px; height: 36px; border-radius: 18px; }
+.edge-nav.up { top: 68px; } .edge-nav.down { bottom: 88px; }
+
+.view-bar {
+  position: fixed; left: 50%; bottom: 38px; transform: translateX(-50%); z-index: 8;
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border); background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.45); -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.view-btn {
+  min-height: 32px; min-width: 60px; padding: 5px 14px; border-radius: var(--radius-pill); border: 0;
+  background: transparent; color: var(--ink-dim); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.view-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+.hint {
+  position: fixed; left: 0; right: 0; bottom: 10px; z-index: 6; text-align: center;
+  font-size: 11.5px; color: var(--ink-dim); pointer-events: none; user-select: none;
+}
+
+@media (max-width: 720px) {
+  .top { padding: 10px 12px; flex-wrap: wrap; }
+  .hint { display: none; }
+  .edge-nav.left, .edge-nav.right { width: 34px; height: 76px; }
+  .edge-nav.up, .edge-nav.down { width: 88px; height: 32px; }
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Jelly Cube Match-3" role="img"></canvas>
+
+<header class="top">
+  <nav class="mode-nav" aria-label="Jelly modes">
+    <a href="./">Fidget</a>
+    <a href="./match3.html" aria-current="page">Match-3</a>
+    <a href="./2048.html">2048</a>
+  </nav>
+
+  <div class="hud" aria-live="polite">
+    <div class="stat"><span class="stat-k">Score</span><span class="stat-v" id="scoreVal">0</span></div>
+    <div class="stat"><span class="stat-k">Best</span><span class="stat-v" id="bestVal">0</span></div>
+    <div class="stat"><span class="stat-k">Moves</span><span class="stat-v" id="movesVal">0</span></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="top-actions">
+    <button type="button" class="gummy-btn" id="btnNew">New</button>
+    <button type="button" class="gummy-btn" id="btnSound" popovertarget="sound-popover" aria-label="Choose sound pack">
+      <span id="sound-icon" aria-hidden="true">🔊</span>
+      <span id="sound-label">Thocky</span>
+    </button>
+    <button type="button" class="gummy-btn theme-toggle" id="btnTheme">
+      <span class="icon-sun"><span aria-hidden="true">☀</span><span>Light</span></span>
+      <span class="icon-moon"><span aria-hidden="true">☾</span><span>Dark</span></span>
+    </button>
+  </div>
+</header>
+
+<div id="sound-popover" popover="auto" class="color-pop" aria-label="Sound effects">
+  <div class="pop-row">
+    <span class="pop-label">Sound Pack</span>
+    <button type="button" class="mini-btn" id="btnMuteToggle">Mute</button>
+  </div>
+  <div class="pop-presets">
+    <button type="button" class="preset-chip" data-sfx="mech" aria-pressed="true">Thocky Key</button>
+    <button type="button" class="preset-chip" data-sfx="golf" aria-pressed="false">Golf</button>
+    <button type="button" class="preset-chip" data-sfx="jelly" aria-pressed="false">Jelly</button>
+    <button type="button" class="preset-chip" data-sfx="kalimba" aria-pressed="false">Kalimba</button>
+    <button type="button" class="preset-chip" data-sfx="bubble" aria-pressed="false">Bubble Wrap</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="cube-overlay" class="cube-overlay" aria-label="On-cube slice controls"></div>
+
+<button type="button" class="edge-nav left"  id="edgeLeft"  aria-label="Rotate view left">‹</button>
+<button type="button" class="edge-nav right" id="edgeRight" aria-label="Rotate view right">›</button>
+<button type="button" class="edge-nav up"    id="edgeUp"    aria-label="Tilt view up">⌃</button>
+<button type="button" class="edge-nav down"  id="edgeDown"  aria-label="Tilt view down">⌄</button>
+
+<nav class="view-bar" aria-label="Camera projection">
+  <button type="button" class="view-btn" data-view="3d" aria-pressed="true">3D</button>
+  <button type="button" class="view-btn" data-view="iso" aria-pressed="false">Iso</button>
+  <button type="button" class="view-btn" data-view="ortho" aria-pressed="false">Ortho</button>
+</nav>
+
+<div class="hint">Twist rows &amp; columns with the cube arrows to match 3 flavours in a row on any face</div>
+
+<script type="x-shader/x-fragment" id="frag-shader">#version 300 es
+precision highp float;
+
+out vec4 O;
+
+uniform float uTime;
+uniform vec2  uResolution;
+uniform vec2  uOffset;
+uniform vec2  uCamRot;
+uniform float uZoom;
+uniform float uOrtho;
+uniform float uTwistAngle;
+uniform int   uTwistAxis;
+uniform float uTwistLayer;
+uniform float uLightMode;
+uniform vec3  uCubieColors[27];
+uniform float uCubieScale[27];
+uniform float uCubieFlash[27];
+
+#define FC gl_FragCoord.xy
+#define R  uResolution
+#define N  normalize
+#define S  smoothstep
+#define MN min(R.x, R.y)
+#define NUM 2.4
+#define grid(p) (clamp(round(p / NUM), -1.0, 1.0) * NUM)
+
+mat2 rot(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float noise(vec3 p) {
+  const vec3 s = vec3(7.0, 157.0, 113.0);
+  vec3 ip = floor(p);
+  vec4 h = vec4(0.0, s.yz, s.y + s.z) + dot(ip, s);
+  p -= ip;
+  p = p * p * (3.0 - 2.0 * p);
+  h = mix(fract(sin(h) * 43758.5453), fract(sin(h + s.x) * 43758.5453), p.x);
+  h.xy = mix(h.xz, h.yw, p.y);
+  return mix(h.x, h.y, p.z);
+}
+
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+vec3 symCoord(vec3 p) {
+  vec3 a = abs(p);
+  float mn = min(a.x, min(a.y, a.z));
+  float mx = max(a.x, max(a.y, a.z));
+  float md = a.x + a.y + a.z - mn - mx;
+  return vec3(mn, md, mx);
+}
+
+float box(vec3 p, vec3 s) {
+  p = abs(p) - s;
+  return length(max(p, 0.0)) + min(0.0, max(max(p.x, p.y), p.z)) - 0.06;
+}
+
+bool inSlice(float coord, float layer) {
+  float halfBand = NUM * 0.5;
+  if (layer > 0.5) return coord > halfBand;
+  if (layer < -0.5) return coord < -halfBand;
+  return abs(coord) < halfBand;
+}
+
+vec4 map(vec3 p, out vec3 q) {
+  if (abs(uTwistAngle) > 1e-4) {
+    if (uTwistAxis == 0 && inSlice(p.y, uTwistLayer)) p.xz *= rot(uTwistAngle);
+    else if (uTwistAxis == 1 && inSlice(p.x, uTwistLayer)) p.yz *= rot(uTwistAngle);
+    else if (uTwistAxis == 2 && inSlice(p.z, uTwistLayer)) p.xy *= rot(uTwistAngle);
+  }
+  q = p;
+  vec3 id = clamp(round(p / NUM), -1.0, 1.0);
+  ivec3 cid = clamp(ivec3(round(id)) + 1, 0, 2);
+  int idx = cid.x * 9 + cid.y * 3 + cid.z;
+  float sc = max(0.18, uCubieScale[idx]);
+  p -= grid(p);
+  vec3 sp = symCoord(p);
+  float d = box(p, vec3(0.96 * sc)) * 0.5 - 4.5e-3 * (noise(sp * 24.0) + noise(sp * 48.0));
+  return vec4(d, id);
+}
+
+vec3 calcNorm(vec3 p) {
+  float h = 1.0e-3;
+  vec2 k = vec2(-1.0, 1.0) * 0.5773;
+  vec3 q = p;
+  return N(
+    k.xyy * map(p + k.xyy * h, q).x +
+    k.yxy * map(p + k.yxy * h, q).x +
+    k.yyx * map(p + k.yyx * h, q).x +
+    k.xxx * map(p + k.xxx * h, q).x
+  );
+}
+
+float getsss(vec3 p, vec3 ldir, float dist, float k) {
+  if (dist < 5e-5) return 0.0;
+  float ddist = dist * k;
+  vec3 q = p;
+  return clamp(map(p + ldir * dist, q).x / dist, 0.0, 1.0) +
+         clamp(map(p + ldir * ddist, q).x / ddist, 0.0, 1.0);
+}
+
+vec3 aces(const vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void applyCam(inout vec3 p) {
+  p.yz *= rot(uCamRot.x);
+  p.xz *= rot(uCamRot.y);
+}
+
+void main() {
+  vec2 uv = (FC - 0.5 * R) / MN - uOffset;
+  float radial = length(uv);
+  vec3 darkBg  = vec3(0.035, 0.030, 0.050) + vec3(0.95, 0.45, 0.65) * exp(-radial * 2.5) * 0.10;
+  vec3 lightBg = vec3(0.973, 0.949, 0.918) - vec3(0.04, 0.05, 0.06) * clamp(radial * 0.65, 0.0, 1.0);
+  vec3 bg = mix(darkBg, lightBg, uLightMode);
+
+  float camDist = max(uZoom, 7.2);
+  float focal   = 1.25 * (camDist / max(uZoom, 0.5));
+  vec3 roPersp = vec3(0.0, 0.0, -camDist);
+  vec3 rdPersp = N(vec3(uv, focal));
+  vec3 roOrtho = vec3(uv * (uZoom / 1.25), -camDist);
+  vec3 rdOrtho = vec3(0.0, 0.0, 1.0);
+  vec3 ro = mix(roPersp, roOrtho, uOrtho);
+  vec3 rd = N(mix(rdPersp, rdOrtho, uOrtho));
+  applyCam(ro);
+  applyCam(rd);
+
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - 46.0;
+  float disc = b * b - c;
+  vec3 col = bg;
+
+  if (disc > 0.0) {
+    float tStart = max(0.0, -b - sqrt(disc));
+    float tEnd   = -b + sqrt(disc);
+    vec3 p = ro + rd * tStart;
+    float dd = tStart;
+    bool hit = false;
+    vec3 id = vec3(0.0), q = vec3(0.0);
+
+    for (int i = 0; i < 160; i++) {
+      vec4 d = map(p, q);
+      if (abs(d.x) < 9.0e-4) { hit = true; id = d.yzw; break; }
+      dd += d.x;
+      if (dd > tEnd) break;
+      p = ro + rd * dd;
+    }
+
+    if (hit) {
+      vec3 n = calcNorm(p);
+      vec3 lp = vec3(1.0, 12.0, -14.0);
+      applyCam(lp);
+      vec3 l = N(lp - p);
+
+      float dif  = clamp(dot(l, n), 0.0, 1.0);
+      float spec = pow(clamp(dot(reflect(rd, n), l), 0.0, 1.0), 36.0);
+
+      float sss = 0.0;
+      float jitter = mix(0.88, 1.0, ign(FC));
+      vec3 ldir = N(lp);
+      for (float i = 0.0; i < 10.0; i += 1.0) {
+        sss += getsss(p, ldir, (i / 10.0) * jitter, 12.0);
+      }
+      sss *= 0.215;
+
+      ivec3 cid = clamp(ivec3(round(id)) + 1, 0, 2);
+      int cIdx = cid.x * 9 + cid.y * 3 + cid.z;
+      vec3 mat = uCubieColors[cIdx];
+      float fl = uCubieFlash[cIdx];
+
+      vec3 jelly = vec3(0.0);
+      jelly += sss * mat * (1.05 + fl * 0.9);
+      jelly += 0.12 * mat + 0.04 * dif * mat;
+      jelly += spec * 0.50 * mat + spec * 0.78;
+      jelly += vec3(1.0, 0.96, 0.85) * fl * 0.75;
+      jelly = tanh(jelly * jelly * jelly);
+      jelly = sqrt(max(jelly, 0.0));
+      jelly = aces(jelly);
+      jelly = S(0.0, 1.0, jelly);
+
+      if (uLightMode > 0.01) {
+        jelly = mix(jelly, mix(jelly, mat * 0.86 + 0.18, 0.16), uLightMode);
+      }
+      col = jelly;
+    }
+  }
+  O = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  // 5 distinct, appetizing jelly flavours for Match-3
+  const FLAVOURS = [
+    { name: 'Coral',  rgb: [0.98, 0.42, 0.34] },
+    { name: 'Mint',   rgb: [0.42, 0.82, 0.68] },
+    { name: 'Mango',  rgb: [0.96, 0.72, 0.34] },
+    { name: 'Grape',  rgb: [0.62, 0.46, 0.88] },
+    { name: 'Pink',   rgb: [0.95, 0.44, 0.65] }
+  ];
+
+  const canvas        = document.getElementById('stage');
+  const scoreEl       = document.getElementById('scoreVal');
+  const bestEl        = document.getElementById('bestVal');
+  const movesEl       = document.getElementById('movesVal');
+  const toastEl       = document.getElementById('toast');
+  const cubeOverlay   = document.getElementById('cube-overlay');
+  const btnNew        = document.getElementById('btnNew');
+  const btnTheme      = document.getElementById('btnTheme');
+  const soundIcon     = document.getElementById('sound-icon');
+  const soundLabel    = document.getElementById('sound-label');
+  const btnMuteToggle = document.getElementById('btnMuteToggle');
+  const sfxBtns       = [...document.querySelectorAll('.preset-chip[data-sfx]')];
+  const viewBtns      = [...document.querySelectorAll('.view-btn')];
+  const edgeLeft      = document.getElementById('edgeLeft');
+  const edgeRight     = document.getElementById('edgeRight');
+  const edgeUp        = document.getElementById('edgeUp');
+  const edgeDown      = document.getElementById('edgeDown');
+  const schemeMeta    = document.querySelector('meta[name="color-scheme"]');
+
+  const darkSchemeQuery    = window.matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ── Theme toggle ──
+  function getRenderedScheme() {
+    const c = schemeMeta.content;
+    if (c === 'light' || c === 'dark') return c;
+    return darkSchemeQuery.matches ? 'dark' : 'light';
+  }
+  btnTheme.addEventListener('click', () => {
+    const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+    const sys = darkSchemeQuery.matches ? 'dark' : 'light';
+    try {
+      if (target === sys) { localStorage.removeItem('jelly-color-scheme'); schemeMeta.content = 'light dark'; }
+      else { localStorage.setItem('jelly-color-scheme', target); schemeMeta.content = target; }
+    } catch { schemeMeta.content = target; }
+    SFX.playTap();
+  });
+
+  // ── Compact ASMR SFX + Golf WAV loader + Match Chime ──
+  const SFX = (() => {
+    const LABELS = { mech: 'Thocky', golf: 'Golf', jelly: 'Jelly', kalimba: 'Kalimba', bubble: 'Bubble Wrap' };
+    const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    let ctx = null, whiteBuf = null, pinkBuf = null;
+    let enabled = true, pack = 'mech', kStep = 0;
+    let golfHits = [], golfLoading = false, lastGolf = -1;
+
+    try {
+      if (localStorage.getItem('jelly-sound') === 'off') enabled = false;
+      const sp = localStorage.getItem('jelly-sfx-pack');
+      if (sp && LABELS[sp]) pack = sp;
+    } catch {}
+
+    function syncUI() {
+      soundIcon.textContent = enabled ? '🔊' : '🔇';
+      soundLabel.textContent = enabled ? LABELS[pack] : 'Muted';
+      btnMuteToggle.textContent = enabled ? 'Mute' : 'Unmute';
+      sfxBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.sfx === pack ? 'true' : 'false'));
+    }
+    syncUI();
+
+    function loadGolf(c) {
+      if (golfLoading || !c) return;
+      golfLoading = true;
+      for (let i = 1; i <= 8; i++) {
+        fetch(`./audio/golf/hit-${i}.wav`).then(r => r.ok ? r.arrayBuffer() : null)
+          .then(b => b ? c.decodeAudioData(b) : null)
+          .then(d => { if (d) golfHits.push(d); }).catch(() => {});
+      }
+    }
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const len = ctx.sampleRate;
+        whiteBuf = ctx.createBuffer(1, len, len);
+        pinkBuf = ctx.createBuffer(1, len, len);
+        const wd = whiteBuf.getChannelData(0), pd = pinkBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          wd[i] = w;
+          b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
+          pd[i] = (b0 + b1 + b2 + w * 0.015) * 1.4;
+        }
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (pack === 'golf' && !golfLoading) loadGolf(ctx);
+      return ctx;
+    }
+
+    function tone(c, t, dur, f0, f1, peak, wave = 'sine') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = wave; o.frequency.setValueAtTime(f0, t);
+      if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.85);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+
+    function noise(c, buf, t, dur, freq, q, peak) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); f.Q.setValueAtTime(q, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f).connect(g).connect(c.destination);
+      s.start(t, Math.random() * 0.4, dur + 0.02);
+    }
+
+    function playTwist(axis = 0) {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime;
+      const ap = [0.95, 1.0, 1.06][axis] || 1;
+      if (pack === 'golf' && golfHits.length) {
+        let i = Math.floor(Math.random() * golfHits.length);
+        if (golfHits.length > 1 && i === lastGolf) i = (i + 1) % golfHits.length;
+        lastGolf = i;
+        const src = c.createBufferSource(), g = c.createGain();
+        src.buffer = golfHits[i]; src.playbackRate.setValueAtTime(ap, now); g.gain.setValueAtTime(0.75, now);
+        src.connect(g).connect(c.destination); src.start(now);
+      } else if (pack === 'bubble') {
+        noise(c, whiteBuf, now, 0.024, 1800 * ap, 1.8, 0.22);
+        tone(c, now, 0.055, 460 * ap, 140, 0.22, 'sine');
+      } else if (pack === 'kalimba') {
+        const n = SCALE[kStep++ % SCALE.length];
+        tone(c, now, 0.38, n, n * 0.998, 0.14, 'sine');
+        tone(c, now, 0.16, n * 2, n * 1.99, 0.05, 'triangle');
+      } else if (pack === 'jelly') {
+        noise(c, pinkBuf, now, 0.26, 480 * ap, 7.5, 0.18);
+        tone(c, now, 0.22, 180 * ap, 260 * ap, 0.15, 'sine');
+      } else {
+        noise(c, whiteBuf, now, 0.02, 2600 * ap, 2.8, 0.14);
+        tone(c, now, 0.065, 215 * ap, 96, 0.20, 'triangle');
+      }
+    }
+
+    function playMatch(combo = 1) {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime;
+      const base = Math.min(4, combo - 1);
+      [0, 2, 4].forEach((offset, i) => {
+        const freq = SCALE[(base + offset) % SCALE.length] * (combo > 2 ? 1.5 : 1);
+        tone(c, now + i * 0.055, 0.34, freq, freq * 1.005, 0.13, 'sine');
+        tone(c, now + i * 0.055, 0.18, freq * 2, freq * 2.01, 0.04, 'triangle');
+      });
+    }
+
+    function playTap() {
+      const c = ensure(); if (!c) return;
+      tone(c, c.currentTime, 0.05, 320, 180, 0.08, 'triangle');
+    }
+
+    btnMuteToggle.addEventListener('click', () => {
+      enabled = !enabled; syncUI();
+      try { localStorage.setItem('jelly-sound', enabled ? 'on' : 'off'); } catch {}
+    });
+    sfxBtns.forEach((b) => b.addEventListener('click', () => {
+      pack = b.dataset.sfx; enabled = true; syncUI();
+      try { localStorage.setItem('jelly-sfx-pack', pack); localStorage.setItem('jelly-sound', 'on'); } catch {}
+      const c = ensure();
+      if (pack === 'golf' && c && !golfHits.length) setTimeout(() => playTwist(1), 180);
+      else playTwist(1);
+    }));
+
+    return { playTwist, playMatch, playTap };
+  })();
+
+  // ── Match-3 3×3×3 Cube Game Logic ──
+  const idx = (x, y, z) => (x + 1) * 9 + (y + 1) * 3 + (z + 1);
+  const board = new Int8Array(27);       // flavour index 0..4
+  const cubieColors = new Float32Array(27 * 3);
+  const cubieScale  = new Float32Array(27).fill(1);
+  const cubieFlash  = new Float32Array(27);
+
+  let score = 0, moves = 0, best = 0;
+  try { best = Number(localStorage.getItem('jelly-match3-best') || 0); } catch {}
+  bestEl.textContent = String(best);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+  }
+
+  function syncColors() {
+    for (let i = 0; i < 27; i++) {
+      const rgb = FLAVOURS[board[i]].rgb;
+      cubieColors[i * 3]     = rgb[0];
+      cubieColors[i * 3 + 1] = rgb[1];
+      cubieColors[i * 3 + 2] = rgb[2];
+    }
+  }
+
+  // All 36 surface 3-in-a-row lines across the 6 outer faces (3 rows + 3 cols per face)
+  const FACE_LINES = [];
+  for (const s of [-1, 1]) {
+    for (const a of [-1, 0, 1]) {
+      // ±Z faces
+      FACE_LINES.push([idx(-1, a, s), idx(0, a, s), idx(1, a, s)]);
+      FACE_LINES.push([idx(a, -1, s), idx(a, 0, s), idx(a, 1, s)]);
+      // ±X faces
+      FACE_LINES.push([idx(s, a, -1), idx(s, a, 0), idx(s, a, 1)]);
+      FACE_LINES.push([idx(s, -1, a), idx(s, 0, a), idx(s, 1, a)]);
+      // ±Y faces
+      FACE_LINES.push([idx(-1, s, a), idx(0, s, a), idx(1, s, a)]);
+      FACE_LINES.push([idx(a, s, -1), idx(a, s, 0), idx(a, s, 1)]);
+    }
+  }
+
+  function findMatches() {
+    const matched = new Set();
+    let lineCount = 0;
+    for (const [a, b, c] of FACE_LINES) {
+      if (board[a] === board[b] && board[b] === board[c]) {
+        matched.add(a); matched.add(b); matched.add(c);
+        lineCount++;
+      }
+    }
+    return { matched: [...matched], lineCount };
+  }
+
+  function newGame() {
+    score = 0; moves = 0;
+    scoreEl.textContent = '0';
+    movesEl.textContent = '0';
+    for (let i = 0; i < 27; i++) {
+      board[i] = Math.floor(Math.random() * FLAVOURS.length);
+      cubieScale[i] = 1;
+      cubieFlash[i] = 0;
+    }
+    // Eliminate any accidental starting matches so the player earns every pop
+    for (let guard = 0; guard < 40; guard++) {
+      const { matched } = findMatches();
+      if (!matched.length) break;
+      matched.forEach((i) => { board[i] = (board[i] + 1 + Math.floor(Math.random() * (FLAVOURS.length - 1))) % FLAVOURS.length; });
+    }
+    syncColors();
+  }
+
+  let resolving = false;
+  function resolveMatches(combo = 1) {
+    const { matched, lineCount } = findMatches();
+    if (!matched.length) {
+      resolving = false;
+      return;
+    }
+    resolving = true;
+    const pts = lineCount * 100 * combo;
+    score += pts;
+    scoreEl.textContent = String(score);
+    if (score > best) {
+      best = score;
+      bestEl.textContent = String(best);
+      try { localStorage.setItem('jelly-match3-best', String(best)); } catch {}
+    }
+
+    SFX.playMatch(combo);
+    showToast(combo > 1 ? `${combo}× Cascade! +${pts}` : (lineCount > 1 ? `${lineCount} Lines! +${pts}` : `Match! +${pts}`));
+
+    // Flash & squish-pop matched cubies, then refill with fresh flavours
+    matched.forEach((i) => { cubieFlash[i] = 1.0; cubieScale[i] = 0.25; });
+    setTimeout(() => {
+      matched.forEach((i) => {
+        const old = board[i];
+        board[i] = (old + 1 + Math.floor(Math.random() * (FLAVOURS.length - 1))) % FLAVOURS.length;
+      });
+      syncColors();
+      setTimeout(() => resolveMatches(combo + 1), 320);
+    }, 260);
+  }
+
+  function permuteSlice(axis, layer, dir) {
+    const prev = new Int8Array(board);
+    for (let u = -1; u <= 1; u++) {
+      for (let v = -1; v <= 1; v++) {
+        const su = dir > 0 ? -v : v;
+        const sv = dir > 0 ? u : -u;
+        if (axis === 0) board[idx(u, layer, v)] = prev[idx(su, layer, sv)];
+        else if (axis === 1) board[idx(layer, u, v)] = prev[idx(layer, su, sv)];
+        else board[idx(u, v, layer)] = prev[idx(su, sv, layer)];
+      }
+    }
+    syncColors();
+  }
+
+  // ── Camera & Twist State ──
+  const ISO_PITCH = Math.atan(1 / Math.SQRT2);
+  let cameraMode = '3d';
+  const state = {
+    pitch: 0.36, yaw: -0.58, targetPitch: 0.36, targetYaw: -0.58,
+    zoom: 14.8, targetZoom: 14.8, ortho: 0, targetOrtho: 0,
+    offsetX: 0, offsetY: 0, lightMode: getRenderedScheme() === 'light' ? 1 : 0,
+    twisting: false, twistAxis: 0, twistLayer: 0, twistDir: 1,
+    twistStart: 0, twistDuration: 520, twistAngle: 0
+  };
+
+  function triggerTwist(axis, layer, dir) {
+    if (state.twisting || resolving) return;
+    state.twisting = true;
+    state.twistAxis = axis;
+    state.twistLayer = layer;
+    state.twistDir = dir;
+    state.twistStart = performance.now();
+    state.twistDuration = reducedMotionQuery.matches ? 180 : 480;
+    SFX.playTwist(axis);
+  }
+
+  function nearestAngle(cur, targetMod) {
+    const twoPi = Math.PI * 2;
+    return cur + (((targetMod - cur) % twoPi + twoPi * 1.5) % twoPi - Math.PI);
+  }
+
+  function setCameraView(name) {
+    cameraMode = name;
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
+    const halfPi = Math.PI * 0.5, quarterPi = Math.PI * 0.25;
+    if (name === '3d') {
+      state.targetOrtho = 0; state.targetPitch = 0.36; state.targetYaw = nearestAngle(state.targetYaw, -0.58);
+    } else if (name === 'iso') {
+      const k = Math.round((state.targetYaw - quarterPi) / halfPi);
+      state.targetYaw = quarterPi + k * halfPi;
+      state.targetPitch = state.targetPitch < 0 ? -ISO_PITCH : ISO_PITCH;
+      state.targetOrtho = 1;
+    } else {
+      state.targetPitch = Math.max(-(halfPi - 0.015), Math.min(halfPi - 0.015, Math.round(state.targetPitch / halfPi) * halfPi));
+      state.targetYaw = Math.round(state.targetYaw / halfPi) * halfPi;
+      state.targetOrtho = 1;
+    }
+    SFX.playTap();
+  }
+  viewBtns.forEach((b) => b.addEventListener('click', () => setCameraView(b.dataset.view)));
+
+  function stepEdgeYaw(dir) {
+    const halfPi = Math.PI * 0.5, quarterPi = Math.PI * 0.25;
+    if (cameraMode === 'iso') {
+      state.targetYaw = quarterPi + (Math.round((state.targetYaw - quarterPi) / halfPi) + dir) * halfPi;
+    } else {
+      state.targetYaw = (Math.round(state.targetYaw / halfPi) + dir) * halfPi;
+      if (cameraMode === '3d') { state.targetPitch = 0; state.targetOrtho = 1; cameraMode = 'ortho'; viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === 'ortho' ? 'true' : 'false')); }
+    }
+    SFX.playTap();
+  }
+  function stepEdgePitch(dir) {
+    const halfPi = Math.PI * 0.5;
+    if (cameraMode === 'iso') {
+      state.targetPitch = dir > 0 ? -ISO_PITCH : ISO_PITCH;
+    } else {
+      const steps = [-(halfPi - 0.015), 0, halfPi - 0.015];
+      let i = state.targetPitch < -0.5 ? 0 : (state.targetPitch > 0.5 ? 2 : 1);
+      state.targetPitch = steps[Math.max(0, Math.min(2, i - dir))];
+      state.targetYaw = Math.round(state.targetYaw / halfPi) * halfPi;
+      state.targetOrtho = 1; cameraMode = 'ortho';
+      viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === 'ortho' ? 'true' : 'false'));
+    }
+    SFX.playTap();
+  }
+  edgeLeft.addEventListener('click', () => stepEdgeYaw(-1));
+  edgeRight.addEventListener('click', () => stepEdgeYaw(1));
+  edgeUp.addEventListener('click', () => stepEdgePitch(1));
+  edgeDown.addEventListener('click', () => stepEdgePitch(-1));
+  btnNew.addEventListener('click', () => { newGame(); SFX.playTap(); showToast('Fresh jelly cube!'); });
+
+  // Orbit drag & scroll zoom
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (Math.hypot(dx, dy) > 1 && state.targetOrtho > 0) {
+      state.targetOrtho = 0; cameraMode = '3d';
+      viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === '3d' ? 'true' : 'false'));
+    }
+    state.targetYaw -= dx * 0.0085;
+    state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch + dy * 0.0085));
+    lx = e.clientX; ly = e.clientY;
+  });
+  const endDrag = () => { dragging = false; canvas.classList.remove('dragging'); };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.targetZoom = Math.max(2.4, Math.min(36.0, state.targetZoom * Math.exp(e.deltaY * 0.0012)));
+  }, { passive: false });
+
+  // ── 3D-Projected On-Cube Slice Arrows ──
+  const onCubeButtons = [];
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cube-arrow';
+    b.addEventListener('click', () => triggerTwist(Number(b.dataset.axis), Number(b.dataset.layer), Number(b.dataset.dir)));
+    cubeOverlay.appendChild(b);
+    onCubeButtons.push(b);
+  }
+
+  function worldToView(x, y, z, pitch, yaw) {
+    const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+    const x1 = cy * x - sy * z, z1 = sy * x + cy * z;
+    const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+    return [x1, cp * y - sp * z1, sp * y + cp * z1];
+  }
+
+  const CUBE_FACES = [
+    { n: [0, 0, -1], u: [1, 0, 0],  v: [0, 1, 0],  rowAxis: 0, rowSign: 1,  colAxis: 1, colSign: -1 },
+    { n: [0, 0, 1],  u: [-1, 0, 0], v: [0, 1, 0],  rowAxis: 0, rowSign: -1, colAxis: 1, colSign: 1  },
+    { n: [1, 0, 0],  u: [0, 0, 1],  v: [0, 1, 0],  rowAxis: 0, rowSign: 1,  colAxis: 2, colSign: 1  },
+    { n: [-1, 0, 0], u: [0, 0, -1], v: [0, 1, 0],  rowAxis: 0, rowSign: -1, colAxis: 2, colSign: -1 },
+    { n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, 1],  rowAxis: 2, rowSign: 1,  colAxis: 1, colSign: 1  },
+    { n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, -1], rowAxis: 2, rowSign: -1, colAxis: 1, colSign: -1 }
+  ];
+
+  function updateOnCubeButtons(W, H, MN, zoom) {
+    let bestFace = CUBE_FACES[0], bestDot = Infinity;
+    for (const f of CUBE_FACES) {
+      const vn = worldToView(f.n[0], f.n[1], f.n[2], state.pitch, state.yaw);
+      if (vn[2] < bestDot) { bestDot = vn[2]; bestFace = f; }
+    }
+    const camDist = Math.max(zoom, 7.2);
+    const focal = 1.25 * (camDist / Math.max(zoom, 0.5));
+    const faceD = 3.55, edgeD = 4.35, step = 2.4;
+
+    function project(wx, wy, wz) {
+      const [vx, vy, vz] = worldToView(wx, wy, wz, state.pitch, state.yaw);
+      const dz = Math.max(0.5, vz + camDist);
+      const uvx = vx * (focal / dz) + (vx * (1.25 / zoom) - vx * (focal / dz)) * state.ortho;
+      const uvy = vy * (focal / dz) + (vy * (1.25 / zoom) - vy * (focal / dz)) * state.ortho;
+      return [W * 0.5 + (uvx + state.offsetX) * MN, H * 0.5 - (uvy + state.offsetY) * MN];
+    }
+
+    const { n, u, v, rowAxis, rowSign, colAxis, colSign } = bestFace;
+    const pC = project(n[0] * faceD, n[1] * faceD, n[2] * faceD);
+    const pU = project(n[0] * faceD + u[0], n[1] * faceD + u[1], n[2] * faceD + u[2]);
+    const pV = project(n[0] * faceD + v[0], n[1] * faceD + v[1], n[2] * faceD + v[2]);
+    const uAng = Math.atan2(pU[1] - pC[1], pU[0] - pC[0]);
+    const vAng = Math.atan2(pV[1] - pC[1], pV[0] - pC[0]);
+    const axisToCoord = [1, 0, 2];
+
+    function place(i, wx, wy, wz, axis, layer, dir, ang, label) {
+      const [sx, sy] = project(wx, wy, wz);
+      const b = onCubeButtons[i];
+      const vis = sx > 56 && sx < W - 56 && sy > 106 && sy < H - 128;
+      b.style.opacity = vis ? '1' : '0';
+      b.style.pointerEvents = vis ? 'auto' : 'none';
+      b.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${ang.toFixed(3)}rad)`;
+      b.textContent = '›';
+      b.dataset.axis = String(axis); b.dataset.layer = String(layer); b.dataset.dir = String(dir);
+      b.setAttribute('aria-label', label);
+    }
+
+    [1, 0, -1].forEach((L, i) => {
+      const rowL = L * (v[axisToCoord[rowAxis]] || 1);
+      place(i, n[0]*faceD + u[0]*edgeD + v[0]*(L*step), n[1]*faceD + u[1]*edgeD + v[1]*(L*step), n[2]*faceD + u[2]*edgeD + v[2]*(L*step), rowAxis, rowL, -1 * rowSign, uAng, `Twist row ${i+1} right`);
+      place(3+i, n[0]*faceD - u[0]*edgeD + v[0]*(L*step), n[1]*faceD - u[1]*edgeD + v[1]*(L*step), n[2]*faceD - u[2]*edgeD + v[2]*(L*step), rowAxis, rowL, 1 * rowSign, uAng + Math.PI, `Twist row ${i+1} left`);
+    });
+    [-1, 0, 1].forEach((L, i) => {
+      const colL = L * (u[axisToCoord[colAxis]] || 1);
+      place(6+i, n[0]*faceD + u[0]*(L*step) + v[0]*edgeD, n[1]*faceD + u[1]*(L*step) + v[1]*edgeD, n[2]*faceD + u[2]*(L*step) + v[2]*edgeD, colAxis, colL, 1 * colSign, vAng, `Twist col ${i+1} up`);
+      place(9+i, n[0]*faceD + u[0]*(L*step) - v[0]*edgeD, n[1]*faceD + u[1]*(L*step) - v[1]*edgeD, n[2]*faceD + u[2]*(L*step) - v[2]*edgeD, colAxis, colL, -1 * colSign, vAng + Math.PI, `Twist col ${i+1} down`);
+    });
+  }
+
+  // ── WebGL2 Renderer ──
+  const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+  let program = null, locs = {};
+
+  function initWebGL() {
+    if (!gl) return false;
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, `#version 300 es\nprecision highp float;\nin vec2 aPos;\nvoid main(){gl_Position=vec4(aPos,0.,1.);}`);
+    gl.compileShader(vs);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, document.getElementById('frag-shader').textContent);
+    gl.compileShader(fs);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(fs)); return false; }
+
+    program = gl.createProgram();
+    gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,1,-1,-1,1,1,1,-1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(program, 'aPos');
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.useProgram(program);
+    ['uTime','uResolution','uOffset','uCamRot','uZoom','uOrtho','uTwistAngle','uTwistAxis','uTwistLayer','uLightMode','uCubieColors','uCubieScale','uCubieFlash']
+      .forEach((n) => { locs[n] = gl.getUniformLocation(program, n); });
+    return true;
+  }
+
+  function resize() {
+    if (!gl) return;
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  }
+  window.addEventListener('resize', resize);
+
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  let lastNow = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastNow) * 0.001);
+    lastNow = now;
+
+    if (state.twisting) {
+      const p = Math.min(1, (now - state.twistStart) / state.twistDuration);
+      state.twistAngle = ease(p) * (Math.PI * 0.5) * state.twistDir;
+      if (p >= 1) {
+        permuteSlice(state.twistAxis, state.twistLayer, state.twistDir);
+        state.twisting = false; state.twistAngle = 0;
+        moves++; movesEl.textContent = String(moves);
+        resolveMatches(1);
+      }
+    }
+
+    // Spring-recover popped cubie scales and fade match flash
+    const k = 1 - Math.exp(-dt * 8.0);
+    for (let i = 0; i < 27; i++) {
+      cubieScale[i] += (1.0 - cubieScale[i]) * k;
+      cubieFlash[i] *= Math.exp(-dt * 5.5);
+    }
+
+    state.pitch += (state.targetPitch - state.pitch) * k;
+    state.yaw   += (state.targetYaw - state.yaw) * k;
+    state.zoom  += (state.targetZoom - state.zoom) * k;
+    state.ortho += (state.targetOrtho - state.ortho) * (1 - Math.exp(-dt * 5.0));
+    state.lightMode += ((getRenderedScheme() === 'light' ? 1 : 0) - state.lightMode) * (1 - Math.exp(-dt * 4.5));
+
+    const W = window.innerWidth, H = window.innerHeight, MN = Math.max(1, Math.min(W, H));
+    const availW = Math.max(180, W - 140), availH = Math.max(180, H - 245);
+    const minZoom = (13.4 * MN) / Math.max(140, Math.min(availW, availH) * 0.88);
+    const fitFade = Math.max(0, Math.min(1, (state.zoom - 5.5) / 9.1));
+    const finalZoom = Math.max(2.4, state.zoom + Math.max(0, minZoom - 14.8) * fitFade);
+
+    if (gl && program) {
+      gl.uniform1f(locs.uTime, now * 0.001);
+      gl.uniform2f(locs.uResolution, canvas.width, canvas.height);
+      gl.uniform2f(locs.uOffset, 0, 0.015);
+      gl.uniform2f(locs.uCamRot, state.pitch, state.yaw);
+      gl.uniform1f(locs.uZoom, finalZoom);
+      gl.uniform1f(locs.uOrtho, state.ortho);
+      gl.uniform1f(locs.uTwistAngle, state.twistAngle);
+      gl.uniform1i(locs.uTwistAxis, state.twistAxis);
+      gl.uniform1f(locs.uTwistLayer, state.twistLayer);
+      gl.uniform1f(locs.uLightMode, state.lightMode);
+      gl.uniform3fv(locs.uCubieColors, cubieColors);
+      gl.uniform1fv(locs.uCubieScale, cubieScale);
+      gl.uniform1fv(locs.uCubieFlash, cubieFlash);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    updateOnCubeButtons(W, H, MN, finalZoom);
+    requestAnimationFrame(frame);
+  }
+
+  newGame();
+  if (initWebGL()) { resize(); requestAnimationFrame(frame); }
+})();
+</script>
+</body>
+</html>

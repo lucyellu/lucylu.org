@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<script>
+try {
+  const saved = localStorage.getItem('jelly-color-scheme');
+  if (saved === 'light' || saved === 'dark') {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch {}
+</script>
+<title>Jelly 2048 — Lucy Lu</title>
+<meta name="description" content="A raymarched 3D translucent jelly-candy 2048 game with ASMR sound packs.">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<style>
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/fonts/google/Manrope-var-latin.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light dark;
+  --accent: #f09c54;
+  --bg: light-dark(#f8f2ea, #09080c);
+  --ink: light-dark(#1d1614, #f5efe6);
+  --ink-dim: light-dark(rgba(29, 22, 20, 0.68), rgba(245, 239, 230, 0.68));
+  --glass: light-dark(rgba(255, 250, 244, 0.66), rgba(18, 16, 24, 0.58));
+  --glass-strong: light-dark(rgba(255, 250, 244, 0.88), rgba(22, 19, 30, 0.84));
+  --glass-border: light-dark(rgba(29, 22, 20, 0.12), rgba(255, 255, 255, 0.12));
+  --glass-highlight: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+  --shadow: light-dark(0 14px 36px rgba(62, 34, 24, 0.10), 0 18px 46px rgba(0, 0, 0, 0.45));
+  --radius-pill: 999px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.3s ease;
+}
+
+:where(a:any-link, button):focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 1; }
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center; gap: 10px; padding: 16px 20px; pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+
+.mode-nav {
+  display: inline-flex; align-items: center; gap: 3px; padding: 4px;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.mode-nav a {
+  padding: 6px 12px; border-radius: var(--radius-pill); text-decoration: none;
+  color: var(--ink-dim); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.mode-nav a:hover { color: var(--ink); }
+.mode-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+
+.hud {
+  display: inline-flex; align-items: center; gap: 16px; padding: 6px 16px;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.stat { display: flex; flex-direction: column; line-height: 1.1; }
+.stat-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
+.stat-v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.spacer { flex: 1; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.gummy-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 7px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.gummy-btn:hover { background: var(--glass-strong); border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border)); transform: translateY(-1px); }
+.gummy-btn:active { transform: scale(0.96); }
+
+.theme-toggle .icon-sun, .theme-toggle .icon-moon { display: none; align-items: center; gap: 6px; }
+@media (prefers-color-scheme: dark) { .theme-toggle .icon-sun { display: inline-flex; } }
+@media (prefers-color-scheme: light) { .theme-toggle .icon-moon { display: inline-flex; } }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-sun { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .icon-moon { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-sun { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-moon { display: inline-flex; }
+
+.color-pop {
+  position: fixed; inset: auto; top: 64px; right: 20px; margin: 0; width: 248px; padding: 16px;
+  border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--ink);
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.color-pop:popover-open { display: flex; flex-direction: column; gap: 12px; }
+.pop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pop-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
+.pop-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.preset-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mini-btn {
+  min-height: 26px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--glass-border);
+  background: var(--glass); color: var(--ink-dim); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+
+/* Projected crisp tile labels */
+.labels-layer {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+}
+.tile-label {
+  position: fixed; left: 0; top: 0;
+  transform: translate(-50%, -50%);
+  font-weight: 800; letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.25);
+  font-variant-numeric: tabular-nums;
+  user-select: none; will-change: transform, opacity;
+}
+.tile-label.dark-ink {
+  color: rgba(48, 30, 22, 0.86);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Wide edge swipe/slide paddles */
+.edge-nav {
+  position: fixed; z-index: 8; display: grid; place-items: center;
+  border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink-dim);
+  font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.edge-nav:hover { background: var(--glass-strong); color: var(--ink); }
+.edge-nav.left, .edge-nav.right { top: 50%; transform: translateY(-50%); width: 42px; height: 108px; border-radius: 21px; }
+.edge-nav.left { left: 16px; } .edge-nav.right { right: 16px; }
+.edge-nav.up, .edge-nav.down { left: 50%; transform: translateX(-50%); width: 112px; height: 36px; border-radius: 18px; }
+.edge-nav.up { top: 68px; } .edge-nav.down { bottom: 44px; }
+
+/* Game Over / Win banner */
+.banner {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
+  z-index: 15; padding: 24px 30px; border-radius: 24px; text-align: center;
+  border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--ink);
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+.banner h2 { margin: 0 0 6px; font-size: 24px; }
+.banner p { margin: 0 0 16px; color: var(--ink-dim); font-size: 14px; }
+
+.hint {
+  position: fixed; left: 0; right: 0; bottom: 12px; z-index: 6; text-align: center;
+  font-size: 11.5px; color: var(--ink-dim); pointer-events: none; user-select: none;
+}
+
+@media (max-width: 720px) {
+  .top { padding: 10px 12px; flex-wrap: wrap; }
+  .hint { display: none; }
+  .edge-nav.left, .edge-nav.right { width: 34px; height: 74px; }
+  .edge-nav.up, .edge-nav.down { width: 88px; height: 32px; }
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Jelly 2048 game board" role="img"></canvas>
+<div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+
+<header class="top">
+  <nav class="mode-nav" aria-label="Jelly modes">
+    <a href="./">Fidget</a>
+    <a href="./match3.html">Match-3</a>
+    <a href="./2048.html" aria-current="page">2048</a>
+  </nav>
+
+  <div class="hud" aria-live="polite">
+    <div class="stat"><span class="stat-k">Score</span><span class="stat-v" id="scoreVal">0</span></div>
+    <div class="stat"><span class="stat-k">Best</span><span class="stat-v" id="bestVal">0</span></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="top-actions">
+    <button type="button" class="gummy-btn" id="btnNew">New</button>
+    <button type="button" class="gummy-btn" id="btnSound" popovertarget="sound-popover" aria-label="Choose sound pack">
+      <span id="sound-icon" aria-hidden="true">🔊</span>
+      <span id="sound-label">Thocky</span>
+    </button>
+    <button type="button" class="gummy-btn theme-toggle" id="btnTheme">
+      <span class="icon-sun"><span aria-hidden="true">☀</span><span>Light</span></span>
+      <span class="icon-moon"><span aria-hidden="true">☾</span><span>Dark</span></span>
+    </button>
+  </div>
+</header>
+
+<div id="sound-popover" popover="auto" class="color-pop" aria-label="Sound effects">
+  <div class="pop-row">
+    <span class="pop-label">Sound Pack</span>
+    <button type="button" class="mini-btn" id="btnMuteToggle">Mute</button>
+  </div>
+  <div class="pop-presets">
+    <button type="button" class="preset-chip" data-sfx="mech" aria-pressed="true">Thocky Key</button>
+    <button type="button" class="preset-chip" data-sfx="golf" aria-pressed="false">Golf</button>
+    <button type="button" class="preset-chip" data-sfx="jelly" aria-pressed="false">Jelly</button>
+    <button type="button" class="preset-chip" data-sfx="kalimba" aria-pressed="false">Kalimba</button>
+    <button type="button" class="preset-chip" data-sfx="bubble" aria-pressed="false">Bubble Wrap</button>
+  </div>
+</div>
+
+<button type="button" class="edge-nav left"  id="slideLeft"  aria-label="Slide tiles left">‹</button>
+<button type="button" class="edge-nav right" id="slideRight" aria-label="Slide tiles right">›</button>
+<button type="button" class="edge-nav up"    id="slideUp"    aria-label="Slide tiles up">⌃</button>
+<button type="button" class="edge-nav down"  id="slideDown"  aria-label="Slide tiles down">⌄</button>
+
+<div class="banner" id="banner" role="dialog" aria-labelledby="bannerTitle">
+  <h2 id="bannerTitle">No more moves!</h2>
+  <p id="bannerSub">Ready for a fresh jelly tray?</p>
+  <button type="button" class="gummy-btn" id="btnBannerNew">Play Again</button>
+</div>
+
+<div class="hint">Arrow keys, WASD, swipe, or edge arrows to merge jelly tiles</div>
+
+<script type="x-shader/x-fragment" id="frag-shader">#version 300 es
+precision highp float;
+
+out vec4 O;
+
+uniform float uTime;
+uniform vec2  uResolution;
+uniform vec2  uTilt;          // subtle 3D parallax tilt
+uniform float uLightMode;
+uniform int   uTileCount;
+uniform vec2  uTilePos[16];   // world XY center of each active jelly tile
+uniform float uTileScale[16]; // spawn/merge squish scale
+uniform vec3  uTileColor[16]; // flavour RGB per tile
+uniform float uTileFlash[16]; // merge glow pulse
+
+#define FC gl_FragCoord.xy
+#define R  uResolution
+#define N  normalize
+#define S  smoothstep
+#define MN min(R.x, R.y)
+
+mat2 rot(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float noise(vec3 p) {
+  const vec3 s = vec3(7.0, 157.0, 113.0);
+  vec3 ip = floor(p);
+  vec4 h = vec4(0.0, s.yz, s.y + s.z) + dot(ip, s);
+  p -= ip;
+  p = p * p * (3.0 - 2.0 * p);
+  h = mix(fract(sin(h) * 43758.5453), fract(sin(h + s.x) * 43758.5453), p.x);
+  h.xy = mix(h.xz, h.yw, p.y);
+  return mix(h.x, h.y, p.z);
+}
+
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+float sdRoundBox(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+// Returns (signed distance, hitId: -1 = tray, 0..15 = tile index)
+vec2 mapScene(vec3 p) {
+  // Recessed base tray behind the jelly tiles
+  float dTray = sdRoundBox(p - vec3(0.0, 0.0, 0.92), vec3(4.55, 4.55, 0.25), 0.32);
+  float bestD = dTray;
+  float bestId = -1.0;
+
+  for (int i = 0; i < 16; i++) {
+    if (i >= uTileCount) break;
+    float sc = uTileScale[i];
+    if (sc < 0.05) continue;
+    vec3 tp = p - vec3(uTilePos[i], 0.0);
+    // Quick AABB reject for fast raymarching
+    if (abs(tp.x) > 1.35 || abs(tp.y) > 1.35 || abs(tp.z) > 1.25) continue;
+    float d = sdRoundBox(tp, vec3(0.76 * sc, 0.76 * sc, 0.44 * sc), 0.18 * sc)
+            - 3.5e-3 * (noise(tp * 22.0) + noise(tp * 44.0));
+    if (d < bestD) {
+      bestD = d;
+      bestId = float(i);
+    }
+  }
+  return vec2(bestD, bestId);
+}
+
+vec3 calcNorm(vec3 p) {
+  float h = 1.2e-3;
+  vec2 k = vec2(-1.0, 1.0) * 0.5773;
+  return N(
+    k.xyy * mapScene(p + k.xyy * h).x +
+    k.yxy * mapScene(p + k.yxy * h).x +
+    k.yyx * mapScene(p + k.yyx * h).x +
+    k.xxx * mapScene(p + k.xxx * h).x
+  );
+}
+
+float getsss(vec3 p, vec3 ldir, float dist, float k) {
+  if (dist < 5e-5) return 0.0;
+  float ddist = dist * k;
+  return clamp(mapScene(p + ldir * dist).x / dist, 0.0, 1.0) +
+         clamp(mapScene(p + ldir * ddist).x / ddist, 0.0, 1.0);
+}
+
+vec3 aces(const vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void applyCam(inout vec3 p) {
+  p.yz *= rot(uTilt.x);
+  p.xz *= rot(uTilt.y);
+}
+
+void main() {
+  vec2 uv = (FC - 0.5 * R) / MN;
+  float radial = length(uv);
+  vec3 darkBg  = vec3(0.035, 0.030, 0.048) + vec3(0.95, 0.58, 0.35) * exp(-radial * 2.5) * 0.10;
+  vec3 lightBg = vec3(0.973, 0.949, 0.918) - vec3(0.04, 0.05, 0.06) * clamp(radial * 0.65, 0.0, 1.0);
+  vec3 bg = mix(darkBg, lightBg, uLightMode);
+
+  vec3 ro = vec3(0.0, 0.0, -14.8);
+  vec3 rd = N(vec3(uv, 1.25));
+  applyCam(ro);
+  applyCam(rd);
+
+  float dd = 6.0;
+  vec3 p = ro + rd * dd;
+  bool hit = false;
+  float hitId = -1.0;
+
+  for (int i = 0; i < 96; i++) {
+    vec2 res = mapScene(p);
+    if (abs(res.x) < 1.2e-3) {
+      hit = true;
+      hitId = res.y;
+      break;
+    }
+    dd += res.x * 0.85;
+    if (dd > 22.0) break;
+    p = ro + rd * dd;
+  }
+
+  vec3 col = bg;
+
+  if (hit) {
+    vec3 n = calcNorm(p);
+    vec3 lp = vec3(2.0, 9.0, -14.0);
+    applyCam(lp);
+    vec3 l = N(lp - p);
+    float dif  = clamp(dot(l, n), 0.0, 1.0);
+    float spec = pow(clamp(dot(reflect(rd, n), l), 0.0, 1.0), 38.0);
+
+    if (hitId < -0.5) {
+      // Soft matte frosted tray with subtle 4x4 slot wells
+      vec2 cell = mod(p.xy + 4.4, 2.2) - 1.1;
+      float well = S(0.86, 0.72, max(abs(cell.x), abs(cell.y))) * step(max(abs(p.x), abs(p.y)), 4.35);
+      vec3 trayDark  = vec3(0.085, 0.078, 0.115) - well * vec3(0.032, 0.030, 0.042);
+      vec3 trayLight = vec3(0.915, 0.875, 0.828) - well * vec3(0.055, 0.050, 0.048);
+      vec3 trayCol = mix(trayDark, trayLight, uLightMode);
+      col = trayCol * (0.78 + 0.28 * dif) + spec * mix(0.08, 0.16, uLightMode);
+    } else {
+      int idx = int(hitId + 0.5);
+      vec3 mat = vec3(1.0);
+      float fl = 0.0;
+      for (int i = 0; i < 16; i++) {
+        if (i == idx) { mat = uTileColor[i]; fl = uTileFlash[i]; break; }
+      }
+
+      float sss = 0.0;
+      float jitter = mix(0.88, 1.0, ign(FC));
+      vec3 ldir = N(lp);
+      for (float i = 0.0; i < 8.0; i += 1.0) {
+        sss += getsss(p, ldir, (i / 8.0) * jitter, 10.0);
+      }
+      sss *= 0.26;
+
+      vec3 jelly = vec3(0.0);
+      jelly += sss * mat * (1.05 + fl * 0.7);
+      jelly += 0.14 * mat + 0.05 * dif * mat;
+      jelly += spec * 0.48 * mat + spec * 0.75;
+      jelly += vec3(1.0, 0.96, 0.85) * fl * 0.55;
+      jelly = tanh(jelly * jelly * jelly);
+      jelly = sqrt(max(jelly, 0.0));
+      jelly = aces(jelly);
+      jelly = S(0.0, 1.0, jelly);
+
+      if (uLightMode > 0.01) {
+        jelly = mix(jelly, mix(jelly, mat * 0.88 + 0.16, 0.18), uLightMode);
+      }
+      col = jelly;
+    }
+  }
+
+  O = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  // Luscious jelly flavour palette per power of 2
+  const TIER_COLORS = {
+    2:    { rgb: [0.96, 0.86, 0.76], darkInk: true  }, // Lychee Cream
+    4:    { rgb: [0.97, 0.74, 0.50], darkInk: true  }, // Honey Peach
+    8:    { rgb: [0.95, 0.58, 0.30], darkInk: false }, // Mango
+    16:   { rgb: [0.96, 0.41, 0.28], darkInk: false }, // Tangerine
+    32:   { rgb: [0.92, 0.38, 0.60], darkInk: false }, // Pink Berry
+    64:   { rgb: [0.85, 0.22, 0.44], darkInk: false }, // Raspberry
+    128:  { rgb: [0.36, 0.82, 0.66], darkInk: true  }, // Mint Soda
+    256:  { rgb: [0.28, 0.74, 0.88], darkInk: false }, // Lagoon
+    512:  { rgb: [0.58, 0.44, 0.86], darkInk: false }, // Grape
+    1024: { rgb: [0.46, 0.32, 0.92], darkInk: false }, // Ultraviolet
+    2048: { rgb: [1.00, 0.82, 0.26], darkInk: true  }  // Prismatic Gold
+  };
+
+  function getTier(val) {
+    return TIER_COLORS[val] || TIER_COLORS[2048];
+  }
+
+  const canvas        = document.getElementById('stage');
+  const labelsLayer   = document.getElementById('labelsLayer');
+  const scoreEl       = document.getElementById('scoreVal');
+  const bestEl        = document.getElementById('bestVal');
+  const bannerEl      = document.getElementById('banner');
+  const bannerTitle   = document.getElementById('bannerTitle');
+  const bannerSub     = document.getElementById('bannerSub');
+  const btnNew        = document.getElementById('btnNew');
+  const btnBannerNew  = document.getElementById('btnBannerNew');
+  const btnTheme      = document.getElementById('btnTheme');
+  const soundIcon     = document.getElementById('sound-icon');
+  const soundLabel    = document.getElementById('sound-label');
+  const btnMuteToggle = document.getElementById('btnMuteToggle');
+  const sfxBtns       = [...document.querySelectorAll('.preset-chip[data-sfx]')];
+  const schemeMeta    = document.querySelector('meta[name="color-scheme"]');
+  const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getRenderedScheme() {
+    const c = schemeMeta.content;
+    if (c === 'light' || c === 'dark') return c;
+    return darkSchemeQuery.matches ? 'dark' : 'light';
+  }
+  btnTheme.addEventListener('click', () => {
+    const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+    const sys = darkSchemeQuery.matches ? 'dark' : 'light';
+    try {
+      if (target === sys) { localStorage.removeItem('jelly-color-scheme'); schemeMeta.content = 'light dark'; }
+      else { localStorage.setItem('jelly-color-scheme', target); schemeMeta.content = target; }
+    } catch { schemeMeta.content = target; }
+    SFX.playSlide(0);
+  });
+
+  // ── Compact ASMR SFX Engine (with Golf WAVs + harmonic merge scaling) ──
+  const SFX = (() => {
+    const LABELS = { mech: 'Thocky', golf: 'Golf', jelly: 'Jelly', kalimba: 'Kalimba', bubble: 'Bubble Wrap' };
+    const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    let ctx = null, whiteBuf = null, pinkBuf = null;
+    let enabled = true, pack = 'mech';
+    let golfHits = [], golfLoading = false, lastGolf = -1;
+
+    try {
+      if (localStorage.getItem('jelly-sound') === 'off') enabled = false;
+      const sp = localStorage.getItem('jelly-sfx-pack');
+      if (sp && LABELS[sp]) pack = sp;
+    } catch {}
+
+    function syncUI() {
+      soundIcon.textContent = enabled ? '🔊' : '🔇';
+      soundLabel.textContent = enabled ? LABELS[pack] : 'Muted';
+      btnMuteToggle.textContent = enabled ? 'Mute' : 'Unmute';
+      sfxBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.sfx === pack ? 'true' : 'false'));
+    }
+    syncUI();
+
+    function loadGolf(c) {
+      if (golfLoading || !c) return;
+      golfLoading = true;
+      for (let i = 1; i <= 8; i++) {
+        fetch(`./audio/golf/hit-${i}.wav`).then(r => r.ok ? r.arrayBuffer() : null)
+          .then(b => b ? c.decodeAudioData(b) : null)
+          .then(d => { if (d) golfHits.push(d); }).catch(() => {});
+      }
+    }
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const len = ctx.sampleRate;
+        whiteBuf = ctx.createBuffer(1, len, len);
+        pinkBuf = ctx.createBuffer(1, len, len);
+        const wd = whiteBuf.getChannelData(0), pd = pinkBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          wd[i] = w;
+          b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
+          pd[i] = (b0 + b1 + b2 + w * 0.015) * 1.4;
+        }
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (pack === 'golf' && !golfLoading) loadGolf(ctx);
+      return ctx;
+    }
+
+    function tone(c, t, dur, f0, f1, peak, wave = 'sine') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = wave; o.frequency.setValueAtTime(f0, t);
+      if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.85);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+
+    function noise(c, buf, t, dur, freq, q, peak) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); f.Q.setValueAtTime(q, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f).connect(g).connect(c.destination);
+      s.start(t, Math.random() * 0.4, dur + 0.02);
+    }
+
+    function playSlide(maxMergeVal = 0) {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime;
+      const tierIdx = maxMergeVal > 0 ? Math.min(10, Math.round(Math.log2(maxMergeVal)) - 1) : 0;
+      const mult = 0.94 + tierIdx * 0.04;
+
+      if (pack === 'golf' && golfHits.length) {
+        let i = Math.floor(Math.random() * golfHits.length);
+        if (golfHits.length > 1 && i === lastGolf) i = (i + 1) % golfHits.length;
+        lastGolf = i;
+        const src = c.createBufferSource(), g = c.createGain();
+        src.buffer = golfHits[i];
+        src.playbackRate.setValueAtTime(maxMergeVal ? 1.0 + tierIdx * 0.03 : 0.92, now);
+        g.gain.setValueAtTime(maxMergeVal ? 0.78 : 0.45, now);
+        src.connect(g).connect(c.destination); src.start(now);
+      } else if (pack === 'bubble') {
+        noise(c, whiteBuf, now, 0.024, 1800 * mult, 1.8, maxMergeVal ? 0.24 : 0.14);
+        tone(c, now, 0.055, 440 * mult, 140, maxMergeVal ? 0.24 : 0.15, 'sine');
+      } else if (pack === 'kalimba') {
+        const note = SCALE[tierIdx % SCALE.length];
+        tone(c, now, 0.36, note, note * 0.998, maxMergeVal ? 0.16 : 0.09, 'sine');
+        if (maxMergeVal) tone(c, now, 0.20, note * 1.5, note * 1.495, 0.06, 'triangle');
+      } else if (pack === 'jelly') {
+        noise(c, pinkBuf, now, 0.22, 460 * mult, 7.5, maxMergeVal ? 0.20 : 0.12);
+        tone(c, now, 0.22, 180 * mult, (maxMergeVal ? 310 : 230) * mult, maxMergeVal ? 0.18 : 0.10, 'sine');
+      } else {
+        noise(c, whiteBuf, now, 0.02, 2600 * mult, 2.8, maxMergeVal ? 0.16 : 0.10);
+        tone(c, now, 0.065, 215 * mult, 96, maxMergeVal ? 0.22 : 0.14, 'triangle');
+      }
+    }
+
+    btnMuteToggle.addEventListener('click', () => {
+      enabled = !enabled; syncUI();
+      try { localStorage.setItem('jelly-sound', enabled ? 'on' : 'off'); } catch {}
+    });
+    sfxBtns.forEach((b) => b.addEventListener('click', () => {
+      pack = b.dataset.sfx; enabled = true; syncUI();
+      try { localStorage.setItem('jelly-sfx-pack', pack); localStorage.setItem('jelly-sound', 'on'); } catch {}
+      const c = ensure();
+      if (pack === 'golf' && c && !golfHits.length) setTimeout(() => playSlide(16), 180);
+      else playSlide(16);
+    }));
+
+    return { playSlide };
+  })();
+
+  // ── 2048 Logic with Smooth Animated Tiles ──
+  // Grid cell (r, c) maps to world XY: x = (c - 1.5) * 2.2, y = (1.5 - r) * 2.2
+  const CELL_STEP = 2.2;
+  const cellToWorld = (r, c) => [(c - 1.5) * CELL_STEP, (1.5 - r) * CELL_STEP];
+
+  let tiles = []; // { id, val, r, c, wx, wy, scale, targetScale, flash, labelEl }
+  let nextTileId = 1;
+  let score = 0, best = 0, won = false;
+  try { best = Number(localStorage.getItem('jelly-2048-best') || 0); } catch {}
+  bestEl.textContent = String(best);
+
+  function createTile(r, c, val) {
+    const [wx, wy] = cellToWorld(r, c);
+    const el = document.createElement('div');
+    el.className = 'tile-label';
+    labelsLayer.appendChild(el);
+    const t = { id: nextTileId++, val, r, c, wx, wy, scale: 0.12, targetScale: 1.0, flash: 0.25, labelEl: el };
+    updateLabelStyle(t);
+    tiles.push(t);
+    return t;
+  }
+
+  function updateLabelStyle(t) {
+    t.labelEl.textContent = String(t.val);
+    t.labelEl.classList.toggle('dark-ink', !!getTier(t.val).darkInk);
+  }
+
+  function clearTiles() {
+    tiles.forEach((t) => t.labelEl.remove());
+    tiles = [];
+  }
+
+  function spawnRandom() {
+    const occupied = new Set(tiles.map((t) => `${t.r},${t.c}`));
+    const empty = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (!occupied.has(`${r},${c}`)) empty.push([r, c]);
+      }
+    }
+    if (!empty.length) return false;
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    createTile(r, c, Math.random() < 0.9 ? 2 : 4);
+    return true;
+  }
+
+  function canMove() {
+    if (tiles.length < 16) return true;
+    const g = Array.from({ length: 4 }, () => Array(4).fill(0));
+    tiles.forEach((t) => { g[t.r][t.c] = t.val; });
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (r < 3 && g[r][c] === g[r + 1][c]) return true;
+        if (c < 3 && g[r][c] === g[r][c + 1]) return true;
+      }
+    }
+    return false;
+  }
+
+  function newGame() {
+    clearTiles();
+    score = 0; won = false;
+    scoreEl.textContent = '0';
+    bannerEl.classList.remove('show');
+    spawnRandom();
+    spawnRandom();
+  }
+
+  function move(dir) {
+    // dir: 'left' | 'right' | 'up' | 'down'
+    const grid = Array.from({ length: 4 }, () => Array(4).fill(null));
+    tiles.forEach((t) => { grid[t.r][t.c] = t; });
+
+    let moved = false;
+    let maxMerge = 0;
+    const toRemove = new Set();
+
+    const lines = [];
+    for (let i = 0; i < 4; i++) {
+      const line = [];
+      for (let j = 0; j < 4; j++) {
+        if (dir === 'left')  line.push([i, j]);
+        if (dir === 'right') line.push([i, 3 - j]);
+        if (dir === 'up')    line.push([j, i]);
+        if (dir === 'down')  line.push([3 - j, i]);
+      }
+      lines.push(line);
+    }
+
+    for (const line of lines) {
+      const items = line.map(([r, c]) => grid[r][c]).filter(Boolean);
+      let writeIdx = 0;
+      for (let k = 0; k < items.length; k++) {
+        const cur = items[k];
+        const next = items[k + 1];
+        const [tr, tc] = line[writeIdx];
+        if (next && next.val === cur.val) {
+          // Merge next into cur
+          if (cur.r !== tr || cur.c !== tc || next.r !== tr || next.c !== tc) moved = true;
+          cur.r = tr; cur.c = tc;
+          cur.val *= 2;
+          cur.scale = 1.24; // bouncy gummy merge pop!
+          cur.flash = 1.0;
+          updateLabelStyle(cur);
+          toRemove.add(next);
+          score += cur.val;
+          if (cur.val > maxMerge) maxMerge = cur.val;
+          if (cur.val === 2048 && !won) {
+            won = true;
+            bannerTitle.textContent = '2048 Jelly Master!';
+            bannerSub.textContent = 'You made Prismatic Gold Jelly! Keep going or start fresh.';
+            bannerEl.classList.add('show');
+          }
+          k++;
+        } else {
+          if (cur.r !== tr || cur.c !== tc) moved = true;
+          cur.r = tr; cur.c = tc;
+        }
+        writeIdx++;
+      }
+    }
+
+    if (!moved) return;
+
+    // Remove merged-away tiles
+    toRemove.forEach((t) => t.labelEl.remove());
+    tiles = tiles.filter((t) => !toRemove.has(t));
+
+    scoreEl.textContent = String(score);
+    if (score > best) {
+      best = score;
+      bestEl.textContent = String(best);
+      try { localStorage.setItem('jelly-2048-best', String(best)); } catch {}
+    }
+
+    spawnRandom();
+    SFX.playSlide(maxMerge);
+
+    if (!canMove()) {
+      bannerTitle.textContent = 'No more moves!';
+      bannerSub.textContent = `Final score: ${score}`;
+      bannerEl.classList.add('show');
+    }
+  }
+
+  // ── Controls: Keyboard, Edge Buttons, Swipe, Subtle 3D Tilt ──
+  const tilt = { x: 0.14, y: 0.0, tx: 0.14, ty: 0.0 };
+  window.addEventListener('pointermove', (e) => {
+    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+    const ny = (e.clientY / window.innerHeight) * 2 - 1;
+    tilt.ty = -nx * 0.16;
+    tilt.tx = 0.12 - ny * 0.14;
+  });
+
+  let sx = 0, sy = 0, swiping = false;
+  canvas.addEventListener('pointerdown', (e) => { swiping = true; sx = e.clientX; sy = e.clientY; });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.hypot(dx, dy) < 28) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') { e.preventDefault(); move('left'); }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); move('right'); }
+    if (e.key === 'ArrowUp'    || e.key === 'w' || e.key === 'W') { e.preventDefault(); move('up'); }
+    if (e.key === 'ArrowDown'  || e.key === 's' || e.key === 'S') { e.preventDefault(); move('down'); }
+  });
+
+  document.getElementById('slideLeft').addEventListener('click',  () => move('left'));
+  document.getElementById('slideRight').addEventListener('click', () => move('right'));
+  document.getElementById('slideUp').addEventListener('click',    () => move('up'));
+  document.getElementById('slideDown').addEventListener('click',  () => move('down'));
+  btnNew.addEventListener('click', () => { newGame(); SFX.playSlide(0); });
+  btnBannerNew.addEventListener('click', () => { newGame(); SFX.playSlide(0); });
+
+  // ── WebGL2 Renderer ──
+  const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+  let program = null, locs = {};
+  const uPos   = new Float32Array(16 * 2);
+  const uScale = new Float32Array(16);
+  const uColor = new Float32Array(16 * 3);
+  const uFlash = new Float32Array(16);
+
+  function initWebGL() {
+    if (!gl) return false;
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, `#version 300 es\nprecision highp float;\nin vec2 aPos;\nvoid main(){gl_Position=vec4(aPos,0.,1.);}`);
+    gl.compileShader(vs);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, document.getElementById('frag-shader').textContent);
+    gl.compileShader(fs);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(fs)); return false; }
+
+    program = gl.createProgram();
+    gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,1,-1,-1,1,1,1,-1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(program, 'aPos');
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.useProgram(program);
+    ['uTime','uResolution','uTilt','uLightMode','uTileCount','uTilePos','uTileScale','uTileColor','uTileFlash']
+      .forEach((n) => { locs[n] = gl.getUniformLocation(program, n); });
+    return true;
+  }
+
+  function resize() {
+    if (!gl) return;
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  }
+  window.addEventListener('resize', resize);
+
+  function worldToScreen(wx, wy, wz, W, H, MN) {
+    const cy = Math.cos(-tilt.y), sy = Math.sin(-tilt.y);
+    const x1 = cy * wx - sy * wz, z1 = sy * wx + cy * wz;
+    const cp = Math.cos(-tilt.x), sp = Math.sin(-tilt.x);
+    const y2 = cp * wy - sp * z1, z2 = sp * wy + cp * z1;
+    const dz = Math.max(1.0, z2 + 14.8);
+    const uvx = x1 * (1.25 / dz);
+    const uvy = y2 * (1.25 / dz);
+    return [W * 0.5 + uvx * MN, H * 0.5 - uvy * MN];
+  }
+
+  let lightMode = getRenderedScheme() === 'light' ? 1 : 0;
+  let lastNow = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastNow) * 0.001);
+    lastNow = now;
+    const kSlide = 1 - Math.exp(-dt * 18.0);
+    const kTilt  = 1 - Math.exp(-dt * 5.0);
+
+    tilt.x += (tilt.tx - tilt.x) * kTilt;
+    tilt.y += (tilt.ty - tilt.y) * kTilt;
+    lightMode += ((getRenderedScheme() === 'light' ? 1 : 0) - lightMode) * (1 - Math.exp(-dt * 4.5));
+
+    const W = window.innerWidth, H = window.innerHeight, MN = Math.max(1, Math.min(W, H));
+    const baseFont = Math.max(16, Math.round(MN * 0.044));
+
+    const count = Math.min(16, tiles.length);
+    for (let i = 0; i < count; i++) {
+      const t = tiles[i];
+      const [twx, twy] = cellToWorld(t.r, t.c);
+      t.wx += (twx - t.wx) * kSlide;
+      t.wy += (twy - t.wy) * kSlide;
+      t.scale += (t.targetScale - t.scale) * (1 - Math.exp(-dt * 12.0));
+      t.flash *= Math.exp(-dt * 6.0);
+
+      uPos[i * 2] = t.wx;
+      uPos[i * 2 + 1] = t.wy;
+      uScale[i] = t.scale;
+      const rgb = getTier(t.val).rgb;
+      uColor[i * 3] = rgb[0]; uColor[i * 3 + 1] = rgb[1]; uColor[i * 3 + 2] = rgb[2];
+      uFlash[i] = t.flash;
+
+      const [sx, sy] = worldToScreen(t.wx, t.wy, -0.58 * t.scale, W, H, MN);
+      const digits = String(t.val).length;
+      const fSize = Math.round(baseFont * (digits >= 4 ? 0.66 : digits === 3 ? 0.80 : 1.0));
+      t.labelEl.style.fontSize = `${fSize}px`;
+      t.labelEl.style.opacity = t.scale > 0.3 ? '1' : '0';
+      t.labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${t.scale.toFixed(3)})`;
+    }
+
+    if (gl && program) {
+      gl.uniform1f(locs.uTime, now * 0.001);
+      gl.uniform2f(locs.uResolution, canvas.width, canvas.height);
+      gl.uniform2f(locs.uTilt, tilt.x, tilt.y);
+      gl.uniform1f(locs.uLightMode, lightMode);
+      gl.uniform1i(locs.uTileCount, count);
+      gl.uniform2fv(locs.uTilePos, uPos);
+      gl.uniform1fv(locs.uTileScale, uScale);
+      gl.uniform3fv(locs.uTileColor, uColor);
+      gl.uniform1fv(locs.uTileFlash, uFlash);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  newGame();
+  if (initWebGL()) { resize(); requestAnimationFrame(frame); }
+})();
+</script>
+</body>
+</html>
