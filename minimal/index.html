@@ -26,10 +26,28 @@
   --th-border-faint: rgba(205, 50, 34, 0.10);
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --scrollbar-thumb: var(--th-muted);
+  --scrollbar-track: var(--th-bg);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  html, .wx-cal-body { scrollbar-width: auto; }
+  html::-webkit-scrollbar, .wx-cal-body::-webkit-scrollbar { width: 8px; height: 8px; }
+  html::-webkit-scrollbar-thumb, .wx-cal-body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  html::-webkit-scrollbar-track, .wx-cal-body::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
 
 body {
   margin: 0;
@@ -216,6 +234,8 @@ header.topbar {
   padding: 10px 14px 12px;
   overflow-y: auto;
   flex: 1 1 auto;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  scrollbar-width: thin;
 }
 .wx-dow {
   display: grid;
