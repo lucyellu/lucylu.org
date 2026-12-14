@@ -452,13 +452,12 @@ void main() {
 (() => {
   'use strict';
 
-  // 5 distinct, appetizing jelly flavours for Match-3
+  // Exact 4 default jelly colours: Mint (125,151,143), Mango (206,151,100), Grape (143,113,198), Pink (228,114,159)
   const FLAVOURS = [
-    { name: 'Coral',  rgb: [0.98, 0.42, 0.34] },
-    { name: 'Mint',   rgb: [0.42, 0.82, 0.68] },
-    { name: 'Mango',  rgb: [0.96, 0.72, 0.34] },
-    { name: 'Grape',  rgb: [0.62, 0.46, 0.88] },
-    { name: 'Pink',   rgb: [0.95, 0.44, 0.65] }
+    { name: 'Mint',  rgb: [125 / 255, 151 / 255, 143 / 255] },
+    { name: 'Mango', rgb: [206 / 255, 151 / 255, 100 / 255] },
+    { name: 'Grape', rgb: [143 / 255, 113 / 255, 198 / 255] },
+    { name: 'Pink',  rgb: [228 / 255, 114 / 255, 159 / 255] }
   ];
 
   const canvas        = document.getElementById('stage');
