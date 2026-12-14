@@ -163,6 +163,7 @@ figure.slide { margin:1.8em 0; }
 <tr><td>Septic patients alerted within 3 hours of onset (higher is better)</td><td class="n">80% &rarr; 79% (&minus;1 point)</td><td class="n">81% &rarr; 77% (&minus;4 points)</td></tr>
 <tr><td>General skills test (higher is better)</td><td class="n">90% &rarr; 82% (&minus;8 points)</td><td class="n">94.5% &rarr; 94% (&minus;0.5 points)</td></tr>
 </table>
+<figure class="slide"><img src="/blog/img/hours-ahead-not-years-away/slides/11-trade.webp" alt="Chart: Up to a Third Fewer False Alarms, for a Few Early Alerts. False alarms per patient per day fell from 4.7 to 3.6 with gpt-oss-20b and from 4.7 to 3.1 with Nemotron 3.5 Lightning. Septic patients alerted within 3 hours went from 80% to 79% and from 81% to 77%." width="1440" height="810" loading="lazy" decoding="async"></figure>
 <p>Each draw is 3,000 hospital B patients. The untrained models almost never vetoed, so they scored like the screener alone: the gain comes from post-training. When gpt-oss silenced an alarm, the alarm was false 97% of the time.</p>
 <p>The obvious objection is that a stricter screener threshold would do the same. At the same false-alarm rate (3.67 per patient-day), the stricter threshold alerted 77.2% of septic patients by 3 hours after onset and the veto alerted 82.2%. Over 3,142 paired stays, the veto also had the better overall score, and that gain held up statistically (its 95% confidence interval stays above zero).</p>
 <p>Nemotron gave the bigger gain but lost more early alerts. Its threshold (0.6) was chosen on draws 0 to 2, and draws 3 and 4 were run afterwards on fresh patients. The two entries share only draws 0 to 2, so they are not a strict head-to-head.</p>
@@ -180,7 +181,7 @@ figure.slide { margin:1.8em 0; }
 <li><b>The best score was the wrong model.</b> With two White Circle rules, the veto had the best overall score but silenced patients in shock. Adding the shock rule raised timely alerts from 75.6% to 82.2%, and that is the model I shipped.</li>
 <li><b>One threshold flipped Nemotron's result.</b> At 0.5 it vetoed most alarms and lost to the base model. At 0.6 it gave the largest gain of either entry.</li>
 </ul>
-<figure class="slide"><img src="/blog/img/hours-ahead-not-years-away/slides/10-training.webp" alt="Slide: What the Training Taught Me" width="1440" height="810" loading="lazy" decoding="async"></figure>
+<figure class="slide"><img src="/blog/img/hours-ahead-not-years-away/slides/10-veto.webp" alt="Chart: A Veto Beats a Stricter Alarm. At the same 3.7 false alarms per patient per day, a stricter screener alerted 77% of septic patients within 3 hours and the screener plus Qualm alerted 82%. Teaching Qualm never to silence a patient in shock raised timely alerts from 76% to 82%." width="1440" height="810" loading="lazy" decoding="async"></figure>
 </div>
 </section>
 <div class="break" aria-hidden="true"><span class="fleuron"></span></div>
