@@ -68,7 +68,7 @@ body[data-rail="hidden"] { --rail-w: 0px; }
   padding-right: var(--rail-w);
   transition: padding-right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (max-width: 900px) {
+@media (max-width: 600px) {
   .page-wrap { padding-right: 0; }
 }
 
@@ -334,14 +334,12 @@ body[data-rail="hidden"] .rail-reopen {
   position: fixed;
   inset: 0;
   z-index: 41;
-  background: rgba(0, 0, 0, 0.26);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: transparent;
 }
-@media (max-width: 900px) {
-  body:not([data-rail="hidden"]) .nav-backdrop { display: block; }
+@media (max-width: 600px) {
+  body[data-rail="expanded"] .nav-backdrop { display: block; }
   .side-nav {
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
   }
 }
 
@@ -2284,7 +2282,7 @@ footer.contact-card {
   const sideHide = document.getElementById('side-hide');
   const railReopen = document.getElementById('rail-reopen');
   const navLinks = [...document.querySelectorAll('.side-list a[data-sec]')];
-  const isMobile = () => window.innerWidth <= 900;
+  const isMobile = () => window.innerWidth <= 600;
 
   let railState = isMobile() ? 'hidden' : 'mini';
   if (!isMobile()) {
