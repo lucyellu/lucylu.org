@@ -1677,6 +1677,27 @@ a.social-chip:hover { background: var(--th-card2); }
   border: 1px solid var(--th-border-faint);
   background: #000;
 }
+.li-cover {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--th-border-faint);
+  display: block;
+}
+.li-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: -30px;
+  padding: 0 8px;
+}
+.li-header .social-avatar {
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--th-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
 .yt-embed-wrap iframe {
   position: absolute;
   inset: 0;
@@ -2809,8 +2830,9 @@ body[data-theme="hunter"] .x-embed-slot {
 
     if (host === 'linkedin.com') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<img class="social-avatar" src="/assets/images/ig-avatar.jpg" alt="Lucy Lu on LinkedIn">' +
+        '<img class="li-cover" src="/assets/images/linkedin_Cover%20photo.jpg" alt="" loading="lazy">' +
+        '<div class="li-header">' +
+          '<img class="social-avatar" src="/assets/images/linkedin_Lucy%20Lu.jpg" alt="Lucy Lu on LinkedIn">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
         '</div>' +
         '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers.</p>' +
