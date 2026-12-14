@@ -1453,39 +1453,39 @@ footer.contact-card {
   text-underline-offset: 3px;
 }
 
-/* Link Preview Modal (native <dialog>, theme-matched like the 3D site's PiP) */
-dialog.preview-dlg {
-  padding: 0;
-  border: 1px solid var(--th-border);
-  border-radius: 22px;
-  background: var(--th-bg);
-  color: var(--th-text);
-  width: min(940px, 94vw);
-  height: min(82dvh, 760px);
-  max-width: none;
-  max-height: none;
-  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.32);
+/* Inline Collapsible Link Preview Shelf (no modal popup — expands smoothly in place) */
+.inline-preview {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.inline-preview.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+.inline-preview-inner {
   overflow: hidden;
 }
-dialog.preview-dlg[open] {
+.inline-preview-card {
+  background: var(--th-bg);
+  border: 1px solid var(--th-border);
+  border-radius: 18px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-dialog.preview-dlg.is-card {
-  width: min(440px, 92vw);
-  height: auto;
-}
-dialog.preview-dlg::backdrop {
-  background: rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 .preview-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   background: var(--th-card);
   border-bottom: 1px solid var(--th-border-faint);
   flex-shrink: 0;
@@ -1498,14 +1498,14 @@ dialog.preview-dlg::backdrop {
 .preview-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .preview-host {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--th-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1514,15 +1514,15 @@ dialog.preview-dlg::backdrop {
 .preview-actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .preview-btn {
   appearance: none;
-  font: 600 11px var(--font-sans);
+  font: 600 10.5px var(--font-sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid var(--th-border);
   background: var(--th-card);
@@ -1539,13 +1539,16 @@ dialog.preview-dlg::backdrop {
   border-color: var(--th-text);
 }
 .preview-btn.is-primary:hover { opacity: 0.88; }
-.preview-body {
-  flex: 1 1 auto;
+.preview-frame-box {
   position: relative;
-  min-height: 0;
-  background: var(--th-bg);
+  height: 52dvh;
+  min-height: 340px;
+  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.preview-body iframe {
+.inline-preview.is-expanded .preview-frame-box {
+  height: 78dvh;
+}
+.preview-frame-box iframe {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1554,38 +1557,38 @@ dialog.preview-dlg::backdrop {
   background: #fff;
 }
 .preview-ext-card {
-  padding: 32px 26px 28px;
-  text-align: center;
+  padding: 20px 18px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.preview-ext-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 .preview-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: var(--th-text);
   color: var(--th-bg);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 800;
-  font-size: 26px;
-}
-.preview-ext-title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 22px;
-  margin: 4px 0 0;
+  font-size: 20px;
 }
 .preview-ext-url {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--th-muted);
   word-break: break-all;
-  max-width: 36ch;
-  margin: 0 0 10px;
+  margin: 2px 0 0;
 }
 
 /* Progressive-enhancement scroll reveal */
@@ -1994,20 +1997,6 @@ dialog.preview-dlg::backdrop {
 </div>
 </div>
 
-<dialog class="preview-dlg" id="preview-dlg" aria-labelledby="preview-title">
-  <div class="preview-head">
-    <div class="preview-meta">
-      <span class="preview-title" id="preview-title">Preview</span>
-      <span class="preview-host" id="preview-host"></span>
-    </div>
-    <div class="preview-actions">
-      <a class="preview-btn is-primary" id="preview-open" href="#" target="_blank" rel="noopener">Open in new tab &#8599;</a>
-      <button class="preview-btn" id="preview-close" type="button">Close &#10005;</button>
-    </div>
-  </div>
-  <div class="preview-body" id="preview-body"></div>
-</dialog>
-
 <script>
 (() => {
   // Assemble email address client-side
@@ -2068,79 +2057,141 @@ dialog.preview-dlg::backdrop {
     setTimeout(() => morphLoader.classList.add('is-done'), 2600);
   }
 
-  // ── Preview-First Links (opens sleek preview modal with "Open in new tab ↗") ──
-  const previewDlg = document.getElementById('preview-dlg');
-  const previewTitle = document.getElementById('preview-title');
-  const previewHost = document.getElementById('preview-host');
-  const previewOpen = document.getElementById('preview-open');
-  const previewClose = document.getElementById('preview-close');
-  const previewBody = document.getElementById('preview-body');
-
+  // ── Inline Collapsible Link Preview Shelf (no modal popup — expands inside section) ──
   const NO_FRAME_HOSTS = /(^|\.)(github\.com|huggingface\.co|x\.com|twitter\.com|linkedin\.com|youtube\.com|instagram\.com|imdb\.com)$/i;
+  let activeShelf = null;
+  let activeHref = null;
 
-  function canEmbedUrl(urlObj) {
-    if (urlObj.origin === window.location.origin) return true;
-    return !NO_FRAME_HOSTS.test(urlObj.hostname);
+  function closeInlinePreview() {
+    if (!activeShelf) return;
+    const shelf = activeShelf;
+    activeShelf = null;
+    activeHref = null;
+    shelf.classList.remove('is-open', 'is-expanded');
+    setTimeout(() => { if (shelf.parentNode) shelf.remove(); }, 360);
   }
 
-  function openLinkPreview(href, label) {
+  function openInlinePreview(anchor, href, label) {
     let u;
-    try { u = new URL(href, window.location.href); } catch { return false; }
-    const cleanLabel = (label || u.hostname).replace(/\s*[↗→]\s*$/g, '').trim() || u.hostname;
-    previewTitle.textContent = cleanLabel;
-    previewHost.textContent = u.origin === window.location.origin ? ('lucylu.org' + u.pathname + u.hash) : u.hostname;
-    previewOpen.href = u.href;
+    try { u = new URL(href, window.location.href); } catch { return; }
+    // Clicking the same link toggles it closed
+    if (activeShelf && activeHref === u.href) {
+      closeInlinePreview();
+      return;
+    }
+    closeInlinePreview();
 
-    if (canEmbedUrl(u)) {
-      previewDlg.classList.remove('is-card');
+    const cleanLabel = (label || u.hostname).replace(/\s*[↗→]\s*$/g, '').trim() || u.hostname;
+    const hostText = u.origin === window.location.origin ? ('lucylu.org' + u.pathname + u.hash) : u.hostname;
+    const embeddable = (u.origin === window.location.origin) || !NO_FRAME_HOSTS.test(u.hostname);
+
+    const shelf = document.createElement('div');
+    shelf.className = 'inline-preview';
+    shelf.setAttribute('role', 'region');
+    shelf.setAttribute('aria-label', 'Preview: ' + cleanLabel);
+
+    const inner = document.createElement('div');
+    inner.className = 'inline-preview-inner';
+    const card = document.createElement('div');
+    card.className = 'inline-preview-card';
+
+    const head = document.createElement('div');
+    head.className = 'preview-head';
+    const meta = document.createElement('div');
+    meta.className = 'preview-meta';
+    const tEl = document.createElement('span'); tEl.className = 'preview-title'; tEl.textContent = cleanLabel;
+    const hEl = document.createElement('span'); hEl.className = 'preview-host'; hEl.textContent = hostText;
+    meta.append(tEl, hEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'preview-actions';
+    const openA = document.createElement('a');
+    openA.className = 'preview-btn is-primary';
+    openA.href = u.href; openA.target = '_blank'; openA.rel = 'noopener';
+    openA.textContent = 'New tab ↗';
+    actions.appendChild(openA);
+
+    if (embeddable) {
+      const expBtn = document.createElement('button');
+      expBtn.type = 'button'; expBtn.className = 'preview-btn'; expBtn.textContent = 'Expand ↕';
+      expBtn.addEventListener('click', () => {
+        const exp = shelf.classList.toggle('is-expanded');
+        expBtn.textContent = exp ? 'Compact ↕' : 'Expand ↕';
+      });
+      actions.appendChild(expBtn);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button'; closeBtn.className = 'preview-btn'; closeBtn.textContent = 'Close ✕';
+    closeBtn.addEventListener('click', closeInlinePreview);
+    actions.appendChild(closeBtn);
+    head.append(meta, actions);
+    card.appendChild(head);
+
+    if (embeddable) {
+      const box = document.createElement('div');
+      box.className = 'preview-frame-box';
       const f = document.createElement('iframe');
-      f.src = u.href;
-      f.title = cleanLabel;
+      f.src = u.href; f.title = cleanLabel;
       f.allow = 'autoplay; fullscreen; picture-in-picture';
-      previewBody.replaceChildren(f);
+      box.appendChild(f);
+      card.appendChild(box);
     } else {
-      previewDlg.classList.add('is-card');
-      const wrap = document.createElement('div');
-      wrap.className = 'preview-ext-card';
+      const ext = document.createElement('div');
+      ext.className = 'preview-ext-card';
+      const left = document.createElement('div');
+      left.className = 'preview-ext-left';
       const badge = document.createElement('div');
       badge.className = 'preview-badge';
       badge.textContent = cleanLabel[0].toUpperCase();
-      const t = document.createElement('div');
-      t.className = 'preview-ext-title';
-      t.textContent = cleanLabel;
-      const urlEl = document.createElement('p');
-      urlEl.className = 'preview-ext-url';
-      urlEl.textContent = u.href.replace(/^https?:\/\//, '');
-      const cta = document.createElement('a');
-      cta.className = 'preview-btn is-primary';
-      cta.href = u.href;
-      cta.target = '_blank';
-      cta.rel = 'noopener';
-      cta.textContent = 'Open in new tab ↗';
-      cta.addEventListener('click', () => previewDlg.close());
-      wrap.append(badge, t, urlEl, cta);
-      previewBody.replaceChildren(wrap);
+      const info = document.createElement('div');
+      const uP = document.createElement('p');
+      uP.className = 'preview-ext-url';
+      uP.textContent = u.href.replace(/^https?:\/\//, '');
+      info.appendChild(uP);
+      left.append(badge, info);
+      const go = document.createElement('a');
+      go.className = 'preview-btn is-primary';
+      go.href = u.href; go.target = '_blank'; go.rel = 'noopener';
+      go.textContent = 'Open in new tab ↗';
+      ext.append(left, go);
+      card.appendChild(ext);
     }
-    if (!previewDlg.open) previewDlg.showModal();
-    return true;
+
+    inner.appendChild(card);
+    shelf.appendChild(inner);
+
+    // Mount cleanly right inside the clicked section/row (or right under the ticker bar)
+    const rowItem = anchor.closest('.row-item');
+    const hostCard = anchor.closest('.spotlight-card, .card');
+    const ticker = anchor.closest('.ticker-bar');
+    if (rowItem) rowItem.appendChild(shelf);
+    else if (hostCard) hostCard.appendChild(shelf);
+    else if (ticker) ticker.insertAdjacentElement('afterend', shelf);
+    else anchor.insertAdjacentElement('afterend', shelf);
+
+    activeShelf = shelf;
+    activeHref = u.href;
+    requestAnimationFrame(() => {
+      shelf.classList.add('is-open');
+      shelf.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
-  previewClose.addEventListener('click', () => previewDlg.close());
-  previewOpen.addEventListener('click', () => previewDlg.close());
-  previewDlg.addEventListener('click', e => { if (e.target === previewDlg) previewDlg.close(); });
-  previewDlg.addEventListener('close', () => { previewBody.replaceChildren(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && activeShelf) closeInlinePreview();
+  });
 
-  // Ensure content links open in new tab when middle/cmd-clicked, and preview first on normal click
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
-    if (!a || previewDlg.contains(a)) return;
+    if (!a || a.closest('.inline-preview')) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const rawHref = a.getAttribute('href') || '';
     if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref === '/') return;
     e.preventDefault();
     const titleEl = a.querySelector('.row-title, .app-title');
     const label = titleEl ? titleEl.textContent : a.textContent;
-    openLinkPreview(a.href, label);
+    openInlinePreview(a, a.href, label);
   });
 
   // Set target="_blank" on all non-anchor content links so right-click/cmd-click opens a new tab
