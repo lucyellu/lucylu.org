@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCES = ['index.html', 'ink.js', 'dither.js'];
+const SOURCES = ['3d.html', 'ink.js', 'dither.js'];
 const used = new Set();
 for (const f of SOURCES) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/\bTHREE\.([A-Za-z_$][\w$]*)/g)) used.add(m[1]);
 const names = [...used].sort();
@@ -36,10 +36,10 @@ mkdirSync(vendor, { recursive: true });
 writeFileSync(join(vendor, file), code);
 if (current && current !== file) unlinkSync(join(vendor, current));
 
-let html = readFileSync(join(root, 'index.html'), 'utf8');
+let html = readFileSync(join(root, '3d.html'), 'utf8');
 html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/,
   `<script type="importmap">\n{ "imports": { "three": "/vendor/${file}", "three/addons/geometries/RoundedBoxGeometry.js": "/vendor/${file}" } }\n</script>`);
 html = html.replace(/<link rel="modulepreload" href="[^"]*three[^"]*">\n(<link rel="modulepreload" href="[^"]*RoundedBoxGeometry[^"]*">\n)?/,
   `<link rel="modulepreload" href="/vendor/${file}">\n`);
-writeFileSync(join(root, 'index.html'), html);
+writeFileSync(join(root, '3d.html'), html);
 console.log(`vendor/${file}: ${(code.length / 1024).toFixed(0)} KB, ${names.length} exports`);

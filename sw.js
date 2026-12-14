@@ -5,9 +5,9 @@
 //   the homepage, ink.js, dither.js  network first, falling back to the cached copy when offline or after 4 s,
 //                        so a new deploy shows up on the next visit
 // To retire it: replace this file with one that calls self.registration.unregister().
-const CACHE = 'lucylu-v1';
+const CACHE = 'lucylu-v2';
 
-const isHome = (url) => url.pathname === '/' || url.pathname === '/index.html';
+const isHome = (url) => url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/3d.html';
 const route = (req, url) => {
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return null;
   if (req.mode === 'navigate') return isHome(url) ? 'network' : null;
