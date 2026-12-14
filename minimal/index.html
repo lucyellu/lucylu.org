@@ -1190,6 +1190,55 @@ h1.hero-name {
   .ticker-dot { animation: none; }
 }
 
+/* Featured Qualm / White Circle Halo Spotlight Card */
+.spotlight-card {
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  border-radius: 22px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.spotlight-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(22px, 3.6vw, 27px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.spotlight-title a:hover { opacity: 0.78; }
+.spotlight-body {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--th-muted);
+}
+.spotlight-body strong { color: var(--th-text); font-weight: 600; }
+.spotlight-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.spotlight-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.spotlight-pill:hover {
+  background: var(--th-card2);
+  transform: translateY(-1px);
+}
+.spotlight-pill.is-primary {
+  background: var(--th-text);
+  color: var(--th-bg);
+  border-color: var(--th-text);
+}
+.spotlight-pill.is-primary:hover { opacity: 0.88; }
+
 /* 4-Tile Metrics Row (just like Humidity / Wind / UV / Vis) */
 .stat-grid {
   display: grid;
@@ -1597,6 +1646,23 @@ footer.contact-card {
       </div>
     </div>
 
+    <section class="spotlight-card" aria-labelledby="h-qualm">
+      <div class="card-label">
+        <span>Featured &middot; White Circle Halo</span>
+        <a href="/blog/hours-ahead-not-years-away/">Full write-up &rarr;</a>
+      </div>
+      <h2 class="spotlight-title" id="h-qualm"><a href="/blog/hours-ahead-not-years-away/">Qualm &mdash; Hours Ahead, Not Years Away</a></h2>
+      <p class="spotlight-body">A post-trained second reader for ICU sepsis alarms using White Circle&rsquo;s policy service inside the RL reward. At an unseen hospital, <strong>gpt-oss-20b</strong> and <strong>Nemotron 3.5 Lightning</strong> cut false alarms by <strong>24%&ndash;34%</strong>, raised the PhysioNet Challenge score by <strong>+30%&ndash;34%</strong>, and hit <strong>97% veto precision</strong>.</p>
+      <div class="spotlight-pills">
+        <a class="spotlight-pill is-primary" href="/blog/hours-ahead-not-years-away/">Write-up &rarr;</a>
+        <a class="spotlight-pill" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto" target="_blank" rel="noopener">HF Submission &#8599;</a>
+        <a class="spotlight-pill" href="https://catching-sepsis-sooner.lovable.app" target="_blank" rel="noopener">Lovable Demo &#8599;</a>
+        <a class="spotlight-pill" href="https://github.com/lucyellu/halo/tree/work" target="_blank" rel="noopener">GitHub &#8599;</a>
+        <a class="spotlight-pill" href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto" target="_blank" rel="noopener">Weights &#8599;</a>
+        <a class="spotlight-pill" href="https://sepsis-hub-8f3k2a.vercel.app/sepsis-viewer/index.html" target="_blank" rel="noopener">Explorer &#8599;</a>
+      </div>
+    </section>
+
     <section class="stat-grid" aria-label="Highlights">
       <a class="stat-tile" href="#research">
         <span class="stat-k">Studies</span>
@@ -1628,9 +1694,9 @@ footer.contact-card {
       <ul class="row-list">
         <li class="row-item">
           <a class="row-link" href="/blog/hours-ahead-not-years-away/">
-            <span class="row-title">Hours Ahead, Not Years Away</span>
+            <span class="row-title">Qualm: Hours Ahead, Not Years Away</span>
             <span class="row-tag">Clinical AI &rarr;</span>
-            <p class="row-desc">Post-trained open language models to veto false sepsis alarms from ICU charts &mdash; cutting false alarms by 24% at an unseen hospital.</p>
+            <p class="row-desc">Post-trained open language models to veto false sepsis alarms from ICU charts &mdash; cutting false alarms by 24%&ndash;34% at an unseen hospital.</p>
           </a>
         </li>
         <li class="row-item">

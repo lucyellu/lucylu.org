@@ -94,14 +94,14 @@ tr.hl td { font-weight:600; }
 <p>6 min read</p>
 </div>
 <div class="masthead-title">
-<h1>Hours Ahead, Not Years Away</h1>
-<p class="dek">Post-training language models to catch sepsis before it takes hold</p>
+<h1>Qualm: Hours Ahead, Not Years Away</h1>
+<p class="dek">A second reader for ICU sepsis alarms &mdash; post-training language models to catch sepsis before it takes hold</p>
 </div>
 </header>
 <section class="chapter" id="s1" data-label="Opening">
 <aside class="rail"><div class="rail-inner"><span class="rail-num">I / IX</span></div></aside>
 <div class="body">
-<p>Nearly every hospital screens for sepsis, mostly with simple rules such as a fever plus a fast heart rate. Most of the alarms they raise are false, so care teams learn to tune them out. For White Circle's Halo competition, I post-trained two open language models to review each alarm from a sepsis screener and silence the ones the chart can explain away. At a hospital the models never saw, the gpt-oss-20b veto cut false alarms by about a quarter (4.7 &rarr; 3.6 per patient per day, &minus;24%) and raised the Challenge's overall score (0.087 &rarr; 0.113, +30%). The cost: about 1 septic patient in 100 lost the alert they would have had by 3 hours after onset.</p>
+<p>Nearly every hospital screens for sepsis, mostly with simple rules such as a fever plus a fast heart rate. Most of the alarms they raise are false, so care teams learn to tune them out. For White Circle's Halo competition, I built <b>Qualm</b>: two post-trained open language models that act as a second reader, reviewing each alarm from a sepsis screener and silencing the ones the chart can explain away. At a hospital the models never saw, the gpt-oss-20b veto cut false alarms by about a quarter (4.7 &rarr; 3.6 per patient per day, &minus;24%) and raised the Challenge's overall score (0.087 &rarr; 0.113, +30%). The cost: about 1 septic patient in 100 lost the alert they would have had by 3 hours after onset.</p>
 </div>
 </section>
 <div class="break" aria-hidden="true"><span class="fleuron"></span></div>
@@ -109,9 +109,10 @@ tr.hl td { font-weight:600; }
 <aside class="rail"><div class="rail-inner"><span class="rail-num">II / IX</span></div></aside>
 <div class="body">
 <h2>The problem</h2>
-<p>Sepsis was linked to about 11 million deaths in 2017, close to 1 in 5 deaths worldwide (<a href="https://doi.org/10.1016/S0140-6736(19)32989-7">Rudd et al., 2020</a>). Each hour of delay to antibiotics is associated with higher mortality (<a href="https://doi.org/10.1056/NEJMoa1703058">S<p>Nearly all hospitals screen for sepsis, but mostly with fixed rules. In a 2025 CDC (Centers for Disease Control and Prevention) survey, 93% of 5,430 US hospitals had a standard sepsis screening process (<a href="https://www.beckershospitalreview.com/quality/infection-control/most-hospitals-screen-for-sepsis-but-only-36-staff-a-dedicated-screening-program-cdc/">Becker's</a>). The usual triggers are checklists such as SIRS (Systemic Inflammatory Response Syndrome), qSOFA (quick Sequential Organ Failure Assessment) or NEWS2 (National Early Warning Score 2). In England, 59 of 85 hospital trusts with electronic records ran digital sepsis alerts, most built on NEWS2, and none used machine learning (<a href="https://informatics.bmj.com/content/30/1/e100743">Honeyford et al., 2023</a>).</p>
+<p>Sepsis was linked to about 11 million deaths in 2017, close to 1 in 5 deaths worldwide (<a href="https://doi.org/10.1016/S0140-6736(19)32989-7">Rudd et al., 2020</a>). Each hour of delay to antibiotics is associated with higher mortality (<a href="https://doi.org/10.1056/NEJMoa1703058">Seymour et al., 2017</a>).</p>
+<p>Nearly all hospitals screen for sepsis, but mostly with fixed rules. In a 2025 CDC (Centers for Disease Control and Prevention) survey, 93% of 5,430 US hospitals had a standard sepsis screening process (<a href="https://www.beckershospitalreview.com/quality/infection-control/most-hospitals-screen-for-sepsis-but-only-36-staff-a-dedicated-screening-program-cdc/">Becker's</a>). The usual triggers are checklists such as SIRS (Systemic Inflammatory Response Syndrome), qSOFA (quick Sequential Organ Failure Assessment) or NEWS2 (National Early Warning Score 2). In England, 59 of 85 hospital trusts with electronic records ran digital sepsis alerts, most built on NEWS2, and none used machine learning (<a href="https://informatics.bmj.com/content/30/1/e100743">Honeyford et al., 2023</a>).</p>
 <p>Learned models are newer and less proven. The most widespread, the Epic Sepsis Model, runs in hundreds of US hospitals; checked at Michigan Medicine, it missed 67% of sepsis cases while alerting on 18% of all patients (<a href="https://pubmed.ncbi.nlm.nih.gov/34152373/">Wong et al., 2021</a>). The best-evidenced, TREWS (Targeted Real-time Early Warning System) from Johns Hopkins, runs in dozens of US hospitals and in May 2026 became the first continuous AI (Artificial Intelligence) sepsis monitor cleared by the FDA (Food and Drug Administration) (<a href="https://www.biospace.com/press-releases/bayesian-health-receives-first-ever-fda-clearance-for-continuous-ai-sepsis-monitoring">Bayesian Health</a>). Its 18% lower mortality compares patients whose alerts were confirmed quickly with those confirmed late, so it is an observational result, not a trial.</p>
-<p>In my replay, a learned screener raised about 5 alerts per nurse per 12-hour shift, and most were false.</p>hift, and most were false.</p>
+<p>In my replay, a learned screener raised about 5 alerts per nurse per 12-hour shift, and most were false.</p>
 </div>
 </section>
 <div class="break" aria-hidden="true"><span class="fleuron"></span></div>
@@ -199,13 +200,14 @@ tr.hl td { font-weight:600; }
 <section class="chapter" id="s9" data-label="Links">
 <aside class="rail"><div class="rail-inner"><span class="rail-num">IX / IX</span></div></aside>
 <div class="body">
-<h2>Links</h2>
+<h2>Links &amp; Qualm Submissions</h2>
 <ul>
-<li><b>Write-ups:</b> <a href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">gpt-oss entry</a> &middot; <a href="https://huggingface.co/spaces/lucy143/halo-nemotron-sepsis-veto">Nemotron entry</a></li>
-<li><b>Weights:</b> <a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss-20b-sepsis-veto</a> &middot; <a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">nemotron-3.5-lightning-sepsis-veto</a></li>
-<li><b>Training data:</b> <a href="https://huggingface.co/datasets/lucy143/halo-sepsis-veto-training">gpt-oss</a> &middot; <a href="https://huggingface.co/datasets/lucy143/halo-nemotron-sepsis-veto-training">Nemotron</a></li>
-<li><b>Demos:</b> <a href="https://catching-sepsis-sooner.lovable.app">Catching Sepsis Sooner</a> &middot; <a href="https://sepsis-hub-8f3k2a.vercel.app/sepsis-viewer/index.html">patient-by-patient explorer</a></li>
-<li><b>Code:</b> <a href="https://github.com/lucyellu/halo/tree/work">gpt-oss branch</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work-nemotron">Nemotron branch</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work/competition/reproduction">reproduction guide</a></li>
+<li><b>Hugging Face Spaces (Submissions):</b> <a href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">Qualm &mdash; gpt-oss-20b</a> &middot; <a href="https://huggingface.co/spaces/lucy143/halo-nemotron-sepsis-veto">Qualm &mdash; Nemotron 3.5 Lightning</a></li>
+<li><b>Interactive Demos:</b> <a href="https://catching-sepsis-sooner.lovable.app">Qualm on Lovable</a> &middot; <a href="https://sepsis-hub-8f3k2a.vercel.app/sepsis-viewer/index.html">Patient-by-patient explorer</a></li>
+<li><b>Model Weights (Hugging Face):</b> <a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss-20b-sepsis-veto</a> &middot; <a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">nemotron-3.5-lightning-sepsis-veto</a></li>
+<li><b>Training Data (Hugging Face):</b> <a href="https://huggingface.co/datasets/lucy143/halo-sepsis-veto-training">gpt-oss dataset</a> &middot; <a href="https://huggingface.co/datasets/lucy143/halo-nemotron-sepsis-veto-training">Nemotron dataset</a></li>
+<li><b>GitHub &amp; Submission Manifest:</b> <a href="https://github.com/lucyellu/halo/tree/work">gpt-oss branch</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work-nemotron">Nemotron branch</a> &middot; <a href="https://github.com/lucyellu/halo/blob/work/competition/submission.yaml">submission.yaml</a> &middot; <a href="https://github.com/lucyellu/halo/tree/work/competition/reproduction">reproduction guide</a></li>
+<li><b>Announcement:</b> <a href="https://x.com/laissez_fairie/status/2131737331472449632">X post</a></li>
 </ul>
 <p class="series">Background: <a href="/blog/sepsis-the-missing-killer/">Sepsis: The Leading Killer Missing From the Lists</a></p>
 <p class="thanks">Thanks to Claude for contributing to early drafts of this.</p>
