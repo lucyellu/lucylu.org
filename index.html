@@ -984,6 +984,7 @@ header.topbar {
   fill: none;
   stroke-width: 1.9;
 }
+.palette-btn[aria-pressed="false"] { opacity: 0.55; }
 .theme-popover {
   position: absolute;
   right: 0;
@@ -1931,6 +1932,9 @@ body[data-theme="hunter"] .x-embed-slot {
     </button>
     <div class="topbar-right">
       <a class="pill-link" href="/3d.html">3D Scene &#8599;</a>
+      <button class="palette-btn" id="sfx-toggle" type="button" aria-label="Toggle interaction sounds" aria-pressed="true" title="Sound on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="sfx-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sfx-wave" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
       <button class="palette-btn" id="palette-toggle" type="button" aria-label="Change color theme" aria-expanded="false" aria-controls="theme-popover">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
       </button>
@@ -2244,6 +2248,97 @@ body[data-theme="hunter"] .x-embed-slot {
   mail.href = 'mailto:' + addr;
   mail.textContent = addr;
   mail.hidden = false;
+
+  // ── Subtle Tactile UI SFX (Web Audio, zero network weight, muteable in top bar) ──
+  const sfxToggle = document.getElementById('sfx-toggle');
+  let sfxOn = true;
+  try { if (localStorage.getItem('lucy-sfx') === 'off') sfxOn = false; } catch {}
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playSfx(kind = 'tick') {
+    if (!sfxOn) return;
+    const ac = getCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const g = ac.createGain();
+    g.connect(ac.destination);
+
+    if (kind === 'tick') {
+      const o = ac.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(760, now);
+      o.frequency.exponentialRampToValueAtTime(340, now + 0.028);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.045, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+      o.connect(g); o.start(now); o.stop(now + 0.04);
+    } else if (kind === 'pop') {
+      const o = ac.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(460, now);
+      o.frequency.exponentialRampToValueAtTime(740, now + 0.075);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.055, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+      o.connect(g); o.start(now); o.stop(now + 0.105);
+    } else if (kind === 'close') {
+      const o = ac.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(520, now);
+      o.frequency.exponentialRampToValueAtTime(290, now + 0.07);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.042, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+      o.connect(g); o.start(now); o.stop(now + 0.095);
+    } else if (kind === 'chime') {
+      [587.33, 880].forEach((freq, i) => {
+        const o = ac.createOscillator();
+        const gg = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + i * 0.045);
+        gg.gain.setValueAtTime(0.0001, now + i * 0.045);
+        gg.gain.linearRampToValueAtTime(0.04, now + i * 0.045 + 0.008);
+        gg.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.14);
+        o.connect(gg); gg.connect(ac.destination);
+        o.start(now + i * 0.045); o.stop(now + i * 0.045 + 0.15);
+      });
+    }
+  }
+  function renderSfxBtn() {
+    if (!sfxToggle) return;
+    sfxToggle.setAttribute('aria-pressed', String(sfxOn));
+    sfxToggle.title = sfxOn ? 'Sound on (click to mute)' : 'Sound off (click to enable)';
+    sfxToggle.querySelectorAll('.sfx-wave').forEach(el => { el.style.opacity = sfxOn ? '1' : '0.18'; });
+  }
+  renderSfxBtn();
+  if (sfxToggle) {
+    sfxToggle.addEventListener('click', () => {
+      sfxOn = !sfxOn;
+      try { localStorage.setItem('lucy-sfx', sfxOn ? 'on' : 'off'); } catch {}
+      renderSfxBtn();
+      if (sfxOn) playSfx('chime');
+    });
+  }
+  // Global subtle delegated feedback for buttons, interactive cards, swatches, and links
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button, a[href], .escher-stage');
+    if (!el || el.id === 'sfx-toggle') return;
+    if (el.classList.contains('swatch')) { playSfx('chime'); return; }
+    if (el.id === 'wx-close' || el.id === 'side-hide' || (el.classList.contains('preview-btn') && el.textContent.includes('Close'))) {
+      playSfx('close'); return;
+    }
+    if (el.id === 'wx-toggle' || el.id === 'show-all-profiles' || el.matches('.row-link, .app-tile, .spotlight-pill, .contact-pill, .ticker-item')) {
+      playSfx('pop'); return;
+    }
+    playSfx('tick');
+  }, { capture: true });
 
   // ── Logo Cycler (Loopy Squiggle ↔ Breaking Wave LL ↔ LL Monogram) ──
   const LOGOS = [
