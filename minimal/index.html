@@ -1673,6 +1673,100 @@ a.social-chip:hover { background: var(--th-card2); }
   height: 100%;
   border: 0;
 }
+.yt-thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.yt-thumb-btn {
+  appearance: none;
+  border: 1px solid var(--th-border-faint);
+  background: var(--th-card);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--th-text);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.yt-thumb-btn:hover { transform: translateY(-1px); border-color: var(--th-border); }
+.yt-thumb-btn img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.yt-thumb-cap {
+  display: block;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gh-repo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gh-repo-item {
+  display: block;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border-faint);
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+.gh-repo-item:hover { background: var(--th-card2); }
+.gh-repo-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gh-repo-desc {
+  font-size: 11.5px;
+  color: var(--th-muted);
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+.x-embed-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 60px;
+}
+.profiles-wall {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin-top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.profiles-wall.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 16px;
+}
+.profiles-wall-inner { overflow: hidden; }
+.profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .profiles-grid { grid-template-columns: 1fr; }
+}
+.profiles-grid .inline-preview-card {
+  height: 100%;
+}
 
 /* Progressive-enhancement scroll reveal */
 @media (prefers-reduced-motion: no-preference) {
@@ -2071,6 +2165,12 @@ a.social-chip:hover { background: var(--th-card2); }
         <a class="contact-pill" href="https://www.youtube.com/@lucyxlu">YouTube</a>
         <a class="contact-pill" href="https://instagram.com/lucyellu">Instagram</a>
         <a class="contact-pill" href="https://x.com/laissez_fairie">X</a>
+        <button class="contact-pill" id="show-all-profiles" type="button" aria-expanded="false" style="cursor:pointer;">Show all previews &#8597;</button>
+      </div>
+      <div class="profiles-wall" id="profiles-wall" aria-hidden="true">
+        <div class="profiles-wall-inner">
+          <div class="profiles-grid" id="profiles-grid"></div>
+        </div>
       </div>
       <p class="colophon">
         Also available as an <a href="/">interactive 3D scene</a> or <a href="/text/">plain text</a>.
@@ -2563,47 +2663,63 @@ a.social-chip:hover { background: var(--th-card2); }
   wxClose.addEventListener('click', () => { setShelf(false); wxToggle.focus(); });
   wxPrev.addEventListener('click', () => { viewMonth -= 1; if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; } renderCalendar(); });
   wxNext.addEventListener('click', () => { viewMonth += 1; if (viewMonth > 11) { viewMonth = 0; viewYear += 1; } renderCalendar(); });
-  // Rich Social & Platform Profile Preview Cards (live API for GitHub & Hugging Face, playable embed for YouTube, rich cards for X/LinkedIn/IG)
+  // Lazy-load official X widgets.js only when an X preview is opened
+  let xWidgetLoaded = false;
+  function loadXWidgets(container) {
+    if (window.twttr?.widgets) { window.twttr.widgets.load(container); return; }
+    if (xWidgetLoaded) return;
+    xWidgetLoaded = true;
+    const s = document.createElement('script');
+    s.src = 'https://platform.twitter.com/widgets.js';
+    s.async = true;
+    s.onload = () => { if (window.twttr?.widgets) window.twttr.widgets.load(container); };
+    document.head.appendChild(s);
+  }
+
+  // Rich Social & Platform Profile Preview Cards (real avatar + live posts/repos/thumbnails)
   function buildSocialProfileCard(u, label) {
     const wrap = document.createElement('div');
     wrap.className = 'social-card';
     const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    const avatarHtml = '<img class="social-avatar" src="https://github.com/lucyellu.png?size=160" alt="Lucy Lu">';
 
     if (host === 'github.com') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<img class="social-avatar" src="https://github.com/lucyellu.png?size=120" alt="Lucy Lu GitHub avatar">' +
+        '<div class="social-top">' + avatarHtml +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; GitHub</p></div>' +
         '</div>' +
         '<p class="social-bio" data-gh-bio>Loading live repositories&hellip;</p>' +
-        '<div class="social-chips" data-gh-repos></div>';
+        '<ul class="gh-repo-list" data-gh-repos></ul>';
       (async () => {
         try {
           const [uRes, rRes] = await Promise.all([
             fetch('https://api.github.com/users/lucyellu'),
-            fetch('https://api.github.com/users/lucyellu/repos?sort=updated&per_page=4'),
+            fetch('https://api.github.com/users/lucyellu/repos?sort=updated&per_page=3'),
           ]);
           const bioEl = wrap.querySelector('[data-gh-bio]');
           const reposEl = wrap.querySelector('[data-gh-repos]');
           if (uRes.ok) {
             const prof = await uRes.json();
-            bioEl.textContent = (prof.bio || 'Open-source research code, clinical AI experiments, and browser instruments.') +
+            bioEl.textContent = (prof.bio || 'Open-source AI research, clinical ML, and browser instruments.') +
               ' · ' + prof.public_repos + ' public repos';
           }
           if (rRes.ok) {
             const repos = await rRes.json();
             reposEl.innerHTML = '';
-            repos.slice(0, 4).forEach(r => {
+            repos.slice(0, 3).forEach(r => {
+              const li = document.createElement('li');
               const a = document.createElement('a');
-              a.className = 'social-chip';
+              a.className = 'gh-repo-item';
               a.href = r.html_url; a.target = '_blank'; a.rel = 'noopener';
-              a.textContent = r.name + (r.stargazers_count ? ' ★' + r.stargazers_count : '') + ' ↗';
-              reposEl.appendChild(a);
+              a.innerHTML = '<span class="gh-repo-name"><span>' + r.name + '</span><span>' + (r.language || '') + (r.stargazers_count ? ' ★' + r.stargazers_count : '') + ' ↗</span></span>' +
+                (r.description ? '<p class="gh-repo-desc">' + r.description + '</p>' : '');
+              li.appendChild(a);
+              reposEl.appendChild(li);
             });
           }
         } catch {
           const bioEl = wrap.querySelector('[data-gh-bio]');
-          if (bioEl) bioEl.textContent = 'Open-source research code, Halo sepsis veto, Heatloop, and browser instruments.';
+          if (bioEl) bioEl.textContent = 'Open-source research code, Qualm sepsis veto, Heatloop, and browser instruments.';
         }
       })();
       return wrap;
@@ -2611,17 +2727,14 @@ a.social-chip:hover { background: var(--th-card2); }
 
     if (host === 'huggingface.co') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<div class="social-avatar">HF</div>' +
-          '<div class="social-id"><p class="social-name">Lucy Lu (lucy143)</p><p class="social-handle">Hugging Face &middot; Models, Spaces &amp; Datasets</p></div>' +
+        '<div class="social-top">' + avatarHtml +
+          '<div class="social-id"><p class="social-name">Lucy Lu (lucy143)</p><p class="social-handle">Hugging Face &middot; Spaces, Models &amp; Data</p></div>' +
         '</div>' +
-        '<p class="social-bio">Qualm sepsis alarm veto weights, training datasets, and White Circle Halo submission Spaces.</p>' +
-        '<div class="social-chips">' +
-          '<a class="social-chip" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto" target="_blank" rel="noopener">Space: halo-sepsis-veto &#8599;</a>' +
-          '<a class="social-chip" href="https://huggingface.co/spaces/lucy143/halo-nemotron-sepsis-veto" target="_blank" rel="noopener">Space: halo-nemotron &#8599;</a>' +
-          '<a class="social-chip" href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto" target="_blank" rel="noopener">gpt-oss-20b-sepsis-veto &#8599;</a>' +
-          '<a class="social-chip" href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto" target="_blank" rel="noopener">nemotron-3.5-lightning &#8599;</a>' +
-        '</div>';
+        '<ul class="gh-repo-list" data-hf-list>' +
+          '<li><a class="gh-repo-item" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto" target="_blank" rel="noopener"><span class="gh-repo-name"><span>Space: halo-sepsis-veto</span><span>Qualm ↗</span></span><p class="gh-repo-desc">White Circle Halo submission (gpt-oss-20b)</p></a></li>' +
+          '<li><a class="gh-repo-item" href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto" target="_blank" rel="noopener"><span class="gh-repo-name"><span>gpt-oss-20b-sepsis-veto</span><span>Weights ↗</span></span><p class="gh-repo-desc">Post-trained ICU sepsis alarm veto model</p></a></li>' +
+          '<li><a class="gh-repo-item" href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto" target="_blank" rel="noopener"><span class="gh-repo-name"><span>nemotron-3.5-lightning-sepsis-veto</span><span>Weights ↗</span></span><p class="gh-repo-desc">Nemotron 3.5 Lightning Halo entry</p></a></li>' +
+        '</ul>';
       return wrap;
     }
 
@@ -2633,73 +2746,105 @@ a.social-chip:hover { background: var(--th-card2); }
         { id: '8Jjn_P_nJzQ', name: 'Lunescape' },
       ];
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<div class="social-avatar">YT</div>' +
+        '<div class="social-top">' + avatarHtml +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyxlu &middot; YouTube</p></div>' +
         '</div>' +
-        '<div class="yt-embed-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + clips[0].id + '" title="YouTube preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
-        '<div class="social-chips" data-yt-chips></div>';
-      const chips = wrap.querySelector('[data-yt-chips]');
-      const ifr = wrap.querySelector('iframe');
+        '<div class="yt-embed-wrap" hidden><iframe title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+        '<div class="yt-thumb-grid" data-yt-grid></div>';
+      const grid = wrap.querySelector('[data-yt-grid]');
+      const playerWrap = wrap.querySelector('.yt-embed-wrap');
+      const ifr = playerWrap.querySelector('iframe');
       clips.forEach(c => {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'social-chip'; b.style.cursor = 'pointer';
-        b.textContent = '▶ ' + c.name;
-        b.addEventListener('click', () => { ifr.src = 'https://www.youtube-nocookie.com/embed/' + c.id; });
-        chips.appendChild(b);
+        b.type = 'button'; b.className = 'yt-thumb-btn';
+        b.innerHTML = '<img src="https://i.ytimg.com/vi/' + c.id + '/mqdefault.jpg" alt="' + c.name + '" loading="lazy"><span class="yt-thumb-cap">▶ ' + c.name + '</span>';
+        b.addEventListener('click', () => {
+          playerWrap.hidden = false;
+          ifr.src = 'https://www.youtube-nocookie.com/embed/' + c.id + '?autoplay=1';
+        });
+        grid.appendChild(b);
       });
       return wrap;
     }
 
     if (host === 'x.com' || host === 'twitter.com') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<div class="social-avatar">X</div>' +
+        '<div class="social-top">' + avatarHtml +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@laissez_fairie &middot; X</p></div>' +
         '</div>' +
-        '<p class="social-bio"><strong>Latest post:</strong> &ldquo;Can a 20B model tell which sepsis alarms to drop?&rdquo; &mdash; experiments on clinical AI, model honesty, and creative engineering.</p>' +
-        '<div class="social-chips">' +
-          '<a class="social-chip" href="https://x.com/laissez_fairie/status/2131737331472449632" target="_blank" rel="noopener">Read latest post &#8599;</a>' +
-          '<a class="social-chip" href="https://x.com/laissez_fairie" target="_blank" rel="noopener">View @laissez_fairie &#8599;</a>' +
-        '</div>' +
-        '<p class="social-note">X blocks full profile iframes in browsers &mdash; click above to open live.</p>';
+        '<div class="x-embed-slot">' +
+          '<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
+        '</div>';
+      loadXWidgets(wrap);
       return wrap;
     }
 
     if (host === 'linkedin.com') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<div class="social-avatar">in</div>' +
+        '<div class="social-top">' + avatarHtml +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
         '</div>' +
-        '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers. University of Alberta (Biology) &amp; Vancouver Film School.</p>' +
+        '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers.</p>' +
         '<div class="social-chips">' +
           '<span class="social-chip">Neuralens</span>' +
           '<span class="social-chip">Paperbox Studio</span>' +
           '<span class="social-chip">Beat Bugs (Netflix)</span>' +
           '<span class="social-chip">U of A &middot; VFS</span>' +
-        '</div>' +
-        '<p class="social-note">LinkedIn blocks embedded profile frames &mdash; use New tab &#8599; to view the full profile.</p>';
+        '</div>';
       return wrap;
     }
 
     if (host === 'instagram.com') {
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<div class="social-avatar">IG</div>' +
+        '<div class="social-top">' + avatarHtml +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; Instagram</p></div>' +
         '</div>' +
-        '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>' +
-        '<p class="social-note">Instagram blocks embedded profile frames &mdash; use New tab &#8599; to browse @lucyellu.</p>';
+        '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>';
       return wrap;
     }
 
     wrap.innerHTML =
-      '<div class="social-top">' +
-        '<div class="social-avatar">' + label[0].toUpperCase() + '</div>' +
+      '<div class="social-top">' + avatarHtml +
         '<div class="social-id"><p class="social-name">' + label + '</p><p class="social-handle">' + u.href.replace(/^https?:\/\//, '') + '</p></div>' +
       '</div>';
     return wrap;
+  }
+
+  // "Show all previews ↕" toggle in Contact card — reveals all social profile cards side-by-side at once
+  const showAllBtn = document.getElementById('show-all-profiles');
+  const profilesWall = document.getElementById('profiles-wall');
+  const profilesGrid = document.getElementById('profiles-grid');
+  let wallBuilt = false;
+  if (showAllBtn && profilesWall && profilesGrid) {
+    showAllBtn.addEventListener('click', () => {
+      const open = !profilesWall.classList.contains('is-open');
+      if (open && !wallBuilt) {
+        wallBuilt = true;
+        const targets = [
+          ['GitHub', 'https://github.com/lucyellu'],
+          ['X', 'https://x.com/laissez_fairie'],
+          ['YouTube', 'https://www.youtube.com/@lucyxlu'],
+          ['Hugging Face', 'https://huggingface.co/lucy143'],
+          ['LinkedIn', 'https://www.linkedin.com/in/lucyluprofile/'],
+          ['Instagram', 'https://instagram.com/lucyellu'],
+        ];
+        targets.forEach(([name, url]) => {
+          const u = new URL(url);
+          const card = document.createElement('div');
+          card.className = 'inline-preview-card';
+          const head = document.createElement('div');
+          head.className = 'preview-head';
+          head.innerHTML = '<div class="preview-meta"><span class="preview-title">' + name + '</span><span class="preview-host">' + u.hostname + '</span></div>' +
+            '<a class="preview-btn is-primary" href="' + url + '" target="_blank" rel="noopener">Open &#8599;</a>';
+          card.append(head, buildSocialProfileCard(u, name));
+          profilesGrid.appendChild(card);
+        });
+      }
+      profilesWall.classList.toggle('is-open', open);
+      profilesWall.setAttribute('aria-hidden', String(!open));
+      showAllBtn.setAttribute('aria-expanded', String(open));
+      showAllBtn.innerHTML = open ? 'Hide previews &#8597;' : 'Show all previews &#8597;';
+    });
   }
 
   document.addEventListener('keydown', e => {
