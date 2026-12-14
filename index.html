@@ -1888,6 +1888,7 @@ body[data-theme="hunter"] .x-embed-slot {
   <div class="side-sep" aria-hidden="true"></div>
   <ul class="side-ext">
     <li><a href="/3d.html" title="3D Scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span class="side-label-text">3D Scene &#8599;</span></a></li>
+    <li><a href="/text/" title="Plain Text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="side-label-text">Plain Text &#8599;</span></a></li>
   </ul>
   <div class="side-foot">
     <button class="side-hide-btn" id="side-hide" type="button" title="Hide index panel">
@@ -2493,7 +2494,7 @@ body[data-theme="hunter"] .x-embed-slot {
     if (!a || a.closest('.inline-preview')) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const rawHref = a.getAttribute('href') || '';
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref === '/' || rawHref === '/3d.html') return;
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref === '/' || rawHref === '/3d.html' || rawHref === '/text/') return;
     e.preventDefault();
     const titleEl = a.querySelector('.row-title, .app-title');
     const label = titleEl ? titleEl.textContent : a.textContent;
