@@ -1588,6 +1588,91 @@ footer.contact-card {
   word-break: break-all;
   margin: 2px 0 0;
 }
+.social-card {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.social-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.social-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--th-text);
+  color: var(--th-bg);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  border: 1px solid var(--th-border);
+}
+.social-id {
+  min-width: 0;
+}
+.social-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.15;
+  margin: 0;
+}
+.social-handle {
+  font-size: 12px;
+  color: var(--th-muted);
+  margin: 2px 0 0;
+}
+.social-bio {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--th-text);
+}
+.social-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.social-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--th-card);
+  border: 1px solid var(--th-border-faint);
+  color: var(--th-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+a.social-chip:hover { background: var(--th-card2); }
+.social-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--th-faint);
+}
+.yt-embed-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--th-border-faint);
+  background: #000;
+}
+.yt-embed-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 
 /* Progressive-enhancement scroll reveal */
 @media (prefers-reduced-motion: no-preference) {
@@ -2135,25 +2220,7 @@ footer.contact-card {
       box.appendChild(f);
       card.appendChild(box);
     } else {
-      const ext = document.createElement('div');
-      ext.className = 'preview-ext-card';
-      const left = document.createElement('div');
-      left.className = 'preview-ext-left';
-      const badge = document.createElement('div');
-      badge.className = 'preview-badge';
-      badge.textContent = cleanLabel[0].toUpperCase();
-      const info = document.createElement('div');
-      const uP = document.createElement('p');
-      uP.className = 'preview-ext-url';
-      uP.textContent = u.href.replace(/^https?:\/\//, '');
-      info.appendChild(uP);
-      left.append(badge, info);
-      const go = document.createElement('a');
-      go.className = 'preview-btn is-primary';
-      go.href = u.href; go.target = '_blank'; go.rel = 'noopener';
-      go.textContent = 'Open in new tab ↗';
-      ext.append(left, go);
-      card.appendChild(ext);
+      card.appendChild(buildSocialProfileCard(u, cleanLabel));
     }
 
     inner.appendChild(card);
@@ -2497,6 +2564,145 @@ footer.contact-card {
   wxClose.addEventListener('click', () => { setShelf(false); wxToggle.focus(); });
   wxPrev.addEventListener('click', () => { viewMonth -= 1; if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; } renderCalendar(); });
   wxNext.addEventListener('click', () => { viewMonth += 1; if (viewMonth > 11) { viewMonth = 0; viewYear += 1; } renderCalendar(); });
+  // Rich Social & Platform Profile Preview Cards (live API for GitHub & Hugging Face, playable embed for YouTube, rich cards for X/LinkedIn/IG)
+  function buildSocialProfileCard(u, label) {
+    const wrap = document.createElement('div');
+    wrap.className = 'social-card';
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+
+    if (host === 'github.com') {
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<img class="social-avatar" src="https://github.com/lucyellu.png?size=120" alt="Lucy Lu GitHub avatar">' +
+          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; GitHub</p></div>' +
+        '</div>' +
+        '<p class="social-bio" data-gh-bio>Loading live repositories&hellip;</p>' +
+        '<div class="social-chips" data-gh-repos></div>';
+      (async () => {
+        try {
+          const [uRes, rRes] = await Promise.all([
+            fetch('https://api.github.com/users/lucyellu'),
+            fetch('https://api.github.com/users/lucyellu/repos?sort=updated&per_page=4'),
+          ]);
+          const bioEl = wrap.querySelector('[data-gh-bio]');
+          const reposEl = wrap.querySelector('[data-gh-repos]');
+          if (uRes.ok) {
+            const prof = await uRes.json();
+            bioEl.textContent = (prof.bio || 'Open-source research code, clinical AI experiments, and browser instruments.') +
+              ' · ' + prof.public_repos + ' public repos';
+          }
+          if (rRes.ok) {
+            const repos = await rRes.json();
+            reposEl.innerHTML = '';
+            repos.slice(0, 4).forEach(r => {
+              const a = document.createElement('a');
+              a.className = 'social-chip';
+              a.href = r.html_url; a.target = '_blank'; a.rel = 'noopener';
+              a.textContent = r.name + (r.stargazers_count ? ' ★' + r.stargazers_count : '') + ' ↗';
+              reposEl.appendChild(a);
+            });
+          }
+        } catch {
+          const bioEl = wrap.querySelector('[data-gh-bio]');
+          if (bioEl) bioEl.textContent = 'Open-source research code, Halo sepsis veto, Heatloop, and browser instruments.';
+        }
+      })();
+      return wrap;
+    }
+
+    if (host === 'huggingface.co') {
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<div class="social-avatar">HF</div>' +
+          '<div class="social-id"><p class="social-name">Lucy Lu (lucy143)</p><p class="social-handle">Hugging Face &middot; Models, Spaces &amp; Datasets</p></div>' +
+        '</div>' +
+        '<p class="social-bio">Qualm sepsis alarm veto weights, training datasets, and White Circle Halo submission Spaces.</p>' +
+        '<div class="social-chips">' +
+          '<a class="social-chip" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto" target="_blank" rel="noopener">Space: halo-sepsis-veto &#8599;</a>' +
+          '<a class="social-chip" href="https://huggingface.co/spaces/lucy143/halo-nemotron-sepsis-veto" target="_blank" rel="noopener">Space: halo-nemotron &#8599;</a>' +
+          '<a class="social-chip" href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto" target="_blank" rel="noopener">gpt-oss-20b-sepsis-veto &#8599;</a>' +
+          '<a class="social-chip" href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto" target="_blank" rel="noopener">nemotron-3.5-lightning &#8599;</a>' +
+        '</div>';
+      return wrap;
+    }
+
+    if (host === 'youtube.com' || host === 'youtu.be') {
+      const clips = [
+        { id: 'K_Ev_Es7onw', name: 'Beat Bugs (Netflix)' },
+        { id: '3yhwtlq6M1Y', name: 'Little Charmers' },
+        { id: 'ELOKL_uuzIE', name: 'Starbreaker' },
+        { id: '8Jjn_P_nJzQ', name: 'Lunescape' },
+      ];
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<div class="social-avatar">YT</div>' +
+          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyxlu &middot; YouTube</p></div>' +
+        '</div>' +
+        '<div class="yt-embed-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + clips[0].id + '" title="YouTube preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+        '<div class="social-chips" data-yt-chips></div>';
+      const chips = wrap.querySelector('[data-yt-chips]');
+      const ifr = wrap.querySelector('iframe');
+      clips.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'social-chip'; b.style.cursor = 'pointer';
+        b.textContent = '▶ ' + c.name;
+        b.addEventListener('click', () => { ifr.src = 'https://www.youtube-nocookie.com/embed/' + c.id; });
+        chips.appendChild(b);
+      });
+      return wrap;
+    }
+
+    if (host === 'x.com' || host === 'twitter.com') {
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<div class="social-avatar">X</div>' +
+          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@laissez_fairie &middot; X</p></div>' +
+        '</div>' +
+        '<p class="social-bio"><strong>Latest post:</strong> &ldquo;Can a 20B model tell which sepsis alarms to drop?&rdquo; &mdash; experiments on clinical AI, model honesty, and creative engineering.</p>' +
+        '<div class="social-chips">' +
+          '<a class="social-chip" href="https://x.com/laissez_fairie/status/2131737331472449632" target="_blank" rel="noopener">Read latest post &#8599;</a>' +
+          '<a class="social-chip" href="https://x.com/laissez_fairie" target="_blank" rel="noopener">View @laissez_fairie &#8599;</a>' +
+        '</div>' +
+        '<p class="social-note">X blocks full profile iframes in browsers &mdash; click above to open live.</p>';
+      return wrap;
+    }
+
+    if (host === 'linkedin.com') {
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<div class="social-avatar">in</div>' +
+          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
+        '</div>' +
+        '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers. University of Alberta (Biology) &amp; Vancouver Film School.</p>' +
+        '<div class="social-chips">' +
+          '<span class="social-chip">Neuralens</span>' +
+          '<span class="social-chip">Paperbox Studio</span>' +
+          '<span class="social-chip">Beat Bugs (Netflix)</span>' +
+          '<span class="social-chip">U of A &middot; VFS</span>' +
+        '</div>' +
+        '<p class="social-note">LinkedIn blocks embedded profile frames &mdash; use New tab &#8599; to view the full profile.</p>';
+      return wrap;
+    }
+
+    if (host === 'instagram.com') {
+      wrap.innerHTML =
+        '<div class="social-top">' +
+          '<div class="social-avatar">IG</div>' +
+          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; Instagram</p></div>' +
+        '</div>' +
+        '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>' +
+        '<p class="social-note">Instagram blocks embedded profile frames &mdash; use New tab &#8599; to browse @lucyellu.</p>';
+      return wrap;
+    }
+
+    wrap.innerHTML =
+      '<div class="social-top">' +
+        '<div class="social-avatar">' + label[0].toUpperCase() + '</div>' +
+        '<div class="social-id"><p class="social-name">' + label + '</p><p class="social-handle">' + u.href.replace(/^https?:\/\//, '') + '</p></div>' +
+      '</div>';
+    return wrap;
+  }
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && wxShelf.classList.contains('is-open')) {
       setShelf(false);
