@@ -98,6 +98,7 @@
   .top { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 18px;
     padding: 18px 22px; pointer-events: none; z-index: 5; }
   .top > * { pointer-events: auto; }
+  .top :is(.brand, .crumb) { color: inherit; text-decoration: none; }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
   .brand .mark { display: block; flex: none; }
   .brand b { font-weight: 700; }
@@ -207,7 +208,8 @@
   .chapters { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; z-index: 5;
     background: rgba(18, 22, 20, 0.62); border: 1px solid var(--pill-line); border-radius: 10px; padding: 4px;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none; }
-  .chapters .site-monogram { display: block; flex: none; align-self: center; margin-inline: 6px 4px; }
+  .chapters .home-link { display: grid; place-items: center; flex: none; padding-inline: 6px 4px; }
+  .chapters .site-monogram { display: block; }
   .chapters::-webkit-scrollbar { display: none; }
   .chapters button { position: relative; padding: 12px 20px 14px; min-width: 118px; text-align: left; font-size: 13px; color: rgba(239,233,220,.7); border-radius: 6px; white-space: nowrap; }
   .chapters button span { font-size: 11px; opacity: .55; margin-right: 10px; }
@@ -253,7 +255,7 @@
     .chapters { bottom: 14px; }
     .chapters button { min-width: 0; padding: 10px clamp(6px, 2vw, 14px) 12px; }
     .chapters button span { margin-right: 6px; }
-    .chapters .site-monogram { margin-inline: 3px 1px; }
+    .chapters .home-link { padding-inline: 3px 1px; }
     .hint { display: none; }
     .textlink { left: 16px; bottom: auto; top: 64px; }
     .angle { top: 28vh; bottom: auto; }
@@ -337,8 +339,8 @@
 <div class="veil" id="fade"></div>
 
 <header class="top">
-  <div class="brand"><img class="mark" src="/assets/images/waterway-logo.svg" alt="" width="30" height="30"><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">- Creative Engineer</span></div>
-  <div class="crumb">Personal website</div>
+  <a class="brand" href="/"><img class="mark" src="/assets/images/waterway-logo.svg" alt="" width="30" height="30"><b id="brandName">Lucy Lu</b><span class="dim" id="brandRole">- Creative Engineer</span></a>
+  <a class="crumb" href="/">Personal website</a>
   <div class="spacer"></div>
   <div class="seg" id="timeSeg" role="group" aria-label="Time of day">
     <button data-time="day" aria-pressed="true">Sunrise</button><button data-time="dusk">Dusk</button><button data-time="rain">Rain</button><button data-time="night">Night</button>
@@ -373,7 +375,7 @@
 </section>
 
 <footer>
-  <nav class="chapters" id="chapters" aria-label="Sections"><img class="site-monogram" src="/assets/images/waterway-logo.svg" alt="" width="24" height="24"></nav>
+  <nav class="chapters" id="chapters" aria-label="Sections"><a class="home-link" href="/" aria-label="Lucy Lu homepage"><img class="site-monogram" src="/assets/images/waterway-logo.svg" alt="" width="24" height="24"></a></nav>
   <a class="textlink" href="text/">Text version</a>
   <div class="hint" id="hint">Drag to turn it · tap the water</div>
 </footer>
@@ -406,7 +408,7 @@ const SITE = {
               { label: 'Little Charmers', href: 'https://tv.apple.com/ca/show/little-charmers/umc.cmc.42f7s22iilj9baf1briddwzu8', embed: 'https://youtu.be/3yhwtlq6M1Y' },
               { label: 'Freelance reel', href: 'https://vimeo.com/lucylu' },
               { label: 'CV', href: 'cv/', embed: 'cv/', kind: 'doc' }],
-      view: { yaw: 0, pitch: 0 } },
+      view: { yaw: 0, pitch: 0, mobileZoom: 2.35 } },
     { title: 'Apps', body: 'Web apps, games and small toys, most of which run right here. They include a private, offline genome comparison and a 3D explorer for the Yamanaka stem-cell factors. Paperbox Studio’s retired iPad games, Lunescape and Starbreaker, are still watchable.',
       links: [{ label: 'Browse all', href: 'apps/', newTab: true },
               { label: '23andsee', href: 'apps/#23andsee' },
@@ -1996,7 +1998,8 @@ function focusPoint(key, out) {
   return o.getWorldPosition(out).add(HEAD);
 }
 function goView(v, instant) {
-  const to = { yaw: v.yaw || 0, pitch: v.pitch || 0, zoom: v.zoom || 1.5, focus: v.focus || 'loop' };
+  const zoom = v.mobileZoom && matchMedia('(max-width: 760px)').matches ? v.mobileZoom : v.zoom;
+  const to = { yaw: v.yaw || 0, pitch: v.pitch || 0, zoom: zoom ?? 1.5, focus: v.focus || 'loop' };
   state.home = false; state.vy = state.vp = 0;
   if (instant || reduceMotion) {
     Object.assign(state, { yaw: to.yaw, pitch: to.pitch, zoom: to.zoom, focus: to.focus });
@@ -2540,6 +2543,7 @@ addEventListener('keydown', e => {
   if (e.key >= '1' && e.key <= String(Math.min(N, 9))) goChapter(+e.key - 1);
   if (e.key === ' ' || e.key === 'f') { e.preventDefault(); setMode(state.mode === 'fp' ? 'still' : 'fp'); }
 });
+goView(SITE.chapters[0].view, true);
 renderCard(0, true);
 const deg = r => Math.round(r * 180 / Math.PI);
 let tagText = '';
