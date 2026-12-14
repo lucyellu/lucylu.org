@@ -58,7 +58,18 @@ body {
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  --rail-w: 204px;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+body[data-rail="mini"] { --rail-w: 58px; }
+body[data-rail="hidden"] { --rail-w: 0px; }
+
+.page-wrap {
+  padding-right: var(--rail-w);
+  transition: padding-right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 900px) {
+  .page-wrap { padding-right: 0; }
 }
 
 a {
@@ -90,73 +101,122 @@ a {
   padding: 24px 20px 72px;
 }
 
-/* Left-Hand Side Navigation Panel (desktop rail + mobile slide-out drawer) */
+/* Right-Hand Collapsible Slide-Push Index Rail (Expanded / Mini Icon-Only / Hidden) */
 .side-nav {
   position: fixed;
-  left: max(18px, calc(50% - 506px));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 35;
-  width: 146px;
-  padding: 14px 12px;
-  border-radius: 20px;
-  background: var(--th-card);
-  border: 1px solid var(--th-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 42;
+  width: 204px;
+  padding: 18px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--th-bg) 88%, transparent);
+  border-left: 1px solid var(--th-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+body[data-rail="mini"] .side-nav {
+  width: 58px;
+  padding: 18px 8px 16px;
+}
+body[data-rail="hidden"] .side-nav {
+  transform: translateX(104%);
+}
+
 .side-nav-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--th-faint);
-  padding: 0 8px 8px;
+  gap: 6px;
+  padding: 0 4px 12px;
+  min-height: 36px;
 }
-.side-close {
+body[data-rail="mini"] .side-nav-head {
+  flex-direction: column;
+  padding: 0 0 10px;
+  gap: 8px;
+}
+.side-label-text {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 0.18s ease, width 0.24s ease;
+}
+body[data-rail="mini"] .side-label-text {
   display: none;
+}
+
+.rail-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.rail-btn {
   appearance: none;
   border: 0;
   background: transparent;
   color: var(--th-muted);
-  font-size: 16px;
-  line-height: 1;
-  padding: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.side-list {
+.rail-btn:hover { background: var(--th-card2); color: var(--th-text); }
+.rail-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-rail="mini"] .rail-btn[data-rail-mode] svg { transform: rotate(180deg); }
+
+.side-list, .side-ext {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
-.side-list a {
+.side-list a, .side-ext a {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: 11px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--th-muted);
-  transition: background-color 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, padding 0.24s ease;
 }
-.side-list a::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.28;
+body[data-rail="mini"] .side-list a,
+body[data-rail="mini"] .side-ext a {
+  justify-content: center;
+  padding: 9px 0;
+}
+.side-list a svg, .side-ext a svg {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.side-list a:hover {
+.side-list a:hover, .side-ext a:hover {
   background: var(--th-card);
   color: var(--th-text);
 }
@@ -164,39 +224,91 @@ a {
   background: var(--th-card2);
   color: var(--th-text);
 }
-.side-list a.is-active::before {
-  opacity: 1;
-  transform: scale(1.25);
-}
 .side-sep {
   height: 1px;
   background: var(--th-border-faint);
-  margin: 8px 8px;
-}
-.side-ext {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  margin: 10px 6px;
 }
 .side-ext a {
-  display: block;
-  padding: 5px 10px;
-  border-radius: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--th-faint);
-  transition: color 0.15s ease, background-color 0.15s ease;
 }
-.side-ext a:hover {
+.side-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--th-border-faint);
+  display: flex;
+  justify-content: center;
+}
+.side-hide-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--th-faint);
+  font: 600 11px var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.side-hide-btn:hover { background: var(--th-card); color: var(--th-text); }
+.side-hide-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Subtle right-edge tab when rail is hidden */
+.rail-reopen {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translate(100%, -50%);
+  z-index: 40;
+  appearance: none;
+  border: 1px solid var(--th-border);
+  border-right: 0;
+  background: color-mix(in srgb, var(--th-bg) 86%, transparent);
+  backdrop-filter: blur(10px);
   color: var(--th-text);
-  background: var(--th-card);
+  width: 26px;
+  height: 52px;
+  border-radius: 12px 0 0 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.22s ease, background-color 0.15s ease;
+}
+.rail-reopen:hover { background: var(--th-card2); }
+.rail-reopen svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-rail="hidden"] .rail-reopen {
+  transform: translate(0, -50%);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .menu-btn {
-  display: none;
+  display: inline-grid;
   appearance: none;
   width: 34px;
   height: 34px;
@@ -221,35 +333,16 @@ a {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 45;
-  background: rgba(0, 0, 0, 0.28);
+  z-index: 41;
+  background: rgba(0, 0, 0, 0.26);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
-.nav-backdrop.is-open { display: block; }
-
-@media (max-width: 1040px) {
-  .menu-btn { display: inline-grid; }
-  .side-close { display: inline-block; }
+@media (max-width: 900px) {
+  body:not([data-rail="hidden"]) .nav-backdrop { display: block; }
   .side-nav {
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: min(260px, 78vw);
-    transform: translateX(-104%);
-    border-radius: 0 22px 22px 0;
-    border-left: 0;
-    padding: 22px 16px;
-    z-index: 50;
-    background: color-mix(in srgb, var(--th-bg) 94%, transparent);
-    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.18);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
   }
-  .side-nav.is-open {
-    transform: translateX(0);
-  }
-  .side-list a { font-size: 14.5px; padding: 10px 12px; }
-  .side-ext a { font-size: 13px; padding: 8px 12px; }
 }
 
 /* Top Bar (Snark Weather glass weather + visitor local clock + LL mark) */
@@ -1365,29 +1458,43 @@ footer.contact-card {
 </div>
 
 <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+<button class="rail-reopen" id="rail-reopen" type="button" aria-label="Show index panel" title="Show index">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+</button>
 <nav class="side-nav" id="side-nav" aria-label="Page sections">
   <div class="side-nav-head">
     <button class="side-brand" type="button" data-logo-cycle title="Click to cycle logo">
       <span class="side-mark" aria-hidden="true"><svg><use class="logo-use" href="#ll-classic"/></svg></span>
-      <span>Index</span>
+      <span class="side-label-text">Index</span>
     </button>
-    <button class="side-close" id="side-close" type="button" aria-label="Close menu">&times;</button>
+    <div class="rail-controls">
+      <button class="rail-btn" id="rail-mini-toggle" data-rail-mode type="button" aria-label="Toggle icon-only sidebar" title="Mini icon view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
   </div>
   <ul class="side-list">
-    <li><a href="#top" data-sec="top" class="is-active">Top</a></li>
-    <li><a href="#research" data-sec="research">Research</a></li>
-    <li><a href="#apps" data-sec="apps">Made</a></li>
-    <li><a href="#writing" data-sec="writing">Writing</a></li>
-    <li><a href="#contact" data-sec="contact">Elsewhere</a></li>
+    <li><a href="#top" data-sec="top" class="is-active" title="Top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8 12 12 8 16 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg><span class="side-label-text">Top</span></a></li>
+    <li><a href="#research" data-sec="research" title="Research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span class="side-label-text">Research</span></a></li>
+    <li><a href="#apps" data-sec="apps" title="Things I've Made"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="side-label-text">Made</span></a></li>
+    <li><a href="#writing" data-sec="writing" title="Writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="side-label-text">Writing</span></a></li>
+    <li><a href="#contact" data-sec="contact" title="Elsewhere"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg><span class="side-label-text">Elsewhere</span></a></li>
   </ul>
   <div class="side-sep" aria-hidden="true"></div>
   <ul class="side-ext">
-    <li><a href="/blog/">Blog &#8599;</a></li>
-    <li><a href="/apps/">All Apps &#8599;</a></li>
-    <li><a href="/">3D Scene &#8599;</a></li>
+    <li><a href="/blog/" title="Blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span class="side-label-text">Blog &#8599;</span></a></li>
+    <li><a href="/apps/" title="All Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span class="side-label-text">All Apps &#8599;</span></a></li>
+    <li><a href="/" title="3D Scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span class="side-label-text">3D Scene &#8599;</span></a></li>
   </ul>
+  <div class="side-foot">
+    <button class="side-hide-btn" id="side-hide" type="button" title="Hide index panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+      <span class="side-label-text">Hide</span>
+    </button>
+  </div>
 </nav>
 
+<div class="page-wrap">
 <div class="shell" id="top">
   <header class="topbar">
     <button class="wx-module" id="wx-toggle" type="button" aria-expanded="false" aria-controls="wx-shelf" title="Open Month Weather Calendar">
@@ -1686,6 +1793,7 @@ footer.contact-card {
     </footer>
   </main>
 </div>
+</div>
 
 <script>
 (() => {
@@ -1821,25 +1929,48 @@ footer.contact-card {
     tile.addEventListener('focusout', stop);
   });
 
-  // ── Left-Hand Side Nav (Active Section Tracking + Mobile Drawer) ──
-  const sideNav = document.getElementById('side-nav');
+  // ── Right-Hand Collapsible Slide-Push Index Rail (expanded / mini / hidden) ──
   const navBackdrop = document.getElementById('nav-backdrop');
   const menuToggle = document.getElementById('menu-toggle');
-  const sideClose = document.getElementById('side-close');
+  const railMiniToggle = document.getElementById('rail-mini-toggle');
+  const sideHide = document.getElementById('side-hide');
+  const railReopen = document.getElementById('rail-reopen');
   const navLinks = [...document.querySelectorAll('.side-list a[data-sec]')];
+  const isMobile = () => window.innerWidth <= 900;
 
-  function setDrawer(open) {
-    sideNav.classList.toggle('is-open', open);
-    navBackdrop.classList.toggle('is-open', open);
-    menuToggle.setAttribute('aria-expanded', String(open));
+  let railState = isMobile() ? 'hidden' : 'mini';
+  if (!isMobile()) {
+    try {
+      const saved = localStorage.getItem('lucy-minimal-rail');
+      if (saved === 'expanded' || saved === 'mini' || saved === 'hidden') railState = saved;
+    } catch {}
   }
-  menuToggle.addEventListener('click', () => setDrawer(!sideNav.classList.contains('is-open')));
-  sideClose.addEventListener('click', () => { setDrawer(false); menuToggle.focus(); });
-  navBackdrop.addEventListener('click', () => setDrawer(false));
-  navLinks.forEach(a => a.addEventListener('click', () => setDrawer(false)));
+
+  function setRail(state, persist = true) {
+    railState = state;
+    document.body.dataset.rail = state;
+    menuToggle.setAttribute('aria-expanded', String(state !== 'hidden'));
+    railMiniToggle.title = state === 'mini' ? 'Expand index' : 'Mini icon view';
+    if (persist && !isMobile()) {
+      try { localStorage.setItem('lucy-minimal-rail', state); } catch {}
+    }
+  }
+  setRail(railState, false);
+
+  menuToggle.addEventListener('click', () => {
+    if (isMobile()) setRail(railState === 'hidden' ? 'expanded' : 'hidden', false);
+    else setRail(railState === 'hidden' ? 'expanded' : (railState === 'mini' ? 'expanded' : 'hidden'));
+  });
+  railMiniToggle.addEventListener('click', () => {
+    setRail(railState === 'mini' ? 'expanded' : 'mini');
+  });
+  sideHide.addEventListener('click', () => setRail('hidden'));
+  railReopen.addEventListener('click', () => setRail(isMobile() ? 'expanded' : 'mini'));
+  navBackdrop.addEventListener('click', () => setRail('hidden', false));
+  navLinks.forEach(a => a.addEventListener('click', () => { if (isMobile()) setRail('hidden', false); }));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && sideNav.classList.contains('is-open')) {
-      setDrawer(false);
+    if (e.key === 'Escape' && isMobile() && railState !== 'hidden') {
+      setRail('hidden', false);
       menuToggle.focus();
     }
   });
