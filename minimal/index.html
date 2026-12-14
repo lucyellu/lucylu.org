@@ -2259,6 +2259,14 @@ body[data-theme="hunter"] .x-embed-slot {
   function openInlinePreview(anchor, href, label) {
     let u;
     try { u = new URL(href, window.location.href); } catch { return; }
+    // If the Contact "Show all previews" wall is already open, don't duplicate a Contact pill below it
+    if (anchor.closest('#contact') && profilesWall && profilesWall.classList.contains('is-open')) {
+      const existing = profilesGrid.querySelector('a[href="' + u.href + '"], a[href="' + href + '"]');
+      if (existing) {
+        existing.closest('.inline-preview-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+    }
     // Clicking the same link toggles just that shelf closed
     if (openShelves.has(u.href)) {
       closeInlinePreview(u.href);
@@ -2826,6 +2834,12 @@ body[data-theme="hunter"] .x-embed-slot {
   if (showAllBtn && profilesWall && profilesGrid) {
     showAllBtn.addEventListener('click', () => {
       const open = !profilesWall.classList.contains('is-open');
+      if (open) {
+        // Close any individual Contact shelves so no social card ever appears twice
+        for (const [href, el] of [...openShelves.entries()]) {
+          if (el.closest('#contact')) closeInlinePreview(href);
+        }
+      }
       if (open && !wallBuilt) {
         wallBuilt = true;
         const targets = [
