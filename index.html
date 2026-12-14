@@ -1869,8 +1869,8 @@ body[data-theme="hunter"] .x-embed-slot {
 <nav class="side-nav" id="side-nav" aria-label="Page sections">
   <div class="side-nav-head">
     <button class="side-brand" type="button" data-logo-cycle title="Click to cycle logo">
-      <span class="side-mark" aria-hidden="true"><svg><use class="logo-use" href="#ll-classic"/></svg></span>
-      <span class="side-label-text">Index</span>
+      <span class="side-mark" aria-hidden="true"><svg><use class="logo-use" href="#ll-loop"/></svg></span>
+      <span class="side-label-text" style="font-weight:700;letter-spacing:0.06em;">LUCY LU</span>
     </button>
     <div class="rail-controls">
       <button class="rail-btn" id="rail-mini-toggle" data-rail-mode type="button" aria-label="Toggle icon-only sidebar" title="Mini icon view">
@@ -2324,11 +2324,10 @@ body[data-theme="hunter"] .x-embed-slot {
     playSfx('tick');
   }, { capture: true });
 
-  // ── Logo Cycler (Loopy Squiggle ↔ Breaking Wave LL ↔ LL Monogram) ──
+  // ── Logo Cycler (Loopy Squiggle ↔ Breaking Wave LL) ──
   const LOGOS = [
     { id: 'll-loop', label: 'Loopy Squiggle' },
     { id: 'll-wave', label: 'Breaking Wave LL' },
-    { id: 'll-classic', label: 'LL Monogram' },
   ];
   let logoIdx = 0;
   let logoPinned = false;
