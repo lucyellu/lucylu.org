@@ -331,6 +331,13 @@ header.topbar {
   transition: opacity 0.16s ease, transform 0.2s ease, background-color 0.16s ease;
 }
 .footer-mark:hover { opacity: 1; background: var(--th-card); transform: scale(1.06); }
+.topbar-mark svg, .side-mark svg, .footer-mark svg {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.logo-fading svg {
+  opacity: 0;
+  transform: scale(0.86);
+}
 .footer-mark svg { width: 36px; height: 26px; fill: currentColor; stroke: currentColor; display: block; }
 .wx-module {
   appearance: none;
@@ -1601,30 +1608,47 @@ footer.contact-card {
   mail.textContent = addr;
   mail.hidden = false;
 
-  // ── Logo Cycler (LL Monogram → Loopy Squiggle → Brush Loop → Wave LL) ──
+  // ── Logo Cycler (Loopy Squiggle ↔ Breaking Wave LL ↔ LL Monogram) ──
   const LOGOS = [
-    { id: 'll-classic', label: 'LL Monogram' },
     { id: 'll-loop', label: 'Loopy Squiggle' },
-    { id: 'll-brush', label: 'Calligraphic Brush' },
     { id: 'll-wave', label: 'Breaking Wave LL' },
+    { id: 'll-classic', label: 'LL Monogram' },
   ];
   let logoIdx = 0;
+  let logoPinned = false;
   try {
     const savedLogo = localStorage.getItem('lucy-minimal-logo');
     const foundIdx = LOGOS.findIndex(l => l.id === savedLogo);
-    if (foundIdx >= 0) logoIdx = foundIdx;
+    if (foundIdx >= 0) { logoIdx = foundIdx; logoPinned = true; }
   } catch {}
   const logoUses = [...document.querySelectorAll('.logo-use')];
   const logoButtons = [...document.querySelectorAll('[data-logo-cycle]')];
-  function applyLogo(idx) {
+  function applyLogo(idx, animate = false, save = false) {
     logoIdx = (idx + LOGOS.length) % LOGOS.length;
     const cur = LOGOS[logoIdx];
-    logoUses.forEach(u => u.setAttribute('href', '#' + cur.id));
-    logoButtons.forEach(b => b.title = cur.label + ' — click to switch logo');
-    try { localStorage.setItem('lucy-minimal-logo', cur.id); } catch {}
+    const swap = () => {
+      logoUses.forEach(u => u.setAttribute('href', '#' + cur.id));
+      logoButtons.forEach(b => {
+        b.title = cur.label + ' — click to switch logo';
+        b.classList.remove('logo-fading');
+      });
+    };
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      logoButtons.forEach(b => b.classList.add('logo-fading'));
+      setTimeout(swap, 180);
+    } else {
+      swap();
+    }
+    if (save) {
+      logoPinned = true;
+      try { localStorage.setItem('lucy-minimal-logo', cur.id); } catch {}
+    }
   }
-  applyLogo(logoIdx);
-  logoButtons.forEach(b => b.addEventListener('click', () => applyLogo(logoIdx + 1)));
+  applyLogo(logoIdx, false, false);
+  logoButtons.forEach(b => b.addEventListener('click', () => applyLogo(logoIdx + 1, true, true)));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(() => { if (!logoPinned) applyLogo(logoIdx + 1, true, false); }, 5500);
+  }
 
   // ── Seamless Marquee Ticker (auto-synced with /blog/feed.xml) ──
   const tickerA = document.getElementById('ticker-a');
