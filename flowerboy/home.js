@@ -1,164 +1,324 @@
-const hero = document.querySelector('.hero');
-const canvas = hero.querySelector('canvas');
-const palette = hero.querySelector('.palette');
-const context = canvas.getContext('2d');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const chapters = [...document.querySelectorAll('.section-nav a')];
+const $=s=>document.querySelector(s),N=5;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const lr=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* scenes: background, five light colours, five blobs (x,y,radius), ink, channel split */
+const S=[
+{bg:'#fbf4ea',c:['#7b8fe6','#ff9a62','#ffb3c1','#c7b8f0','#ffd2b0'],p:[[-.2,-.05,.27],[.2,.2,.2],[.04,-.26,.2],[.32,-.12,.17],[-.3,.26,.2]],ink:'#2b2233',sp:.006},
+{bg:'#d9d6d8',c:['#ff3b0a','#ff1f6b','#ff6a3d','#f48fb1','#ff8a5c'],p:[[.06,0,.24],[-.38,-.12,.27],[.0,-.14,.28],[.22,.12,.16],[-.15,.22,.14]],ink:'#2b1620',sp:.01},
+{bg:'#120d1a',c:['#ff2d7a','#a23cff','#ffe600','#ff7a00','#00b8ff'],p:[[0,.27,.3],[0,-.27,.3],[0,0,.09],[.3,.12,.13],[-.3,-.14,.13]],ink:'#fff3e6',sp:.026},
+{bg:'#b3cde8',c:['#ffb01f','#ff7a2a','#e8a0c0','#ffd36b','#f59a7a'],p:[[-.08,0,.27],[.12,.04,.24],[.06,.13,.15],[.24,-.1,.19],[-.22,-.16,.14]],ink:'#22304a',sp:.008},
+{bg:'#f6e9ef',c:['#ff5c8a','#ffa36b','#8aa0ff','#ffe27a','#c9a0ff'],p:[[-.25,.1,.22],[.25,-.1,.24],[.0,.25,.17],[.1,-.28,.19],[-.05,0,.15]],ink:'#2b2233',sp:.012}
+].map(d=>({bg:rgb(d.bg),c:d.c.flatMap(rgb),p:d.p.flat(),ink:rgb(d.ink),sp:d.sp}));
 
-const chapterObserver = new IntersectionObserver(entries => {
-  const active = entries.find(entry => entry.isIntersecting);
-  if (!active) return;
-  for (const link of chapters) link.removeAttribute('aria-current');
-  chapters.find(link => link.hash === `#${active.target.id}`).setAttribute('aria-current', 'location');
-}, { rootMargin: '-49% 0px -50% 0px' });
-for (const link of chapters) chapterObserver.observe(document.querySelector(link.hash));
-
-if (context) {
-  const flowers = [
-    { desktop: [.34, .87], mobile: [.04, .49], radius: .17, hue: 229, petals: 5, blur: 23, angle: .9, opacity: .39 },
-    { desktop: [.64, .26], mobile: [.28, .23], radius: .18, hue: 27, petals: 6, blur: 15, angle: 1.1, opacity: .68 },
-    { desktop: [.93, .84], mobile: [.98, .56], radius: .15, hue: 325, petals: 5, blur: 12, angle: .8, opacity: .66 },
-    { desktop: [.92, .23], mobile: [.83, .17], radius: .055, hue: 268, petals: 5, blur: 2, angle: 1, opacity: .56 },
-    { desktop: [.76, .52], mobile: [.66, .35], radius: .34, hue: 231, petals: 5, blur: 5, angle: .42, opacity: .81 },
-  ];
-  const colors = [0, 53, 123, 237];
-  const pointer = { x: 0, y: 0, present: false };
-  let width, height, frame, grabbed, press, ripple;
-  let onScreen = true;
-  let paletteIndex = 0;
-
-  function paintFlower(flower) {
-    const size = 384;
-    const texture = document.createElement('canvas');
-    texture.width = texture.height = size;
-    const brush = texture.getContext('2d');
-    brush.translate(size / 2, size / 2);
-    const hue = flower.hue + colors[paletteIndex];
-    const pigment = brush.createLinearGradient(16, 0, 170, 0);
-    pigment.addColorStop(0, `hsl(${hue + 19} 64% 68%)`);
-    pigment.addColorStop(.58, `hsl(${hue} 70% 69%)`);
-    pigment.addColorStop(1, `hsl(${hue - 9} 66% 62%)`);
-    brush.fillStyle = pigment;
-    for (let i = 0; i < flower.petals; i++) {
-      const length = 154 + 9 * Math.sin(i * 2.4);
-      brush.beginPath();
-      brush.moveTo(-17, 0);
-      brush.bezierCurveTo(25, -30, length - 46, -70, length, -32);
-      brush.bezierCurveTo(length + 26, -8, length + 22, 31, length - 11, 42);
-      brush.bezierCurveTo(length - 43, 55, 28, 27, -17, 0);
-      brush.fill();
-      brush.rotate(Math.PI * 2 / flower.petals);
-    }
-    const center = brush.createRadialGradient(0, 0, 0, 0, 0, 48);
-    center.addColorStop(0, '#fffaf0fa');
-    center.addColorStop(.22, `hsl(${hue + 9} 89% 90% / .95)`);
-    center.addColorStop(1, `hsl(${hue + 11} 83% 77% / 0)`);
-    brush.fillStyle = center;
-    brush.fillRect(-48, -48, 96, 96);
-    flower.texture = texture;
-  }
-
-  function draw(time) {
-    frame = undefined;
-    const reduced = motion.matches;
-    const mobile = width <= 650;
-    const unit = Math.min(height, mobile ? width * 1.48 : width * .75);
-    context.clearRect(0, 0, width, height);
-
-    for (const [index, flower] of flowers.entries()) {
-      const [x, y] = mobile ? flower.mobile : flower.desktop;
-      const phase = reduced ? 0 : time / 3600 + index * 1.7;
-      const depth = index + 1;
-      const parallax = pointer.present && !reduced ? depth * 2 : 0;
-      const drift = reduced ? 0 : Math.min(window.scrollY * .11, 100);
-      const restX = x * width + Math.sin(phase) * depth + (pointer.x / width - .5) * parallax;
-      const restY = y * height + Math.cos(phase) * depth - drift + (pointer.y / height - .5) * parallax;
-      flower.x = grabbed?.flower === flower ? pointer.x + grabbed.x : restX;
-      flower.y = grabbed?.flower === flower ? pointer.y + grabbed.y : restY;
-      flower.size = flower.radius * unit;
-      context.save();
-      context.translate(flower.x, flower.y);
-      context.rotate(flower.angle + Math.sin(phase) * .07);
-      context.globalAlpha = flower.opacity;
-      context.filter = `blur(${flower.blur * (mobile ? .73 : 1)}px)`;
-      const size = flower.size;
-      context.drawImage(flower.texture, -size, -size, size * 2, size * 2);
-      context.restore();
-    }
-
-    if (ripple && !reduced) {
-      const progress = (time - ripple.time) / 1050;
-      if (progress < 1) {
-        context.beginPath();
-        context.arc(ripple.x, ripple.y, 15 + Math.max(0, progress) * 205, 0, Math.PI * 2);
-        context.strokeStyle = `rgb(255 250 237 / ${.58 * (1 - Math.max(0, progress))})`;
-        context.lineWidth = 2;
-        context.stroke();
-      } else ripple = undefined;
-    }
-    if (!reduced && onScreen) queueDraw();
-  }
-
-  function queueDraw() {
-    if (frame === undefined) frame = requestAnimationFrame(draw);
-  }
-
-  function resize() {
-    ({ width, height } = hero.getBoundingClientRect());
-    const scale = Math.min(devicePixelRatio || 1, 1.75);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    queueDraw();
-  }
-
-  function turnLight(x, y) {
-    paletteIndex = (paletteIndex + 1) % colors.length;
-    hero.style.setProperty('--hue', `${colors[paletteIndex]}deg`);
-    flowers.forEach(paintFlower);
-    ripple = { x, y, time: performance.now() };
-    queueDraw();
-  }
-
-  function locatePointer(event) {
-    const bounds = hero.getBoundingClientRect();
-    pointer.x = event.clientX - bounds.left;
-    pointer.y = event.clientY - bounds.top;
-  }
-
-  hero.addEventListener('pointermove', event => {
-    locatePointer(event);
-    pointer.present = event.pointerType === 'mouse';
-  });
-  hero.addEventListener('pointerleave', () => { pointer.present = false; });
-  hero.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.target.closest('a, button, .hero-copy')) return;
-    locatePointer(event);
-    press = { x: pointer.x, y: pointer.y };
-    if (motion.matches || event.pointerType === 'touch') return;
-    const flower = flowers.findLast(item => Math.hypot(item.x - pointer.x, item.y - pointer.y) < item.size * .84);
-    if (!flower) return;
-    grabbed = { flower, x: flower.x - pointer.x, y: flower.y - pointer.y };
-    hero.setPointerCapture(event.pointerId);
-  });
-  hero.addEventListener('pointerup', event => {
-    if (!press) return;
-    locatePointer(event);
-    if (Math.hypot(press.x - pointer.x, press.y - pointer.y) < 8) turnLight(pointer.x, pointer.y);
-    press = grabbed = undefined;
-  });
-  hero.addEventListener('pointercancel', () => { press = grabbed = undefined; });
-  hero.addEventListener('lostpointercapture', () => { press = grabbed = undefined; });
-  palette.addEventListener('click', () => turnLight(width * .72, height * .48));
-  palette.hidden = false;
-  hero.querySelector('.art-hint').hidden = false;
-
-  flowers.forEach(paintFlower);
-  resize();
-  new ResizeObserver(resize).observe(hero);
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (onScreen) queueDraw();
-  }).observe(hero);
-  motion.addEventListener('change', queueDraw);
+/* ---------- WebGL ---------- */
+const cv=$('#gl');
+let gl=cv.getContext('webgl',{antialias:false});
+let W,H,dpr;
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;gl&&gl.viewport(0,0,cv.width,cv.height)}
+size();addEventListener('resize',size);
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;
+uniform vec2 R;uniform float T,hue,split,ex;uniform vec3 bg,c[5],b[5],m,k;
+vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.4)*.93);}return col;}
+vec3 hr(vec3 c,float a){vec3 u=vec3(.57735);return c*cos(a)+cross(u,c)*sin(a)+u*dot(u,c)*(1.-cos(a));}
+void main(){
+ vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
+ vec2 dk=p-k.xy;float dd=length(dk);
+ vec2 q=p+normalize(dk+1e-5)*sin(dd*40.-k.z*7.)*.014*exp(-k.z*1.5)*exp(-dd*2.);
+ vec2 dm=q-m.xy;float dl=length(dm);vec2 dir=normalize(dm+1e-5);
+ float s=split*(.35+exp(-dl*dl*6.)*1.4);
+ vec3 col=vec3(scene(q+dir*s).r,scene(q).g,scene(q-dir*s).b);
+ col+=vec3(1.,.85,.6)*exp(-dl*dl*40.)*m.z*.32;
+ col=hr(col,hue);
+ float n=fract(sin(dot(gl_FragCoord.xy+floor(T*10.),vec2(12.9898,78.233)))*43758.5453);
+ col+=(n-.5)*.085;
+ gl_FragColor=vec4(col,1.);}`;
+const U={};
+if(gl){
+ const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+ const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+ if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  ['R','T','hue','split','bg','c[0]','b[0]','m','k'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  cv.classList.add('has-webgl');
+ }else gl=null;
 }
+cv.addEventListener('webglcontextlost',()=>{gl=null;cv.classList.remove('has-webgl')});
+
+/* ---------- flowers ---------- */
+function flower(n,col){let s='';const rx=n>7?15:21;for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="-46" rx="${rx}" ry="48" transform="rotate(${i*360/n})"/>`;
+ return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt" fill="${col}" fill-opacity=".62">${s}</g><circle r="9" fill="#fff" fill-opacity=".75" style="pointer-events:none"/></svg>`}
+/* section, left%, top%, width vw, colour, petals, depth, blend */
+const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply'],[0,4,56,30,'#ff9a62',7,.6,'multiply'],
+[1,8,14,40,'#ff3b5c',8,.8,'multiply'],[1,58,52,46,'#ff7a4d',6,1.1,'multiply'],
+[2,56,8,38,'#ffd1e6',9,1,'screen'],[2,6,54,28,'#9ad8ff',6,.7,'screen'],
+[3,55,42,42,'#ffffff',5,1,'normal'],[3,5,8,28,'#e6738f',7,.7,'multiply'],
+[4,34,14,46,'#6f86e0',6,1,'multiply'],[4,66,56,32,'#ff7a9a',8,.8,'multiply']];
+const experience=$('#experience');
+const secs=[...experience.querySelectorAll(':scope > section')];
+const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`left:${f[1]}%;top:${f[2]}%;width:${f[3]}vw;mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
+ const o={el:d,svg:d.firstChild,depth:f[6],b:0,bt:0,h:0,ht:0,base:Math.random()*60};
+ d.querySelector('.pt').addEventListener('click',()=>{o.bt=o.bt?0:1;o.ht+=70});return o});
+
+/* nav dots */
+const nav=$('.section-nav');
+secs.forEach((s,i)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.setAttribute('aria-label',document.getElementById(s.getAttribute('aria-labelledby')).textContent);
+ button.onclick=()=>s.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:i===0||s.id==='playsec'?'start':'center'});
+ nav.appendChild(button);
+});
+const dots=[...nav.children];
+
+/* ---------- state ---------- */
+const bl=Array.from({length:5},(_,i)=>({x:S[0].p[i*3]*W/H,y:S[0].p[i*3+1],vx:0,vy:0}));
+const bArr=new Float32Array(15);
+let sm=0,hue=0,hueT=0,grab=-1,down=null,ct=-99,vel=0,lastY=scrollY;
+const ptr={x:0,y:0,sx:0,sy:0,on:0,g:0,speed:0};
+const toG=(e)=>({x:(e.clientX-W/2)/H,y:-(e.clientY-H/2)/H});
+addEventListener('pointermove',e=>{if(!e.isPrimary)return;const g=toG(e);ptr.speed=Math.hypot(g.x-ptr.x,g.y-ptr.y);ptr.x=g.x;ptr.y=g.y;ptr.on=1;
+ bf.tx=e.clientX;bf.ty=e.clientY;$('#hint').style.opacity=0});
+document.documentElement.addEventListener('pointerleave',()=>{ptr.on=0});
+addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('a,button,#play,.portfolio,.footer'))return;const g=toG(e);ptr.x=g.x;ptr.y=g.y;ptr.on=1;down={x:e.clientX,y:e.clientY};
+ let best=9,bi=-1;bl.forEach((o,i)=>{const d=Math.hypot(o.x-g.x,o.y-g.y);if(d<best){best=d;bi=i}});
+ grab=best<.6?bi:-1;if(grab>-1)document.body.classList.add('drag');
+ clk={x:g.x,y:g.y};ct=performance.now();$('#hint').style.opacity=0});
+const up=e=>{if(!e.isPrimary)return;if(e.type==='pointerup'&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)hueT+=.7;down=null;grab=-1;document.body.classList.remove('drag')};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('#turn').addEventListener('click',e=>{e.stopPropagation();hueT+=.7;ct=performance.now();clk={x:0,y:0}});
+let clk={x:0,y:0};
+const bf={x:-200,y:-200,tx:innerWidth*.7,ty:innerHeight*.3,vx:0};
+const wl=$('#wl'),wr=$('#wr'),bfEl=$('#bf'),copies=[...experience.querySelectorAll('.copy')];
+
+/* ---------- loop ---------- */
+function frame(now){
+ requestAnimationFrame(frame);
+ const pastExperience=experience.getBoundingClientRect().bottom<H/2;
+ bfEl.style.visibility=pastExperience?'hidden':'';
+ nav.classList.toggle('past-experience',pastExperience);
+ if(pastExperience){lastY=scrollY;return}
+ const reduced=motion.matches,t=reduced?0:now/1000,asp=W/H;
+ const bounds=secs.map(section=>section.getBoundingClientRect());
+ const center=bounds.map(rect=>rect.top+rect.height/2-H/2);
+ const next=center.slice(0,N).findIndex(offset=>offset>0);
+ const target=next===0?0:next===-1?N-1:next-1+(-center[next-1])/(center[next]-center[next-1]);
+ vel=reduced?0:vel*.9+Math.abs(scrollY-lastY)/H*.4;lastY=scrollY;
+ sm+=(target-sm)*(reduced?1:.07);
+ const i=Math.min(N-2,Math.floor(sm)),f0=sm-i,f=f0*f0*(3-2*f0),A=S[i],B=S[i+1];
+ const bg=lr(A.bg,B.bg,f),C=lr(A.c,B.c,f),P=lr(A.p,B.p,f),ink=lr(A.ink,B.ink,f),sp=A.sp+(B.sp-A.sp)*f;
+ const rs=x=>Math.round(x*255);
+ document.documentElement.style.setProperty('--ink',`rgb(${ink.map(rs)})`);
+ document.documentElement.style.setProperty('--bg',`rgb(${bg.map(rs)})`);
+ let ai=0,am=Infinity;
+ bounds.forEach((rect,k)=>{
+  const distance=k===N&&rect.top<=H*.35?0:Math.abs(center[k]);
+  if(distance<am){am=distance;ai=k}
+ });
+ dots.forEach((dot,k)=>{
+  if(dot.classList.toggle('on',k===ai))dot.setAttribute('aria-current','location');
+  else dot.removeAttribute('aria-current');
+ });
+ ptr.sx+=(ptr.x-ptr.sx)*.14;ptr.sy+=(ptr.y-ptr.sy)*.14;ptr.g+=(ptr.on-ptr.g)*.05;ptr.speed*=.9;
+ hue+=(hueT-hue)*(reduced?1:.05);
+ bl.forEach((o,k)=>{
+  const hx=P[k*3]*asp+Math.sin(t*.3+k*1.7)*.04,hy=P[k*3+1]+Math.cos(t*.27+k*2.1)*.035;
+  let tx=hx,ty=hy,st=.012;
+  if(grab===k){tx=ptr.x;ty=ptr.y;st=.14}
+  else if(ptr.on){const dx=ptr.x-o.x,dy=ptr.y-o.y,d=Math.hypot(dx,dy);if(d<.5){o.vx+=dx*.0007;o.vy+=dy*.0007}}
+  o.vx=(o.vx+(tx-o.x)*st)*.86;o.vy=(o.vy+(ty-o.y)*st)*.86;o.x+=o.vx;o.y+=o.vy;
+  bArr[k*3]=o.x;bArr[k*3+1]=o.y;bArr[k*3+2]=P[k*3+2]*(1+.06*Math.sin(t*.8+k))*(grab===k?1.15:1);
+ });
+ if(gl){
+  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.hue,hue);
+  gl.uniform1f(U.split,sp+vel*.05+(reduced?0:ptr.speed*.2*(grab>-1?1:.3)));
+  gl.uniform3fv(U.bg,bg);gl.uniform3fv(U['c[0]'],C);gl.uniform3fv(U['b[0]'],bArr);
+  gl.uniform3f(U.m,ptr.sx,ptr.sy,ptr.g);gl.uniform3f(U.k,clk.x,clk.y,reduced?99:(now-ct)/1000);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+ }else cv.style.filter=`hue-rotate(${hue}rad)`;
+ /* flowers: focus pull by distance from screen centre */
+ fls.forEach(o=>{
+  const r=o.el.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H,ad=Math.abs(d);
+  o.b+=(o.bt-o.b)*.09;o.h+=(o.ht-o.h)*.08;
+  const blur=Math.min(34,1.5+Math.pow(ad*2.4,1.6)*24*o.depth);
+  o.svg.style.transform=`translateY(${reduced?0:-d*70*o.depth}px) rotate(${o.base+(reduced?0:d*55)+o.b*50+t*2}deg) scale(${1+o.b*.4+(1-Math.min(1,ad))*.06})`;
+  o.svg.style.filter=`blur(${blur.toFixed(1)}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`;
+  o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
+ });
+ copies.forEach(c=>{const r=c.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H;
+  c.style.opacity=reduced||c.closest('.pl')?1:cl(1.15-Math.abs(d)*1.7,0,1);
+  c.style.transform=reduced||c.closest('.pl')?'':`translateY(${d*-30}px)`});
+ /* butterfly follows the pointer */
+ const px=bf.tx+Math.cos(t*1.3)*40,py=bf.ty+Math.sin(t*1.7)*30-60;
+ const ox=bf.x;bf.x+=(px-bf.x)*.035;bf.y+=(py-bf.y)*.035;
+ bf.vx+=((bf.x-ox)-bf.vx)*.1;
+ const flap=.3+.7*Math.abs(Math.sin(t*(9+Math.min(14,Math.abs(bf.vx)*4))));
+ wl.setAttribute('transform',`scale(${flap},1)`);wr.setAttribute('transform',`scale(${flap},1)`);
+ bfEl.style.transform=`translate(${bf.x-42}px,${bf.y-42}px) rotate(${cl(bf.vx*4,-35,35)}deg)`;
+ bfEl.style.filter=`hue-rotate(${(hue*57).toFixed(0)}deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))`;
+}
+requestAnimationFrame(frame);
+
+/* ---------- playground: globes, flowers, gravity, bounce ---------- */
+(()=>{
+const cv=$('#play'),cx=cv.getContext('2d'),objs=[],HUES=[340,15,35,50,210,255,290,170];
+if(!cx)return;
+let w=0,h=0,d=1,tool='globe',grav=true,vis=false,seeded=false,drag=null,mk=null,last=performance.now();
+const rnd=(a,b)=>a+Math.random()*(b-a),hs=(a,s,l,o)=>`hsla(${a},${s}%,${l}%,${o})`;
+const nc=document.createElement('canvas');nc.width=nc.height=128;
+{const n=nc.getContext('2d'),im=n.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=Math.random()*255;im.data[i+3]=34}n.putImageData(im,0,0)}
+const nz=cx.createPattern(nc,'repeat');
+function fit(){
+ const r=cv.getBoundingClientRect();
+ d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;
+ for(const o of objs){o.r=Math.min(o.r,Math.min(w,h)/2-2);o.m=o.r*o.r}
+}
+fit();addEventListener('resize',fit);
+const FT=['classic','daisy','poppy','tulip','star'],BR={bee:[14,30],ladybug:[12,26],ant:[9,20]},BUGS=Object.keys(BR);
+const R1=a=>a[Math.floor(Math.random()*a.length)];
+function make(x,y,r,k,hh,t){hh=hh??HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12);
+ r=Math.min(r,Math.min(w,h)/2-2);x=cl(x,r,w-r);y=cl(y,r,h-r);
+ const bug=k in BR,o={x,y,vx:rnd(-60,60),vy:0,r,m:r*r,k,t:t||R1(FT),bug,h:hh,ht:hh,rot:bug?0:rnd(0,6.28),vr:bug?0:rnd(-.8,.8),n:5+Math.floor(Math.random()*4),hit:0,dir:Math.random()<.5?-1:1,ph:rnd(0,6),tm:0,car:null,f:null};
+ objs.push(o);if(objs.length>70)objs.shift();return o}
+const pick=()=>{const t=tool==='mix'?R1(['globe','flower','bug']):tool;return t==='bug'?R1(BUGS):t};
+const bugR=(k,d)=>{const[a,b]=BR[k];return d<8?rnd(a,a+(b-a)*.4):cl(a+d*.2,a,b)};
+const objectRadius=(kind,distance)=>kind in BR?bugR(kind,distance):cl(distance,18,Math.min(160,Math.min(w,h)/2-2));
+function bugAI(o,dt,G,now){
+ o.ph+=dt*(o.k==='bee'?45:o.k==='ant'?22:12);o.tm-=dt;
+ let tgt=o.dir*1.5708;
+ if(o.k==='bee'){
+  if(!o.f||!objs.includes(o.f)){const fs=objs.filter(q=>q.k==='flower');o.f=fs.length?R1(fs):null}
+  const f=o.f,tx=(f?f.x:w/2+Math.sin(now/1400+o.dir)*w*.35)+Math.cos(o.ph*.04)*o.r*1.4,ty=(f?f.y-f.r*.3:h*.3)+Math.sin(o.ph*.05)*o.r*1.2;
+  o.vx+=(tx-o.x)*5*dt;o.vy+=(ty-o.y)*5*dt;o.vx*=.985;o.vy*=.985;
+  if(f&&o.tm<=0&&Math.hypot(f.x-o.x,f.y-o.y)<f.r+o.r){o.tm=1.8;const c=o.car;o.car=f.h;f.ht=c==null?f.ht+35:c;const fs=objs.filter(q=>q.k==='flower'&&q!==f);o.f=fs.length?R1(fs):f}
+  tgt=Math.atan2(o.vy,o.vx)+1.5708;
+ }else if(G){
+  const sp=o.k==='ant'?120:55;
+  if(o.y>=h-o.r-2){o.vx+=(o.dir*sp-o.vx)*.2;if(o.tm<=0){o.tm=rnd(1,4);if(Math.random()<.35)o.dir*=-1;if(Math.random()<.2)o.vy=-rnd(260,430)}}
+  o.vy+=G*dt;
+ }else{o.vx+=Math.cos(now/700+o.ph)*80*dt;o.vy+=Math.sin(now/900+o.ph)*80*dt;o.vx*=.995;o.vy*=.995;tgt=Math.atan2(o.vy,o.vx)+1.5708}
+ if(o.x<o.r+3)o.dir=1;if(o.x>w-o.r-3)o.dir=-1;
+ o.x+=o.vx*dt;o.y+=o.vy*dt;
+ const da=Math.atan2(Math.sin(tgt-o.rot),Math.cos(tgt-o.rot));o.rot+=da*.15;
+}
+function petals(o,g){
+ const r=o.r;cx.fillStyle=g;
+ const ring=(c,rx,ry,cy)=>{for(let i=0;i<c;i++){cx.rotate(6.2832/c);cx.beginPath();cx.ellipse(0,cy*r,rx*r,ry*r,0,0,7);cx.fill()}};
+ switch(o.t){
+  case 'daisy':ring(16,.09,.42,-.56);cx.fillStyle=hs(48,100,58,.95);cx.beginPath();cx.arc(0,0,r*.2,0,7);cx.fill();return;
+  case 'poppy':ring(5,.4,.36,-.46);cx.fillStyle=hs(o.h,40,18,.85);cx.beginPath();cx.arc(0,0,r*.14,0,7);cx.fill();for(let i=0;i<10;i++){cx.rotate(.628);cx.beginPath();cx.arc(0,-r*.22,r*.025,0,7);cx.fill()}return;
+  case 'tulip':for(const s of[-1,0,1]){cx.save();cx.rotate(s*.38);cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(-r*.45,-r*.35,-r*.3,-r*.85,0,-r);cx.bezierCurveTo(r*.3,-r*.85,r*.45,-r*.35,0,0);cx.fill();cx.restore()}return;
+  case 'star':for(let i=0;i<8;i++){cx.rotate(.7854);cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(-r*.3,-r*.5,0,-r);cx.quadraticCurveTo(r*.3,-r*.5,0,0);cx.fill()}cx.fillStyle=hs(o.h+60,100,70,.9);cx.beginPath();cx.arc(0,0,r*.1,0,7);cx.fill();return;
+  default:ring(o.n,o.n>6?.24:.31,.5,-.52);cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.arc(0,0,r*.11,0,7);cx.fill();
+ }
+}
+function drawBug(o){
+ const u=o.r*.75,dk='#2b1c12';cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);
+ if(o.k==='bee'){
+  const fl=.4+.6*Math.abs(Math.sin(o.ph));cx.fillStyle='rgba(255,255,255,.6)';
+  for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*.6*u,-.25*u,.55*u,.28*u*fl,s*.5,0,7);cx.fill()}
+  cx.save();cx.fillStyle='hsl(46,100%,55%)';cx.beginPath();cx.ellipse(0,.1*u,.55*u,.85*u,0,0,7);cx.fill();cx.clip();cx.fillStyle=dk;cx.fillRect(-u,-.15*u,2*u,.28*u);cx.fillRect(-u,.42*u,2*u,.3*u);cx.restore();
+  cx.fillStyle=dk;cx.beginPath();cx.arc(0,-.8*u,.34*u,0,7);cx.fill();
+  if(o.car!=null){cx.fillStyle=hs(o.car,95,60,1);cx.beginPath();cx.arc(.5*u,.5*u,.2*u,0,7);cx.fill()}
+ }else if(o.k==='ladybug'){
+  cx.fillStyle='#1c1416';cx.beginPath();cx.arc(0,-.78*u,.38*u,0,7);cx.fill();
+  cx.fillStyle='hsl(4,86%,50%)';cx.beginPath();cx.ellipse(0,.1*u,.8*u,.92*u,0,0,7);cx.fill();
+  cx.strokeStyle='#1c1416';cx.lineWidth=.07*u;cx.beginPath();cx.moveTo(0,-.7*u);cx.lineTo(0,1*u);cx.stroke();
+  cx.fillStyle='#1c1416';[[-.38,-.2],[.38,-.2],[-.42,.38],[.42,.38],[0,.7]].forEach(([a,b])=>{cx.beginPath();cx.arc(a*u,b*u,.16*u,0,7);cx.fill()});
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(-.3*u,-.15*u,.14*u,.3*u,.3,0,7);cx.fill();
+ }else{
+  const sw=Math.sin(o.ph);cx.strokeStyle=cx.fillStyle='#3b2418';cx.lineWidth=.1*u;cx.lineCap='round';
+  for(let i=0;i<3;i++){const y=(-.1+i*.3)*u;for(const s of[-1,1]){cx.beginPath();cx.moveTo(0,y);cx.lineTo(s*.95*u,y+sw*(i%2?-1:1)*.35*u);cx.stroke()}}
+  for(const s of[-1,1]){cx.beginPath();cx.moveTo(s*.12*u,-.8*u);cx.lineTo(s*.42*u,-1.2*u);cx.stroke()}
+  [[.85,.5,.68],[.15,.34,.42],[-.5,.34,.34]].forEach(([y,a,b])=>{cx.beginPath();cx.ellipse(0,y*u,a*u,b*u,0,0,7);cx.fill()});
+ }
+ cx.restore();
+}
+function step(dt,now){
+ const G=grav?1500:0;
+ for(const o of objs){
+  if(drag&&drag.o===o)continue;
+  if(o.bug){bugAI(o,dt,G,now);continue}
+  o.vy+=G*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;o.vr*=.996;
+  if(!grav){o.vx*=.9995;o.vy*=.9995}
+ }
+ for(let i=0;i<objs.length;i++)for(let j=i+1;j<objs.length;j++){
+  const a=objs[i],b=objs[j],dx=b.x-a.x,dy=b.y-a.y,mn=a.r+b.r;
+  if(dx*dx+dy*dy>=mn*mn||(a.k==='bee'&&b.k!=='bee')||(b.k==='bee'&&a.k!=='bee'))continue;
+  const dist=Math.hypot(dx,dy)||.01,nx=dx/dist,ny=dy/dist;
+  const ia=drag&&drag.o===a?0:1/a.m,ib=drag&&drag.o===b?0:1/b.m,is=ia+ib;if(!is)continue;
+  const ov=mn-dist;a.x-=nx*ov*ia/is;a.y-=ny*ov*ia/is;b.x+=nx*ov*ib/is;b.y+=ny*ov*ib/is;
+  const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(vn<0){const j2=-1.85*vn/is;a.vx-=j2*ia*nx;a.vy-=j2*ia*ny;b.vx+=j2*ib*nx;b.vy+=j2*ib*ny;a.vr-=vn*.002;b.vr+=vn*.002;
+   if(vn<-60&&!a.bug&&!b.bug&&now-a.hit>300&&now-b.hit>300){a.hit=b.hit=now;const ha=a.ht,hb=b.ht;if(Math.abs(ha-hb)%360<25)a.ht+=70;else{a.ht=hb;b.ht=ha}}}
+ }
+ for(const o of objs){
+  if(o.x<o.r){o.x=o.r;o.vx=Math.abs(o.vx)*.8}
+  if(o.x>w-o.r){o.x=w-o.r;o.vx=-Math.abs(o.vx)*.8}
+  if(o.y<o.r){o.y=o.r;o.vy=Math.abs(o.vy)*.8}
+  if(o.y>h-o.r){o.y=h-o.r;o.vy=Math.abs(o.vy)<60?0:-Math.abs(o.vy)*.78;o.vx*=.99;o.vr+=(o.vx/o.r-o.vr)*.05}
+ }
+}
+function draw(o){
+ o.h+=(o.ht-o.h)*.12;
+ if(o.bug){drawBug(o);return}
+ if(o.k==='globe'){
+  const g=cx.createRadialGradient(o.x-o.r*.18,o.y-o.r*.18,0,o.x,o.y,o.r*1.3);
+  g.addColorStop(0,hs(o.h+38,100,66,1));g.addColorStop(.5,hs(o.h,92,60,.92));g.addColorStop(1,hs(o.h-28,90,62,0));
+  cx.fillStyle=g;cx.beginPath();cx.arc(o.x,o.y,o.r*1.3,0,7);cx.fill();
+ }else{
+  cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);
+  const g=cx.createRadialGradient(0,0,0,0,0,o.r);g.addColorStop(0,hs(o.h+35,100,68,.95));g.addColorStop(1,hs(o.h,90,62,.5));
+  petals(o,g);cx.restore();
+ }
+}
+function loop(now){
+ requestAnimationFrame(loop);if(!vis)return;
+ const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
+ if(drag){const o=drag.o;o.vx=cl(o.vx+((drag.px-o.x)/dt-o.vx)*.4,-2500,2500);o.vy=cl(o.vy+((drag.py-o.y)/dt-o.vy)*.4,-2500,2500);o.x=drag.px;o.y=drag.py}
+ for(let s=0;s<3;s++)step(dt/3,now);
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+ objs.forEach(draw);
+ if(mk){const dm=Math.hypot(mk.px-mk.x,mk.py-mk.y),bg=mk.k in BR,r=dm<8?mk.initialRadius:objectRadius(mk.k,dm);cx.globalAlpha=.7;draw({x:mk.x,y:mk.y,r,k:mk.k,t:mk.t,bug:bg,ph:now/60,dir:1,car:null,h:mk.h,ht:mk.h,rot:bg?0:now/900,n:6});cx.globalAlpha=1;cx.strokeStyle=hs(mk.h,90,45,.5);cx.setLineDash([5,6]);cx.beginPath();cx.arc(mk.x,mk.y,r,0,7);cx.stroke();cx.setLineDash([])}
+ cx.save();cx.globalCompositeOperation='source-atop';cx.setTransform(1,0,0,1,0,0);cx.fillStyle=nz;cx.fillRect(0,0,cv.width,cv.height);cx.restore();
+}
+requestAnimationFrame(loop);
+const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ cv.setPointerCapture(e.pointerId);const p=P(e);let hit=null;
+ for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(Math.hypot(o.x-p.x,o.y-p.y)<o.r){hit=o;break}}
+ if(hit){objs.push(objs.splice(objs.indexOf(hit),1)[0]);drag={o:hit,px:p.x,py:p.y,x0:p.x,y0:p.y,moved:0}}
+ else{
+  const k=pick();
+  mk={x:p.x,y:p.y,px:p.x,py:p.y,k,t:R1(FT),h:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12),initialRadius:objectRadius(k,32)};
+ }
+});
+cv.addEventListener('pointermove',e=>{
+ if(!e.isPrimary)return;
+ const p=P(e);
+ if(drag){drag.px=cl(p.x,drag.o.r,w-drag.o.r);drag.py=cl(p.y,drag.o.r,h-drag.o.r);drag.moved=Math.max(drag.moved,Math.hypot(p.x-drag.x0,p.y-drag.y0))}
+ else if(mk){mk.px=p.x;mk.py=p.y}
+});
+cv.addEventListener('pointerup',e=>{
+ if(!e.isPrimary)return;
+ if(drag){if(drag.moved<6){if(drag.o.bug){drag.o.dir*=-1;drag.o.vy=-480;drag.o.vx=0}else{drag.o.ht+=55;drag.o.hit=performance.now();drag.o.vx=drag.o.vy=0}}drag=null}
+ else if(mk){const p=P(e),distance=Math.hypot(p.x-mk.x,p.y-mk.y),r=distance<8?mk.initialRadius:objectRadius(mk.k,distance);make(mk.x,mk.y,r,mk.k,mk.h,mk.t);mk=null}
+});
+cv.addEventListener('lostpointercapture',()=>{drag=null;mk=null});
+cv.addEventListener('keydown',e=>{
+ if(e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
+ e.preventDefault();
+ const kind=pick();
+ make(rnd(.25,.75)*w,.22*h,objectRadius(kind,38),kind);
+});
+document.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('.tl').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#gv').onclick=e=>{grav=!grav;e.target.setAttribute('aria-pressed',grav);e.target.textContent=grav?'Gravity on':'Gravity off'};
+$('#sk').onclick=()=>objs.forEach(o=>{o.vx+=rnd(-700,700);o.vy-=rnd(300,1100);o.vr+=rnd(-4,4)});
+$('#cr').onclick=()=>{objs.length=0};
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<6;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),i%2?'flower':'globe');['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
+})();
