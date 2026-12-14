@@ -1694,27 +1694,6 @@ a.social-chip:hover { background: var(--th-card2); }
   border: 1px solid var(--th-border-faint);
   background: #000;
 }
-.li-cover {
-  width: 100%;
-  height: 76px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid var(--th-border-faint);
-  display: block;
-}
-.li-header {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: -30px;
-  padding: 0 8px;
-}
-.li-header .social-avatar {
-  width: 56px;
-  height: 56px;
-  border: 2.5px solid var(--th-bg);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-}
 .yt-embed-wrap iframe {
   position: absolute;
   inset: 0;
@@ -1790,11 +1769,16 @@ a.social-chip:hover { background: var(--th-card2); }
   display: flex;
   justify-content: center;
   min-height: 60px;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   mix-blend-mode: multiply;
   opacity: 0.90;
   filter: sepia(0.08) contrast(0.96);
+}
+.x-embed-slot .twitter-tweet-rendered {
+  margin: -2px !important;
+  width: calc(100% + 4px) !important;
+  max-width: none !important;
 }
 body[data-theme="hunter"] .x-embed-slot {
   mix-blend-mode: normal;
@@ -2941,8 +2925,7 @@ body[data-theme="hunter"] .x-embed-slot {
 
     if (host === 'linkedin.com') {
       wrap.innerHTML =
-        '<img class="li-cover" src="/assets/images/linkedin_Cover%20photo.jpg" alt="" loading="lazy">' +
-        '<div class="li-header">' +
+        '<div class="social-top">' +
           '<img class="social-avatar" src="/assets/images/linkedin_Lucy%20Lu.jpg" alt="Lucy Lu on LinkedIn">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
         '</div>' +
