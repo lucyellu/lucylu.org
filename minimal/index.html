@@ -2676,16 +2676,16 @@ a.social-chip:hover { background: var(--th-card2); }
     document.head.appendChild(s);
   }
 
-  // Rich Social & Platform Profile Preview Cards (real avatar + live posts/repos/thumbnails)
+  // Rich Social & Platform Profile Preview Cards (per-platform real avatars, zero duplicate headers)
   function buildSocialProfileCard(u, label) {
     const wrap = document.createElement('div');
     wrap.className = 'social-card';
     const host = u.hostname.replace(/^www\./, '').toLowerCase();
-    const avatarHtml = '<img class="social-avatar" src="https://github.com/lucyellu.png?size=160" alt="Lucy Lu">';
 
     if (host === 'github.com') {
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
+        '<div class="social-top">' +
+          '<img class="social-avatar" src="https://github.com/lucyellu.png?size=160" alt="Lucy Lu on GitHub">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; GitHub</p></div>' +
         '</div>' +
         '<p class="social-bio" data-gh-bio>Loading live repositories&hellip;</p>' +
@@ -2727,7 +2727,8 @@ a.social-chip:hover { background: var(--th-card2); }
 
     if (host === 'huggingface.co') {
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
+        '<div class="social-top">' +
+          '<img class="social-avatar" src="https://huggingface.co/avatars/0e55c2a2158d3350ba3053e6bc862a32.svg" alt="Lucy Lu on Hugging Face">' +
           '<div class="social-id"><p class="social-name">Lucy Lu (lucy143)</p><p class="social-handle">Hugging Face &middot; Spaces, Models &amp; Data</p></div>' +
         '</div>' +
         '<ul class="gh-repo-list" data-hf-list>' +
@@ -2746,7 +2747,8 @@ a.social-chip:hover { background: var(--th-card2); }
         { id: '8Jjn_P_nJzQ', name: 'Lunescape' },
       ];
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
+        '<div class="social-top">' +
+          '<img class="social-avatar" src="https://yt3.googleusercontent.com/pKLXP7S666s5iri5vLseJ_kbvSv5kxuOI_OzHfKbUJ35a9i4r2iOyvG_qGPYefv4o2EK_5KkvA=s176-c-k-c0x00ffffff-no-rj" alt="Lucy Lu on YouTube">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyxlu &middot; YouTube</p></div>' +
         '</div>' +
         '<div class="yt-embed-wrap" hidden><iframe title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
@@ -2768,10 +2770,8 @@ a.social-chip:hover { background: var(--th-card2); }
     }
 
     if (host === 'x.com' || host === 'twitter.com') {
+      wrap.style.padding = '10px 12px';
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
-          '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@laissez_fairie &middot; X</p></div>' +
-        '</div>' +
         '<div class="x-embed-slot">' +
           '<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
         '</div>';
@@ -2781,7 +2781,8 @@ a.social-chip:hover { background: var(--th-card2); }
 
     if (host === 'linkedin.com') {
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
+        '<div class="social-top">' +
+          '<div class="social-avatar">in</div>' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
         '</div>' +
         '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers.</p>' +
@@ -2796,7 +2797,8 @@ a.social-chip:hover { background: var(--th-card2); }
 
     if (host === 'instagram.com') {
       wrap.innerHTML =
-        '<div class="social-top">' + avatarHtml +
+        '<div class="social-top">' +
+          '<div class="social-avatar">IG</div>' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; Instagram</p></div>' +
         '</div>' +
         '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>';
@@ -2804,7 +2806,8 @@ a.social-chip:hover { background: var(--th-card2); }
     }
 
     wrap.innerHTML =
-      '<div class="social-top">' + avatarHtml +
+      '<div class="social-top">' +
+        '<div class="social-avatar">' + label[0].toUpperCase() + '</div>' +
         '<div class="social-id"><p class="social-name">' + label + '</p><p class="social-handle">' + u.href.replace(/^https?:\/\//, '') + '</p></div>' +
       '</div>';
     return wrap;
