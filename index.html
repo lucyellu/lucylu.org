@@ -1440,8 +1440,11 @@ footer.contact-card {
   margin-bottom: 14px;
 }
 .contact-pill {
+  appearance: none;
+  font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
+  color: var(--th-text);
   padding: 7px 14px;
   border-radius: 999px;
   background: var(--th-card);
@@ -1451,6 +1454,19 @@ footer.contact-card {
 .contact-pill:hover {
   background: var(--th-card2);
   transform: translateY(-1px);
+}
+#show-all-profiles {
+  background: color-mix(in srgb, var(--th-bg) 50%, rgba(255, 255, 255, 0.5));
+  color: var(--th-text);
+}
+body[data-theme="hunter"] #show-all-profiles {
+  background: rgba(220, 235, 217, 0.18);
+}
+#show-all-profiles:hover {
+  background: color-mix(in srgb, var(--th-bg) 35%, rgba(255, 255, 255, 0.65));
+}
+body[data-theme="hunter"] #show-all-profiles:hover {
+  background: rgba(220, 235, 217, 0.28);
 }
 .colophon {
   margin: 0;
