@@ -436,7 +436,7 @@ header.topbar {
 }
 .footer-mark svg { width: 36px; height: 26px; fill: currentColor; stroke: currentColor; display: block; }
 
-/* Morphing 3-Logo Liquid Spinner Loader */
+/* Squiggle-Only Spinner Loader */
 .morph-loader {
   position: fixed;
   inset: 0;
@@ -445,7 +445,7 @@ header.topbar {
   place-items: center;
   background: var(--th-bg);
   color: var(--th-text);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
 }
 .morph-loader.is-done {
   opacity: 0;
@@ -454,8 +454,8 @@ header.topbar {
 }
 .morph-stage {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center;
 }
@@ -465,37 +465,33 @@ header.topbar {
   border-radius: 999px;
   border: 1.5px solid var(--th-border);
   border-top-color: var(--th-text);
-  animation: morph-spin 1.35s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+  animation: morph-spin 1.25s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
 }
-.morph-goo {
-  width: 66px;
-  height: 52px;
-  filter: url(#ll-goo);
-  position: relative;
-}
-.morph-glyph {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
+.squiggle-loader {
+  width: 52px;
+  height: 44px;
+  fill: none;
   stroke: currentColor;
-  opacity: 0;
-  transform-origin: center;
-  animation: morph-cycle 2.7s ease-in-out infinite;
+  animation: squiggle-breathe 1.6s ease-in-out infinite;
 }
-.morph-glyph.g2 { animation-delay: -0.9s; }
-.morph-glyph.g3 { animation-delay: -1.8s; }
+.squiggle-loader path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 0;
+  animation: squiggle-draw 1.8s ease-in-out infinite;
+}
 
 @keyframes morph-spin {
   to { transform: rotate(360deg); }
 }
-@keyframes morph-cycle {
-  0%   { opacity: 0; transform: scale(0.52) rotate(-26deg); }
-  12%  { opacity: 1; transform: scale(1.04) rotate(0deg); }
-  28%  { opacity: 1; transform: scale(1) rotate(6deg); }
-  40%  { opacity: 0; transform: scale(0.52) rotate(32deg); }
-  100% { opacity: 0; transform: scale(0.52) rotate(32deg); }
+@keyframes squiggle-breathe {
+  0%, 100% { transform: scale(0.94) rotate(-3deg); }
+  50% { transform: scale(1.05) rotate(3deg); }
+}
+@keyframes squiggle-draw {
+  0%   { stroke-dashoffset: 260; }
+  45%  { stroke-dashoffset: 0; }
+  75%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -260; }
 }
 @media (prefers-reduced-motion: reduce) {
   .morph-loader { display: none; }
@@ -1741,6 +1737,16 @@ a.social-chip:hover { background: var(--th-card2); }
   display: flex;
   justify-content: center;
   min-height: 60px;
+  border-radius: 14px;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  opacity: 0.90;
+  filter: sepia(0.08) contrast(0.96);
+}
+body[data-theme="hunter"] .x-embed-slot {
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.92;
 }
 .profiles-wall {
   display: grid;
@@ -1813,11 +1819,9 @@ a.social-chip:hover { background: var(--th-card2); }
 <div class="morph-loader" id="morph-loader" aria-hidden="true">
   <div class="morph-stage">
     <div class="morph-ring"></div>
-    <div class="morph-goo">
-      <svg class="morph-glyph g1"><use href="#ll-loop"/></svg>
-      <svg class="morph-glyph g2"><use href="#ll-wave"/></svg>
-      <svg class="morph-glyph g3"><use href="#ll-classic"/></svg>
-    </div>
+    <svg class="squiggle-loader" viewBox="4 6 56 50">
+      <path d="M8.50 41.00 C10.17 40.17 15.50 39.75 18.50 36.00 C21.50 32.25 25.67 22.75 26.50 18.50 C27.33 14.25 25.12 11.28 23.50 10.50 C21.88 9.72 18.25 10.38 16.80 13.80 C15.35 17.22 14.52 25.38 14.80 31.00 C15.08 36.62 16.38 44.17 18.50 47.50 C20.62 50.83 24.00 52.25 27.50 51.00 C31.00 49.75 36.22 44.42 39.50 40.00 C42.78 35.58 46.37 28.50 47.20 24.50 C48.03 20.50 46.07 17.00 44.50 16.00 C42.93 15.00 39.25 15.50 37.80 18.50 C36.35 21.50 35.57 29.05 35.80 34.00 C36.03 38.95 37.17 45.53 39.20 48.20 C41.23 50.87 45.20 51.53 48.00 50.00 C50.80 48.47 54.67 40.83 56.00 39.00" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </div>
 </div>
 
@@ -2770,10 +2774,11 @@ a.social-chip:hover { background: var(--th-card2); }
     }
 
     if (host === 'x.com' || host === 'twitter.com') {
-      wrap.style.padding = '10px 12px';
+      wrap.style.padding = '8px 10px';
+      const darkAttr = curTheme.id === 'hunter' ? ' data-theme="dark"' : '';
       wrap.innerHTML =
         '<div class="x-embed-slot">' +
-          '<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
+          '<blockquote class="twitter-tweet" data-dnt="true"' + darkAttr + '><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
         '</div>';
       loadXWidgets(wrap);
       return wrap;
@@ -2782,7 +2787,7 @@ a.social-chip:hover { background: var(--th-card2); }
     if (host === 'linkedin.com') {
       wrap.innerHTML =
         '<div class="social-top">' +
-          '<div class="social-avatar">in</div>' +
+          '<img class="social-avatar" src="/assets/images/ig-avatar.jpg" alt="Lucy Lu on LinkedIn">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
         '</div>' +
         '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers.</p>' +
@@ -2798,7 +2803,7 @@ a.social-chip:hover { background: var(--th-card2); }
     if (host === 'instagram.com') {
       wrap.innerHTML =
         '<div class="social-top">' +
-          '<div class="social-avatar">IG</div>' +
+          '<img class="social-avatar" src="/assets/images/ig-avatar.jpg" alt="Lucy Lu on Instagram">' +
           '<div class="social-id"><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; Instagram</p></div>' +
         '</div>' +
         '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>';
@@ -2969,6 +2974,7 @@ a.social-chip:hover { background: var(--th-card2); }
 
   function applyTheme(t) {
     curTheme = t;
+    document.body.dataset.theme = t.id;
     const r = document.documentElement.style;
     r.setProperty('--th-bg', t.bg);
     r.setProperty('--th-text', t.text);
