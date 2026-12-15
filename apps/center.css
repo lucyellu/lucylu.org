@@ -1173,6 +1173,7 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
 
 .eden-gl,
 .eden-flora,
+.eden-bf,
 .eden-only,
 .wordmark-mark {
   display: none;
@@ -1249,9 +1250,18 @@ body:is([data-theme="metal"], [data-theme="machined"]) .tabbar { box-shadow: ins
 body[data-theme="eden"] {
   --display: 'Instrument Serif', Georgia, serif;
   --ui: 'Manrope', system-ui, sans-serif;
+  --eden-ink: #2b2233;
+  --eden-ink-muted: rgba(43, 34, 51, 0.64);
+  --eden-ink-line: rgba(48, 33, 60, 0.14);
+  position: relative;
   font-family: var(--ui);
   font-weight: 400;
   background: var(--bg);
+}
+body[data-theme="eden"].eden-drag {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body[data-theme="eden"] .eden-only {
@@ -1280,9 +1290,9 @@ body[data-theme="eden"] .eden-gl.has-webgl {
 
 body[data-theme="eden"] .eden-flora {
   display: block;
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1292,8 +1302,7 @@ body[data-theme="eden"] .eden-fl {
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
-  mix-blend-mode: multiply;
-  opacity: var(--op, 0.55);
+  pointer-events: none;
   will-change: transform;
 }
 body[data-theme="eden"] .eden-fl svg {
@@ -1301,7 +1310,25 @@ body[data-theme="eden"] .eden-fl svg {
   height: auto;
   display: block;
   overflow: visible;
-  filter: blur(var(--blur, 6px));
+  will-change: transform, filter, opacity;
+}
+body[data-theme="eden"] .eden-fl .pt {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+body[data-theme="eden"] .eden-bf {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 72px;
+  height: 72px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: translate(-200px, -200px);
+  will-change: transform;
 }
 
 body[data-theme="eden"] .shell {
@@ -1318,7 +1345,7 @@ body[data-theme="eden"] .wordmark {
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1;
-  color: var(--strong);
+  color: var(--eden-ink);
 }
 body[data-theme="eden"] .wordmark-mark {
   display: inline-block;
@@ -1335,7 +1362,7 @@ body[data-theme="eden"] .wordmark em {
 
 body[data-theme="eden"] .top {
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(48, 33, 60, 0.12);
+  border-bottom: 1px solid var(--eden-ink-line);
 }
 
 body[data-theme="eden"] .mode-toggle {
@@ -1401,7 +1428,15 @@ body[data-theme="eden"] .eyebrow {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--eden-ink-muted);
+}
+body[data-theme="eden"] .section-count,
+body[data-theme="eden"] .back-btn,
+body[data-theme="eden"] .empty {
+  color: var(--eden-ink-muted);
+}
+body[data-theme="eden"] .back-btn:hover {
+  color: var(--eden-ink);
 }
 body[data-theme="eden"] .view-title {
   font-family: var(--display);
@@ -1409,8 +1444,15 @@ body[data-theme="eden"] .view-title {
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 0.96;
-  color: var(--strong);
+  color: var(--eden-ink);
   margin-top: 6px;
+}
+body[data-theme="eden"] .detail-name {
+  color: var(--eden-ink);
+}
+body[data-theme="eden"] .detail-tag,
+body[data-theme="eden"] .about {
+  color: var(--eden-ink-muted);
 }
 body[data-theme="eden"] .view-title em {
   font-style: italic;
@@ -1783,6 +1825,7 @@ body[data-theme="eden"] .toast {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body[data-theme="eden"] .eden-bf { display: none; }
   body[data-theme="eden"] .hero,
   body[data-theme="eden"] .row,
   body[data-theme="eden"] .pill,

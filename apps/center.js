@@ -966,6 +966,9 @@
   function initEdenEngine() {
     const cv = document.getElementById('eden-gl');
     const floraHost = document.getElementById('eden-flora');
+    const bfEl = document.getElementById('eden-bf');
+    const wl = document.getElementById('eden-wl');
+    const wr = document.getElementById('eden-wr');
     const motionBtn = document.getElementById('eden-motion-btn');
     if (!cv || !floraHost) return null;
 
@@ -973,18 +976,25 @@
     let paused = motionMQ.matches;
 
     const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
-    const SCENE = {
-      bg: rgb('#fbf4ea'),
-      c: ['#7b8fe6', '#ff9a62', '#ffb3c1', '#c7b8f0', '#96d4b2'].flatMap(rgb),
-      p: [[-0.24, -0.06, 0.30], [0.26, 0.22, 0.24], [0.06, -0.28, 0.24], [0.36, -0.14, 0.20], [-0.32, 0.26, 0.22]].flat()
-    };
+    const lr = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* Flowerboy 5-scene palette sequence: dawn parchment -> coral -> twilight garden -> sky honey -> rose mist */
+    const SCENES = [
+      { bg: '#fbf4ea', c: ['#7b8fe6', '#ff9a62', '#ffb3c1', '#c7b8f0', '#ffd2b0'], p: [[-0.20, -0.05, 0.27], [0.20, 0.20, 0.20], [0.04, -0.26, 0.20], [0.32, -0.12, 0.17], [-0.30, 0.26, 0.20]], ink: '#2b2233', sp: 0.006 },
+      { bg: '#e3dce0', c: ['#ff3b0a', '#ff1f6b', '#ff6a3d', '#f48fb1', '#ff8a5c'], p: [[0.06, 0.00, 0.24], [-0.38, -0.12, 0.27], [0.00, -0.14, 0.28], [0.22, 0.12, 0.16], [-0.15, 0.22, 0.14]], ink: '#2b1620', sp: 0.010 },
+      { bg: '#140f1e', c: ['#ff2d7a', '#a23cff', '#ffe600', '#ff7a00', '#00b8ff'], p: [[0.00, 0.27, 0.30], [0.00, -0.27, 0.30], [0.00, 0.00, 0.11], [0.30, 0.12, 0.14], [-0.30, -0.14, 0.14]], ink: '#fff3e6', sp: 0.024 },
+      { bg: '#bfd4ea', c: ['#ffb01f', '#ff7a2a', '#e8a0c0', '#ffd36b', '#f59a7a'], p: [[-0.08, 0.00, 0.27], [0.12, 0.04, 0.24], [0.06, 0.13, 0.15], [0.24, -0.10, 0.19], [-0.22, -0.16, 0.14]], ink: '#22304a', sp: 0.008 },
+      { bg: '#f6e9ef', c: ['#ff5c8a', '#ffa36b', '#8aa0ff', '#ffe27a', '#c9a0ff'], p: [[-0.25, 0.10, 0.22], [0.25, -0.10, 0.24], [0.00, 0.25, 0.17], [0.10, -0.28, 0.19], [-0.05, 0.00, 0.15]], ink: '#2b2233', sp: 0.012 }
+    ].map(d => ({ bg: rgb(d.bg), c: d.c.flatMap(rgb), p: d.p.flat(), ink: rgb(d.ink), sp: d.sp }));
+    const N_SCENES = SCENES.length;
 
     let gl = null;
     try { gl = cv.getContext('webgl', { antialias: false }); } catch (e) { gl = null; }
     let W = innerWidth, H = innerHeight, dpr = 1;
     function resize() {
       W = innerWidth; H = innerHeight;
-      dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1400000 / Math.max(1, W * H)));
+      dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1500000 / Math.max(1, W * H)));
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       if (gl) gl.viewport(0, 0, cv.width, cv.height);
@@ -996,16 +1006,20 @@
     if (gl) {
       const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
       const FS = `precision highp float;
-        uniform vec2 R;uniform float T,split;uniform vec3 bg,c[5],b[5],m;
-        vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.35)*.58);}return col;}
+        uniform vec2 R;uniform float T,hue,split;uniform vec3 bg,c[5],b[5],m,k;
+        vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.4)*.82);}return col;}
+        vec3 hr(vec3 c,float a){vec3 u=vec3(.57735);return c*cos(a)+cross(u,c)*sin(a)+u*dot(u,c)*(1.-cos(a));}
         void main(){
           vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
-          vec2 dm=p-m.xy;float dl=length(dm);vec2 dir=normalize(dm+1e-5);
-          float s=split*(.35+exp(-dl*dl*5.)*1.2);
-          vec3 col=vec3(scene(p+dir*s).r,scene(p).g,scene(p-dir*s).b);
-          col+=vec3(1.,.9,.75)*exp(-dl*dl*28.)*m.z*.18;
-          float n=fract(sin(dot(gl_FragCoord.xy+floor(T*6.),vec2(12.9898,78.233)))*43758.5453);
-          col+=(n-.5)*.032;
+          vec2 dk=p-k.xy;float dd=length(dk);
+          vec2 q=p+normalize(dk+1e-5)*sin(dd*40.-k.z*7.)*.014*exp(-k.z*1.5)*exp(-dd*2.);
+          vec2 dm=q-m.xy;float dl=length(dm);vec2 dir=normalize(dm+1e-5);
+          float s=split*(.35+exp(-dl*dl*6.)*1.4);
+          vec3 col=vec3(scene(q+dir*s).r,scene(q).g,scene(q-dir*s).b);
+          col+=vec3(1.,.85,.6)*exp(-dl*dl*40.)*m.z*.28;
+          col=hr(col,hue);
+          float n=fract(sin(dot(gl_FragCoord.xy+floor(T*10.),vec2(12.9898,78.233)))*43758.5453);
+          col+=(n-.5)*.055;
           gl_FragColor=vec4(col,1.);
         }`;
       const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
@@ -1020,92 +1034,202 @@
         const a = gl.getAttribLocation(pr, 'a');
         gl.enableVertexAttribArray(a);
         gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-        ['R', 'T', 'split', 'bg', 'c[0]', 'b[0]', 'm'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+        ['R', 'T', 'hue', 'split', 'bg', 'c[0]', 'b[0]', 'm', 'k'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
         cv.classList.add('has-webgl');
       } else {
         gl = null;
       }
     }
 
-    // Translucent botanical blossoms framing the viewport (Flowerboy signature)
+    /* Flowerboy focus-pulling botanical blossoms distributed across the scroll height */
     function flowerSvg(n, col) {
       let s = '';
       const rx = n > 7 ? 15 : 21;
       for (let i = 0; i < n; i++) {
         s += '<ellipse cx="0" cy="-46" rx="' + rx + '" ry="48" transform="rotate(' + (i * 360 / n) + ')"/>';
       }
-      return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="' + col + '" fill-opacity=".46">' + s + '</g><circle r="9" fill="#fff" fill-opacity=".75"/></svg>';
+      return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt" fill="' + col + '" fill-opacity=".56">' + s + '</g><circle r="9" fill="#fff" fill-opacity=".75" style="pointer-events:none"/></svg>';
     }
+    /* x%, y% of page height, size vw, color, petals, parallax depth, mix-blend-mode */
     const FLORA_SPEC = [
-      { x: 92, y: 14, size: 'min(34vw, 340px)', col: '#6f86e0', petals: 5, blur: '8px', op: 0.42, base: 14 },
-      { x: 8,  y: 78, size: 'min(30vw, 300px)', col: '#ff9a62', petals: 7, blur: '10px', op: 0.38, base: 42 },
-      { x: 88, y: 84, size: 'min(26vw, 260px)', col: '#ff7a9a', petals: 6, blur: '12px', op: 0.34, base: 25 },
-      { x: 14, y: 18, size: 'min(22vw, 220px)', col: '#72b896', petals: 8, blur: '11px', op: 0.30, base: 60 }
+      [88,  7, 32, '#6f86e0', 5, 1.0, 'multiply'],
+      [10, 18, 24, '#ff9a62', 7, 0.6, 'multiply'],
+      [86, 30, 30, '#ff3b5c', 8, 0.8, 'multiply'],
+      [12, 42, 32, '#ff7a4d', 6, 1.1, 'multiply'],
+      [88, 52, 28, '#ffd1e6', 9, 1.0, 'screen'],
+      [14, 62, 24, '#9ad8ff', 6, 0.7, 'screen'],
+      [85, 74, 30, '#ffffff', 5, 1.0, 'normal'],
+      [10, 82, 24, '#e6738f', 7, 0.7, 'multiply'],
+      [84, 91, 30, '#6f86e0', 6, 1.0, 'multiply'],
+      [16, 96, 24, '#ff7a9a', 8, 0.8, 'multiply']
     ];
     const flowers = FLORA_SPEC.map(f => {
       const d = document.createElement('div');
       d.className = 'eden-fl';
-      d.style.cssText = '--x:' + f.x + '%;--y:' + f.y + '%;--size:' + f.size + ';--blur:' + f.blur + ';--op:' + f.op + ';';
-      d.innerHTML = flowerSvg(f.petals, f.col);
+      d.style.cssText = '--x:' + f[0] + '%;--y:' + f[1] + '%;--size:min(' + f[2] + 'vw, 340px);mix-blend-mode:' + f[6] + ';';
+      d.innerHTML = flowerSvg(f[4], f[3]);
       floraHost.appendChild(d);
-      return { el: d, svg: d.firstChild, base: f.base };
+      const o = { el: d, svg: d.firstChild, depth: f[5], b: 0, bt: 0, h: 0, ht: 0, base: Math.random() * 60 };
+      d.querySelector('.pt').addEventListener('click', function (evt) {
+        evt.stopPropagation();
+        o.bt = o.bt ? 0 : 1;
+        o.ht += 70;
+      });
+      return o;
     });
 
-    const bl = Array.from({ length: 5 }, (_, i) => ({ x: SCENE.p[i * 3] * (W / H), y: SCENE.p[i * 3 + 1], vx: 0, vy: 0 }));
+    const bl = Array.from({ length: 5 }, (_, i) => ({ x: SCENES[0].p[i * 3] * (W / Math.max(1, H)), y: SCENES[0].p[i * 3 + 1], vx: 0, vy: 0 }));
     const bArr = new Float32Array(15);
     const ptr = { x: 0, y: 0, sx: 0, sy: 0, on: 0, g: 0, speed: 0 };
+    const bf = { x: -200, y: -200, tx: innerWidth * 0.75, ty: innerHeight * 0.25, vx: 0 };
+    let sm = 0, hue = 0, hueT = 0, grab = -1, down = null, ct = -99999, vel = 0, lastY = window.scrollY;
+    let clk = { x: 0, y: 0 };
+
+    const toG = e => ({ x: (e.clientX - W / 2) / Math.max(1, H), y: -(e.clientY - H / 2) / Math.max(1, H) });
 
     window.addEventListener('pointermove', function (e) {
       if (!e.isPrimary || state.theme !== 'eden') return;
-      const gx = (e.clientX - W / 2) / H;
-      const gy = -(e.clientY - H / 2) / H;
-      ptr.speed = Math.hypot(gx - ptr.x, gy - ptr.y);
-      ptr.x = gx; ptr.y = gy; ptr.on = 1;
+      const g = toG(e);
+      ptr.speed = Math.hypot(g.x - ptr.x, g.y - ptr.y);
+      ptr.x = g.x; ptr.y = g.y; ptr.on = 1;
+      bf.tx = e.clientX; bf.ty = e.clientY;
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { ptr.on = 0; });
+
+    window.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.button !== 0 || state.theme !== 'eden' || paused) return;
+      if (e.target.closest('a, button, input, select, textarea, dialog, .hero, .row, .tile, .route, .tabbar, .theme-menu, .toast, .search-wrap')) return;
+      const g = toG(e);
+      ptr.x = g.x; ptr.y = g.y; ptr.on = 1;
+      down = { x: e.clientX, y: e.clientY };
+      bf.tx = e.clientX; bf.ty = e.clientY;
+      let best = 9, bi = -1;
+      bl.forEach((o, i) => {
+        const d = Math.hypot(o.x - g.x, o.y - g.y);
+        if (d < best) { best = d; bi = i; }
+      });
+      grab = best < 0.6 ? bi : -1;
+      if (grab > -1) document.body.classList.add('eden-drag');
+      clk = { x: g.x, y: g.y };
+      ct = performance.now();
+    });
+
+    const onUp = function (e) {
+      if (!e.isPrimary) return;
+      if (e.type === 'pointerup' && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) {
+        hueT += 0.7;
+      }
+      if (e.pointerType === 'touch') ptr.on = 0;
+      down = null; grab = -1;
+      document.body.classList.remove('eden-drag');
+    };
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
 
     let raf = 0;
     let tNow = 0;
     let lastStamp = 0;
 
-    function drawFrame(t) {
+    function drawFrame(t, nowMs) {
       const asp = W / Math.max(1, H);
-      ptr.sx += (ptr.x - ptr.sx) * 0.1;
-      ptr.sy += (ptr.y - ptr.sy) * 0.1;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - H);
+      const scrollFrac = cl(window.scrollY / maxScroll, 0, 1);
+      const target = scrollFrac * (N_SCENES - 1);
+
+      vel = paused ? 0 : vel * 0.9 + Math.abs(window.scrollY - lastY) / Math.max(1, H) * 0.4;
+      lastY = window.scrollY;
+      sm += (target - sm) * (paused ? 1 : 0.08);
+
+      const i = Math.min(N_SCENES - 2, Math.floor(sm));
+      const f0 = sm - i;
+      const f = f0 * f0 * (3 - 2 * f0);
+      const A = SCENES[i], B = SCENES[i + 1];
+      const bg = lr(A.bg, B.bg, f);
+      const C = lr(A.c, B.c, f);
+      const P = lr(A.p, B.p, f);
+      const ink = lr(A.ink, B.ink, f);
+      const sp = A.sp + (B.sp - A.sp) * f;
+
+      const rs = x => Math.round(x * 255);
+      const rgbInk = ink.map(rs);
+      document.body.style.setProperty('--eden-ink', 'rgb(' + rgbInk.join(',') + ')');
+      document.body.style.setProperty('--eden-ink-muted', 'rgba(' + rgbInk.join(',') + ',0.68)');
+      document.body.style.setProperty('--eden-ink-line', 'rgba(' + rgbInk.join(',') + ',0.16)');
+
+      ptr.sx += (ptr.x - ptr.sx) * 0.14;
+      ptr.sy += (ptr.y - ptr.sy) * 0.14;
       ptr.g += (ptr.on - ptr.g) * 0.05;
       ptr.speed *= 0.9;
+      hue += (hueT - hue) * (paused ? 1 : 0.05);
 
       bl.forEach((o, k) => {
-        const hx = SCENE.p[k * 3] * asp + Math.sin(t * 0.24 + k * 1.7) * 0.05;
-        const hy = SCENE.p[k * 3 + 1] + Math.cos(t * 0.21 + k * 2.1) * 0.04;
-        if (ptr.on && !paused) {
+        const hx = P[k * 3] * asp + Math.sin(t * 0.3 + k * 1.7) * 0.04;
+        const hy = P[k * 3 + 1] + Math.cos(t * 0.27 + k * 2.1) * 0.035;
+        let tx = hx, ty = hy, st = 0.014;
+        if (grab === k) { tx = ptr.x; ty = ptr.y; st = 0.14; }
+        else if (ptr.on && !paused) {
           const dx = ptr.x - o.x, dy = ptr.y - o.y, d = Math.hypot(dx, dy);
-          if (d < 0.55) { o.vx += dx * 0.0005; o.vy += dy * 0.0005; }
+          if (d < 0.5) { o.vx += dx * 0.0007; o.vy += dy * 0.0007; }
         }
-        o.vx = (o.vx + (hx - o.x) * 0.015) * 0.88;
-        o.vy = (o.vy + (hy - o.y) * 0.015) * 0.88;
+        o.vx = (o.vx + (tx - o.x) * st) * 0.86;
+        o.vy = (o.vy + (ty - o.y) * st) * 0.86;
         o.x += o.vx; o.y += o.vy;
         bArr[k * 3] = o.x;
         bArr[k * 3 + 1] = o.y;
-        bArr[k * 3 + 2] = SCENE.p[k * 3 + 2] * (1 + 0.05 * Math.sin(t * 0.65 + k));
+        bArr[k * 3 + 2] = P[k * 3 + 2] * (1 + 0.06 * Math.sin(t * 0.8 + k)) * (grab === k ? 1.15 : 1);
       });
 
       if (gl) {
         gl.uniform2f(U.R, cv.width, cv.height);
         gl.uniform1f(U.T, t);
-        gl.uniform1f(U.split, 0.005 + (paused ? 0 : ptr.speed * 0.08));
-        gl.uniform3fv(U.bg, SCENE.bg);
-        gl.uniform3fv(U['c[0]'], SCENE.c);
+        gl.uniform1f(U.hue, hue);
+        gl.uniform1f(U.split, sp + vel * 0.05 + (paused ? 0 : ptr.speed * 0.18 * (grab > -1 ? 1 : 0.35)));
+        gl.uniform3fv(U.bg, bg);
+        gl.uniform3fv(U['c[0]'], C);
         gl.uniform3fv(U['b[0]'], bArr);
         gl.uniform3f(U.m, ptr.sx, ptr.sy, paused ? 0 : ptr.g);
+        gl.uniform3f(U.k, clk.x, clk.y, paused ? 99 : (nowMs - ct) / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else {
+        cv.style.filter = 'hue-rotate(' + hue + 'rad)';
       }
 
-      flowers.forEach((f, idx) => {
-        const angle = f.base + t * (idx % 2 === 0 ? 1.4 : -1.1);
-        const sway = Math.sin(t * 0.4 + idx) * 6;
-        f.svg.style.transform = 'translateY(' + sway.toFixed(1) + 'px) rotate(' + angle.toFixed(2) + 'deg)';
+      /* Focus-pulling blossoms: sharp near viewport center, dreamy bokeh above & below */
+      flowers.forEach(o => {
+        const r = o.el.getBoundingClientRect();
+        if (r.bottom < -H * 0.5 || r.top > H * 1.5) return;
+        const d = ((r.top + r.height / 2) - H / 2) / Math.max(1, H);
+        const ad = Math.abs(d);
+        o.b += (o.bt - o.b) * 0.09;
+        o.h += (o.ht - o.h) * 0.08;
+        const blur = Math.min(30, W * 0.018, 2 + Math.pow(ad * 2.3, 1.6) * 22 * o.depth);
+        o.svg.style.transform =
+          'translateY(' + (paused ? 0 : (-d * 70 * o.depth).toFixed(1)) + 'px) ' +
+          'rotate(' + (o.base + (paused ? 0 : d * 55) + o.b * 50 + t * 2).toFixed(1) + 'deg) ' +
+          'scale(' + (1 + o.b * 0.38 + (1 - Math.min(1, ad)) * 0.06).toFixed(3) + ')';
+        o.svg.style.filter = 'blur(' + blur.toFixed(1) + 'px) hue-rotate(' + (o.h + hue * 57).toFixed(0) + 'deg)';
+        o.svg.style.opacity = cl(0.95 - ad * 0.55, 0.22, 0.95).toFixed(2);
       });
+
+      /* Butterfly trailing pointer */
+      if (bfEl && wl && wr) {
+        if (paused) {
+          bfEl.style.visibility = 'hidden';
+        } else {
+          bfEl.style.visibility = '';
+          const px = bf.tx + Math.cos(t * 1.3) * 36;
+          const py = bf.ty + Math.sin(t * 1.7) * 28 - 54;
+          const ox = bf.x;
+          bf.x += (px - bf.x) * 0.035;
+          bf.y += (py - bf.y) * 0.035;
+          bf.vx += ((bf.x - ox) - bf.vx) * 0.1;
+          const flap = 0.3 + 0.7 * Math.abs(Math.sin(t * (9 + Math.min(14, Math.abs(bf.vx) * 4))));
+          wl.setAttribute('transform', 'scale(' + flap.toFixed(3) + ',1)');
+          wr.setAttribute('transform', 'scale(' + flap.toFixed(3) + ',1)');
+          bfEl.style.transform = 'translate(' + (bf.x - 36).toFixed(1) + 'px,' + (bf.y - 36).toFixed(1) + 'px) rotate(' + cl(bf.vx * 4, -35, 35).toFixed(1) + 'deg)';
+          bfEl.style.filter = 'hue-rotate(' + (hue * 57).toFixed(0) + 'deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))';
+        }
+      }
     }
 
     function loop(now) {
@@ -1113,9 +1237,14 @@
       if (!lastStamp) lastStamp = now;
       tNow += Math.min(0.05, (now - lastStamp) / 1000);
       lastStamp = now;
-      drawFrame(tNow);
+      drawFrame(tNow, now);
       raf = requestAnimationFrame(loop);
     }
+
+    /* Update paused static frame on scroll so reduced-motion still shifts scenes gently */
+    window.addEventListener('scroll', function () {
+      if (state.theme === 'eden' && paused) drawFrame(tNow, performance.now());
+    }, { passive: true });
 
     function updateMotionBtn() {
       if (!motionBtn) return;
@@ -1131,7 +1260,7 @@
     function syncTheme() {
       if (state.theme === 'eden') {
         resize();
-        drawFrame(tNow);
+        drawFrame(tNow, performance.now());
         if (!paused && !raf) {
           lastStamp = 0;
           raf = requestAnimationFrame(loop);
