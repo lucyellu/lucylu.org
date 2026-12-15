@@ -1449,16 +1449,19 @@ body[data-theme="eden"] .wordmark em {
 }
 
 body[data-theme="eden"] .top {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--eden-ink-line);
+  padding-bottom: 8px;
+  border-bottom: 0;
 }
 
 body[data-theme="eden"] .mode-toggle {
-  background: rgba(255, 252, 246, 0.66);
-  border: 1px solid rgba(48, 33, 60, 0.14);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(43, 34, 51, 0.06),
+    0 8px 20px -10px rgba(43, 34, 51, 0.22);
 }
 body[data-theme="eden"] .mode-btn {
   font-family: var(--ui);
@@ -1467,37 +1470,49 @@ body[data-theme="eden"] .mode-btn {
   letter-spacing: 0.04em;
   text-transform: none;
   padding: 6px 14px;
+  color: rgba(43, 34, 51, 0.68);
+}
+body[data-theme="eden"] .mode-btn:hover {
+  color: var(--strong);
 }
 body[data-theme="eden"] .mode-btn.is-active {
-  background: #2b2233;
-  color: #fbf4ea;
-  box-shadow: 0 4px 12px -4px rgba(43, 34, 51, 0.45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.62));
+  color: var(--strong);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 12px -4px rgba(43, 34, 51, 0.24);
 }
 
 body[data-theme="eden"] .theme-btn {
-  background: rgba(255, 252, 246, 0.66);
-  border: 1px solid rgba(48, 33, 60, 0.14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.74);
   color: var(--strong);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(43, 34, 51, 0.07),
+    0 8px 20px -10px rgba(43, 34, 51, 0.24);
+  transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 body[data-theme="eden"] .theme-btn:hover {
-  background: rgba(255, 253, 249, 0.92);
-  border-color: rgba(48, 33, 60, 0.26);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.42));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px -10px rgba(43, 34, 51, 0.3);
 }
 body[data-theme="eden"] .theme-btn:active {
   transform: scale(0.94);
 }
 
 body[data-theme="eden"] .theme-menu {
-  background: rgba(255, 252, 246, 0.92);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid rgba(48, 33, 60, 0.14);
-  box-shadow: 0 24px 50px -20px rgba(43, 34, 51, 0.28),
-              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 253, 250, 0.58));
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 24px 50px -18px rgba(43, 34, 51, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 body[data-theme="eden"] .theme-opt {
   font-family: var(--ui);
@@ -1760,41 +1775,54 @@ body[data-theme="eden"] .row-tag {
   margin-top: 2px;
 }
 
-/* Eden Apple-style pills */
+/* Eden Apple liquid-glass pills */
 body[data-theme="eden"] .pill {
   font-family: var(--ui);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
-  background-image: linear-gradient(135deg, #2b2233, #3f3154);
-  color: #fbf4ea;
-  box-shadow: 0 8px 20px -10px rgba(43, 34, 51, 0.55);
+  background-image: none;
+  background: rgba(43, 34, 51, 0.78);
+  color: #fffcf6;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 8px 20px -10px rgba(43, 34, 51, 0.48);
   transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 body[data-theme="eden"] .pill:hover:not(.pill-off) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px -10px rgba(43, 34, 51, 0.65);
+  background: rgba(43, 34, 51, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 22px -10px rgba(43, 34, 51, 0.6);
 }
 body[data-theme="eden"] .pill:active:not(.pill-off) {
   transform: scale(0.95);
 }
 body[data-theme="eden"] .pill-secondary {
   background-image: none;
-  background: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
   color: var(--strong);
-  border: 1px solid rgba(48, 33, 60, 0.16);
-  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 6px 14px -8px rgba(43, 34, 51, 0.2);
 }
 body[data-theme="eden"] .pill-secondary:hover {
-  background: #ffffff;
-  border-color: rgba(48, 33, 60, 0.34);
-  box-shadow: 0 6px 14px -8px rgba(43, 34, 51, 0.2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.52));
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 8px 18px -8px rgba(43, 34, 51, 0.24);
 }
 body[data-theme="eden"] .pill-off {
   background-image: none;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.32);
   color: var(--faint);
-  border: 1px solid rgba(48, 33, 60, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: none;
 }
 
@@ -1897,29 +1925,34 @@ body[data-theme="eden"] .about {
   color: var(--text);
 }
 
-/* Eden search bar — clean frosted glass, zero grain */
+/* Eden search bar — liquid glass pill */
 body[data-theme="eden"] .search-input {
-  background: rgba(255, 253, 250, 0.66);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px) saturate(1.45);
-  -webkit-backdrop-filter: blur(24px) saturate(1.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
-              0 10px 24px -18px rgba(43, 34, 51, 0.22);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.26));
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(43, 34, 51, 0.06),
+    0 10px 24px -16px rgba(43, 34, 51, 0.22);
 }
 body[data-theme="eden"] .search-input:focus {
-  background: rgba(255, 254, 252, 0.9);
-  border-color: #555aad;
-  box-shadow: 0 0 0 3px rgba(85, 90, 173, 0.16);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56));
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 3px rgba(85, 90, 173, 0.16);
 }
 
-/* Eden navigation bar — Apple frosted glass, zero paper grain */
+/* Eden navigation bar — Apple liquid glass */
 body[data-theme="eden"] .tabbar {
-  background: rgba(255, 253, 250, 0.54);
-  backdrop-filter: blur(28px) saturate(1.65);
-  -webkit-backdrop-filter: blur(28px) saturate(1.65);
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
-              0 -8px 28px -18px rgba(43, 34, 51, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.26));
+  backdrop-filter: blur(28px) saturate(1.85);
+  -webkit-backdrop-filter: blur(28px) saturate(1.85);
+  border-color: rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -10px 30px -18px rgba(43, 34, 51, 0.2);
 }
 body[data-theme="eden"] .tab {
   font-family: var(--ui);
