@@ -24,6 +24,8 @@
   --gutter: clamp(24px, 7vw, 108px);
 }
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--ui); overflow-x: clip; touch-action: pan-y pinch-zoom; }
 a { color: inherit; }
 button { color: inherit; font: inherit; }

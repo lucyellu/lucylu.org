@@ -5,6 +5,17 @@ function pulse(){
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('button')) pulse();
+ const link=e.target.closest('a[href^="#"]');
+ if(link){
+  const id=link.getAttribute('href').slice(1);
+  const target=id&&document.getElementById(id);
+  if(target){
+   e.preventDefault();
+   const block=(id==='home'||id==='playsec'||target.closest('.portfolio'))?'start':'center';
+   target.scrollIntoView({behavior:motion.matches?'instant':'smooth',block});
+   history.replaceState(null,'','#'+id);
+  }
+ }
 });
 if(matchMedia('(any-pointer: coarse)').matches)
  $('#hint').textContent='Swipe to scroll · hold and drag the light · tap to turn it';
