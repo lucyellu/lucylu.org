@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Lucy Lu’s personal website and an interactive study in flowers and light.">
+  <meta name="description" content="Lucy Lu’s personal website. Explore Qualm, my White Circle Halo entry, experiments with language models, and interactive simulations.">
   <meta name="theme-color" content="#fbf4ea">
-  <title>Lucy Lu | Flower Boy</title>
+  <title>Lucy Lu — Personal website</title>
   <link rel="canonical" href="https://lucylu.org/flowerboy/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/flowerboy/home.css?v=bloom2">
-  <script src="/flowerboy/home.js?v=bloom2" defer></script>
+  <link rel="stylesheet" href="/flowerboy/home.css?v=header14">
+  <script src="/flowerboy/home.js?v=header14" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#home">Skip to content</a>
@@ -29,37 +29,67 @@
     </g>
   </svg>
   <header class="topbar">
-    <a class="wordmark" href="/" aria-label="Lucy Lu, main site"><span aria-hidden="true">✿</span> Lucy Lu</a>
-    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#writing">Writing</a><a href="#contact">Contact</a></nav>
+    <a class="wordmark" href="#home" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span> Lucy Lu</a>
+    <nav aria-label="Main navigation"><a href="#qualm">Qualm</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
   </header>
-  <nav class="section-nav" aria-label="Flower Boy scenes"></nav>
+  <nav class="section-nav" aria-label="Selected projects"></nav>
   <div id="hint" aria-hidden="true">Scroll to drift · drag to hold the light · click to turn it</div>
   <main>
     <div id="experience">
       <section id="home" tabindex="-1" aria-labelledby="intro">
         <div class="copy">
+          <span class="label">Personal website</span>
           <h1 id="intro">Lucy <i>Lu</i></h1>
-          <p>Games, simulations, music and writing. A home for the things I make and the ideas I keep coming back to.</p>
-          <div class="intro-links"><a class="button" href="#playsec">Try the playground ↓</a><a href="#work">Explore my work</a></div>
+          <p>I study large language models. I build things you can use or play with.</p>
+          <div class="intro-links"><a class="button" href="#qualm">Explore Qualm ↓</a><a href="#work">Selected work</a><a href="/cv/">CV</a></div>
         </div>
       </section>
-      <section class="r" id="focus" aria-labelledby="focus-title">
-        <div class="copy"><h2 id="focus-title">Out of <i>focus</i></h2><p>Everything starts as a blur. Flowers sharpen as they cross the middle of the screen, then melt away again.</p></div>
+      <section id="qualm" aria-labelledby="qualm-title">
+        <div class="copy">
+          <span class="label">White Circle Halo · 2026</span>
+          <h2 id="qualm-title"><i>Qualm</i></h2>
+          <p>I trained two language models to review ICU sepsis alerts and tested them on records from a different hospital.</p>
+          <div class="finding">
+            <strong>77% → 82%</strong> of sepsis patients flagged within three hours of onset
+            <p>I compared a stricter alarm threshold (77%) with Qualm (82%). Both produced 3.7 false alarms per patient per day.</p>
+          </div>
+          <details class="trade"><summary>The trade-off</summary>
+
+            <p>Nemotron cut false alarms by 34%, but the share of sepsis patients flagged within three hours fell from 81% to 77%.</p>
+          </details>
+          <div class="intro-links"><a class="button" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">Halo submission ↗</a><a href="/blog/hours-ahead-not-years-away/">Read the study</a><a href="https://catching-sepsis-sooner.lovable.app">Try the demo</a></div>
+          <div class="intro-links resources"><a href="https://github.com/lucyellu/halo/tree/work">Code</a><a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss weights</a><a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">Nemotron weights</a></div>
+        </div>
       </section>
-      <section id="refraction" aria-labelledby="refraction-title">
-        <div class="copy"><h2 id="refraction-title">Refraction</h2><p>Light splits at its edges. Move your finger or cursor through it and the colour channels bend around you. Scroll faster and they pull further apart.</p></div>
+      <section class="r" id="heatloop" aria-labelledby="heat-title">
+        <div class="copy">
+          <span class="label">Experiment · Model self-reports</span>
+          <h2 id="heat-title">Heat<i>loop</i></h2>
+          <p>I tested whether a model’s self-reports tracked noise in its computation or a warning about GPU load.</p>
+          <div class="intro-links"><a class="button" href="/blog/heatloop/">Inside the experiment ↗</a></div>
+        </div>
       </section>
-      <section class="r" id="sun" aria-labelledby="sun-title">
-        <div class="copy"><h2 id="sun-title">Slow <i>sun</i></h2><p>A low sun in a pale sky. Grab it and drag it anywhere. It finds its own way home.</p></div>
+      <section id="memory" aria-labelledby="memory-title">
+        <div class="copy">
+          <span class="label">Experiment · Source memory</span>
+          <h2 id="memory-title">Memory <i>Pilot</i></h2>
+          <p>I gave five models a fictional drug side effect. Some recorded it as fact and later claimed they already knew it.</p>
+          <div class="intro-links"><a class="button" href="/blog/where-did-you-hear-that/">Read the transcripts ↗</a><a href="/research/">All research</a></div>
+        </div>
       </section>
-      <section id="light" aria-labelledby="light-title">
-        <div class="copy"><h2 id="light-title">Your <i>turn</i></h2><p>Tap or click anywhere to send out a ripple and rotate the palette. Tap or click a flower to open it.</p><button class="button" id="turn" type="button">Turn the light</button></div>
+      <section class="r" id="light" aria-labelledby="light-title">
+        <div class="copy">
+          <span class="label">Interactive art · Flower Boy</span>
+          <h2 id="light-title">Light in <i>motion</i></h2>
+          <p>This page doubles as a colour experiment. Drag a pool of light, tap a flower to open it, or try the playground below.</p>
+          <button class="button" id="turn" type="button">Turn the light</button>
+        </div>
       </section>
       <section class="pl" id="playsec" aria-labelledby="play-title">
         <div class="plw">
           <div class="copy">
-            <h2 id="play-title">Make your <i>own</i></h2>
-            <p>Drag on empty space to make a globe, flower or bug. Longer drags make bigger objects. Drag an object to throw it or tap or click it to change its colour. Bees carry colour between flowers, and colliding objects trade colours.</p>
+            <h2 id="play-title">Colour <i>playground</i></h2>
+            <p>Drag on empty space to make a globe, flower or bug. Longer drags make bigger objects. Drag an object to throw it or tap it to change its colour. Bees carry colour between flowers, and colliding objects trade colours.</p>
           </div>
           <div class="tools" role="group" aria-label="Playground controls">
             <button class="button tl" type="button" data-t="globe" aria-pressed="true">Globes</button>
@@ -78,23 +108,31 @@
     <div class="portfolio">
     <section class="portfolio-section work" id="work" aria-labelledby="work-title">
       <div class="scene-inner">
-        <h2 id="work-title">Things I <em>make</em></h2>
+        <h2 id="work-title">Selected <em>work</em></h2>
+        <div class="projects">
+          <a href="/apps/#world-sense"><img loading="lazy" src="/apps/media/world-sense.jpg" alt=""><strong>Earth’s Sensorium ↗</strong>Follow 124 live instruments measuring the planet.</a>
+          <a href="/apps/#paper-sim"><img loading="lazy" src="/apps/media/paper-sim.jpg" alt=""><strong>Paper Sim ↗</strong>Fold a sheet in 3D, then unfold it to see the crease pattern.</a>
+          <a href="/apps/#23andsee"><img loading="lazy" src="/apps/media/23andsee.jpg" alt=""><strong>23andsee ↗</strong>Compare genomes offline in your browser.</a>
+          <a href="/apps/#atlas-library"><img loading="lazy" src="/apps/media/atlas-library.jpg" alt=""><strong>Atlas Library ↗</strong>Travel from the scale of an electron to entire galaxies.</a>
+        </div>
+        <div class="more-links"><a href="/apps/">All apps</a><a href="/research/">Research</a><a href="#playsec">Playground</a><a href="#writing">Writing</a></div>
+        <h3>More to explore</h3>
         <ul class="link-list work-list"><li><a href="/apps/">Apps<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/games/">Games<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/math/">Math<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/music/">Music<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/simulations/">Simulations &amp; Art<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/ai/">A.I.<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/animation/">Animation<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/photodump/">Photolog<span aria-hidden="true">↗</span></a></li></ul>
         <p class="more-links">More projects <a href="https://lulucy.org/paperbox/">Paperbox Studio</a> <a href="https://lulucy.org/neuralens/">Neuralens</a></p>
       </div>
     </section>
     <section class="portfolio-section writing" id="writing" aria-labelledby="writing-title">
       <div class="scene-inner">
-        <h2 id="writing-title">Recent <em>writing</em></h2>
-        <ul class="link-list articles"><li><a href="/blog/sepsis-the-missing-killer/"><span>Sepsis: The Leading Killer Missing From the Lists <time datetime="2026-12-08">Dec 8, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/the-sun-as-a-telescope/"><span>The Sun as a Telescope <time datetime="2026-12-01">Dec 1, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/meditations-on-mammon/"><span>Meditations on Mammon <time datetime="2026-11-29">Nov 29, 2026</time></span><span aria-hidden="true">↗</span></a></li></ul>
+        <h2 id="writing-title">Selected <em>writing</em></h2>
+        <ul class="link-list articles"><li><a href="/blog/hours-ahead-not-years-away/">Qualm — Hours Ahead, Not Years Away <span aria-hidden="true">↗</span></a></li><li><a href="/blog/sepsis-the-missing-killer/"><span>Sepsis: The Leading Killer Missing From the Lists <time datetime="2026-12-08">Dec 8, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/the-sun-as-a-telescope/"><span>The Sun as a Telescope <time datetime="2026-12-01">Dec 1, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/meditations-on-mammon/"><span>Meditations on Mammon <time datetime="2026-11-29">Nov 29, 2026</time></span><span aria-hidden="true">↗</span></a></li></ul>
         <a class="button" href="/blog/">All posts <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <section class="portfolio-section contact" id="contact" aria-labelledby="contact-title">
       <div class="scene-inner">
         <h2 id="contact-title">Say <em>hello</em></h2>
-        <a class="button" href="/#contact">Get in touch <span aria-hidden="true">↗</span></a>
-        <nav class="social-links" aria-label="Social profiles"><a href="https://github.com/lucyellu">GitHub</a><a href="https://www.youtube.com/@lucyxlu">YouTube</a><a href="https://x.com/laissez_fairie">X</a><a href="https://instagram.com/lucyellu">Instagram</a><a href="https://www.tiktok.com/@x.ellu">TikTok</a><a href="https://discordapp.com/users/353348927816335360">Discord</a></nav>
+        <a class="button" href="mailto:hello@lucylu.org">hello@lucylu.org <span aria-hidden="true">↗</span></a>
+        <nav class="social-links" aria-label="Social profiles"><a href="/cv/">CV</a><a href="https://huggingface.co/lucy143">Hugging Face</a><a href="https://github.com/lucyellu">GitHub</a><a href="https://www.youtube.com/@lucyxlu">YouTube</a><a href="https://x.com/laissez_fairie">X</a><a href="https://instagram.com/lucyellu">Instagram</a><a href="https://www.tiktok.com/@x.ellu">TikTok</a><a href="https://discordapp.com/users/353348927816335360">Discord</a></nav>
       </div>
     </section>
     </div>

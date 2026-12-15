@@ -60,16 +60,16 @@ cv.addEventListener('webglcontextlost',()=>{gl=null;cv.classList.remove('has-web
 /* ---------- flowers ---------- */
 function flower(n,col){let s='';const rx=n>7?15:21;for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="-46" rx="${rx}" ry="48" transform="rotate(${i*360/n})"/>`;
  return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt" fill="${col}" fill-opacity=".62">${s}</g><circle r="9" fill="#fff" fill-opacity=".75" style="pointer-events:none"/></svg>`}
-/* section, left%, top%, width vw, colour, petals, depth, blend */
-const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply'],[0,4,56,30,'#ff9a62',7,.6,'multiply'],
-[1,8,14,40,'#ff3b5c',8,.8,'multiply'],[1,58,52,46,'#ff7a4d',6,1.1,'multiply'],
-[2,56,8,38,'#ffd1e6',9,1,'screen'],[2,6,54,28,'#9ad8ff',6,.7,'screen'],
+/* section, left%, top%, width vw, colour, petals, depth, blend, optional scale and minimum and maximum blur (vw) */
+const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply',1.4,0,.32],[0,4,56,30,'#ff9a62',7,.6,'multiply',1,1.25],
+[1,43,6,40,'#ff3b5c',8,.8,'multiply'],[1,58,52,46,'#ff7a4d',6,1.1,'multiply'],
+[2,8,8,38,'#ffd1e6',9,1,'screen'],[2,30,54,28,'#9ad8ff',6,.7,'screen'],
 [3,55,42,42,'#ffffff',5,1,'normal'],[3,5,8,28,'#e6738f',7,.7,'multiply'],
 [4,34,14,46,'#6f86e0',6,1,'multiply'],[4,66,56,32,'#ff7a9a',8,.8,'multiply']];
 const experience=$('#experience');
 const secs=[...experience.querySelectorAll(':scope > section')];
-const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(${f[3]}vw, 45svh);mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
- const o={el:d,svg:d.firstChild,depth:f[6],b:0,bt:0,h:0,ht:0,base:Math.random()*60};
+const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(calc(${f[3]}vw * ${f[8]??1.1}), calc((100vmin - min(6vw, 10svh)) / (2 * var(--radius,.52))));mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
+ const o={el:d,svg:d.firstChild,depth:f[6],minBlur:f[9]??0,maxBlur:f[10]??1.8,b:0,bt:0,h:0,ht:0,base:Math.random()*60};
  d.querySelector('.pt').addEventListener('click',()=>{o.bt=o.bt?0:1;o.ht+=70});return o});
 
 /* nav dots */
@@ -92,7 +92,7 @@ const toG=(e)=>({x:(e.clientX-W/2)/H,y:-(e.clientY-H/2)/H});
 addEventListener('pointermove',e=>{if(!e.isPrimary)return;const g=toG(e);ptr.speed=Math.hypot(g.x-ptr.x,g.y-ptr.y);ptr.x=g.x;ptr.y=g.y;ptr.on=1;
  bf.tx=e.clientX;bf.ty=e.clientY;$('#hint').style.opacity=0});
 document.documentElement.addEventListener('pointerleave',()=>{ptr.on=0});
-addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('a,button,#play,.portfolio,.footer'))return;const g=toG(e);ptr.x=g.x;ptr.y=g.y;ptr.on=1;down={x:e.clientX,y:e.clientY,start:performance.now(),touch:e.pointerType==='touch'};bf.tx=e.clientX;bf.ty=e.clientY;
+addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('a,button,details,#play,.portfolio,.footer'))return;const g=toG(e);ptr.x=g.x;ptr.y=g.y;ptr.on=1;down={x:e.clientX,y:e.clientY,start:performance.now(),touch:e.pointerType==='touch'};bf.tx=e.clientX;bf.ty=e.clientY;
  let best=9,bi=-1;bl.forEach((o,i)=>{const d=Math.hypot(o.x-g.x,o.y-g.y);if(d<best){best=d;bi=i}});
  grab=best<.6?bi:-1;if(grab>-1)document.body.classList.add('drag');
  clk={x:g.x,y:g.y};ct=performance.now();$('#hint').style.opacity=0});
@@ -167,15 +167,18 @@ function frame(now){
  fls.forEach(o=>{
   const r=o.el.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H,ad=Math.abs(d);
   if(r.bottom < -H*.5 || r.top > H*1.5)return;
-  o.b+=(o.bt-o.b)*.09;o.h+=(o.ht-o.h)*.08;
-  const blur=Math.min(34,W*.018,1.5+Math.pow(ad*2.4,1.6)*24*o.depth);
+  if(Math.abs(o.bt-o.b)>.001){
+   o.b+=(o.bt-o.b)*.09;
+   o.el.style.setProperty('--radius',.52+o.b*.2);
+  }o.h+=(o.ht-o.h)*.08;
+  const blur=Math.min(34,W*o.maxBlur/100,Math.max(W*o.minBlur/100,1.5+Math.pow(ad*2.4,1.6)*24*o.depth));
   o.svg.style.transform=`translateY(${reduced?0:-d*70*o.depth}px) rotate(${o.base+(reduced?0:d*55)+o.b*50+t*2}deg) scale(${1+o.b*.4+(1-Math.min(1,ad))*.06})`;
   o.svg.style.filter=`blur(${blur.toFixed(1)}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`;
   o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
  });
  copies.forEach(c=>{const r=c.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H;
-  c.style.opacity=reduced||c.closest('.pl')?1:cl(1.15-Math.abs(d)*1.7,0,1);
-  c.style.transform=reduced||c.closest('.pl')?'':`translateY(${d*-30}px)`});
+  c.style.opacity=reduced||c.closest('.pl, #qualm')?1:cl(1.15-Math.abs(d)*1.7,0,1);
+  c.style.transform=reduced||c.closest('.pl, #qualm')?'':`translateY(${d*-30}px)`});
  /* butterfly follows the pointer */
  const px=bf.tx+Math.cos(t*1.3)*40,py=bf.ty+Math.sin(t*1.7)*30-60;
  const ox=bf.x;bf.x+=(px-bf.x)*.035;bf.y+=(py-bf.y)*.035;
