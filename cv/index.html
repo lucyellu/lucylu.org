@@ -68,11 +68,20 @@
 
 <h2>Summary</h2>
 <div class="cv-card">
-<p>I run empirical research on whether what language models say about themselves is true: whether their self-reports track their real internal state, and whether they can tell their own knowledge from claims a user put in the conversation. Biology background; self-taught in Python and ML after taking over engineering at my own computer-vision startup. Before that, a 3D animator for television.</p>
+<p>I run empirical research on whether what language models say about themselves is true: whether their self-reports track their real internal state, and whether they can tell their own knowledge from claims a user put in the conversation. I also post-train open models: most recently Qualm, which vetoes false ICU sepsis alarms. Biology background; self-taught in Python and ML after taking over engineering at my own computer-vision startup. Before that, a 3D animator for television.</p>
 </div>
 
 <h2>Research</h2>
 <div class="cv-card">
+<div class="row"><h3>Qualm: post-training language models to veto false sepsis alarms</h3><span class="when">Dec 2026</span></div>
+<ul>
+  <li>Entry to White Circle's Halo competition. Post-trained gpt-oss-20b and Nemotron 3.5 Lightning as a second reader behind a sepsis screener: at each alarm the model reads the last 24 hours of the ICU chart, answers keep or hold, and must cite a chart value in its reason. It can remove alarms but never add them.</li>
+  <li>Trained on one hospital of the PhysioNet 2019 Challenge (40,336 ICU stays) and tested only on the other. Rebuilt the 2019 winning screener without length-of-stay and measurement-count features, which tracked one hospital's test-ordering habits rather than how sick the patient was.</li>
+  <li>Supervised fine-tuning on balanced alarms, then offline RL with GRPO; vetoing a true alarm cost more than keeping a false one. White Circle's policy service checked every veto reason against three rules (cite a chart value, don't contradict the decision, never veto a patient in shock) as part of the reward.</li>
+  <li>At the unseen hospital, the gpt-oss-20b veto cut false alarms by 24% (4.7 &rarr; 3.6 per patient per day) and raised the Challenge score by 30%, at the cost of about 1 septic patient in 100 losing a timely alert; 97% of the alarms it silenced were false. At an equal false-alarm rate, it alerted 82% of septic patients within 3 hours of onset against 77% for a stricter screener threshold.</li>
+  <li>Write-up: <a href="/blog/hours-ahead-not-years-away/">Hours Ahead, Not Years Away</a>. <a href="https://github.com/lucyellu/halo/tree/work">Code</a>, <a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss weights</a>, <a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">Nemotron weights</a>, <a href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">Halo submission</a> and a <a href="https://catching-sepsis-sooner.lovable.app">demo</a>.</li>
+</ul>
+
 <div class="row"><h3>Heatloop: does a model's self-report track its real hardware state?</h3><span class="when">Nov 2026</span></div>
 <ul>
   <li>Built a closed loop on a Kaggle T4 in which Qwen3-4B's own choices drive a real GPU job, measured power draw sets a load level, and load sets Gaussian noise injected into the model's middle layers (12&ndash;23 of 36). Crossed a false verbal alarm with real noise in a 2&times;2.</li>
@@ -146,7 +155,7 @@
 
 <h2>Skills</h2>
 <div class="cv-card">
-<p>Python (PyTorch, TensorFlow; Anthropic, OpenAI and OpenRouter APIs; openFDA), evaluation design and statistics (permutation tests, Fisher's exact, inter-rater agreement), computer vision (ONNX), TypeScript, React, Node, Three.js and WebGL, Unity (C#), SQLite Wasm; Claude Code. Maya and character animation. Languages: English, Chinese.</p>
+<p>Python (PyTorch, TensorFlow; Anthropic, OpenAI and OpenRouter APIs; openFDA), post-training (supervised fine-tuning, GRPO), evaluation design and statistics (permutation tests, Fisher's exact, inter-rater agreement), clinical time-series (PhysioNet), computer vision (ONNX), TypeScript, React, Node, Three.js and WebGL, Unity (C#), SQLite Wasm; Claude Code. Maya and character animation. Languages: English, Chinese.</p>
 </div>
 </main>
 <script>
