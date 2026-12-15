@@ -42,7 +42,7 @@
     '<circle r="10" fill="#fffcf6" fill-opacity=".82"/></svg>';
 
   const CHARMS = [
-    { x: 92, y: 14, size: 'min(26vw, 240px)', blur: '7px', svg: washiSvg(['#6f86e0', '#ff9a62', '#c7a8f0']), base: 12 },
+    { x: 92, y: 14, size: 'min(26vw, 240px)', blur: '7px', svg: washiSvg(['#6276da', '#8a9ef0', '#7e7ae0']), base: 12 },
     { x: 7,  y: 44, size: 'min(22vw, 200px)', blur: '9px', svg: frondSvg('#5570d8'), base: -18 },
     { x: 91, y: 78, size: 'min(24vw, 220px)', blur: '8px', svg: flowerSvg(6, ['#667ee0', '#8ca8f0', '#8882e0']), base: 24 },
     { x: 8,  y: 86, size: 'min(22vw, 200px)', blur: '9px', svg: washiSvg(['#ff6c92', '#ffa46c', '#c7a8f0']), base: -10 }

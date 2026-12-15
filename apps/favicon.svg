@@ -7,13 +7,13 @@
   <g clip-path="url(#sq)">
     <rect width="64" height="64" fill="#fbf4ea"/>
     <g transform="translate(32 32)" style="isolation:isolate">
-      <!-- 6 translucent torn washi-tape strips (periwinkle, peach, lavender) with multiply overlap -->
+      <!-- 6 translucent torn washi-tape strips in tonal periwinkle with multiply overlap -->
       <path d="M-7.2,-24.5 L-4.5,-26 L-1.2,-24.6 L2.4,-26.1 L5.4,-24.4 L7.4,-25.5 L7.8,0 L6.8,24.8 L3.8,26 L0.4,24.5 L-3.1,26.1 L-6.2,24.6 L-7.6,25.4 L-7.8,0 Z"
-            fill="#6f86e0" fill-opacity="0.72" style="mix-blend-mode:multiply" transform="rotate(8)"/>
+            fill="#6276da" fill-opacity="0.74" style="mix-blend-mode:multiply" transform="rotate(8)"/>
       <path d="M-7.2,-24.5 L-4.2,-25.9 L-0.8,-24.4 L2.8,-26 L5.6,-24.5 L7.4,-25.4 L7.8,0 L6.9,24.7 L3.6,26 L0.2,24.6 L-3.4,26 L-6.1,24.5 L-7.6,25.5 L-7.8,0 Z"
-            fill="#ff9a62" fill-opacity="0.72" style="mix-blend-mode:multiply" transform="rotate(68)"/>
+            fill="#8a9ef0" fill-opacity="0.72" style="mix-blend-mode:multiply" transform="rotate(68)"/>
       <path d="M-7.2,-24.5 L-4.4,-26 L-1.0,-24.5 L2.2,-25.9 L5.5,-24.5 L7.4,-25.6 L7.8,0 L6.8,24.9 L3.7,25.9 L0.3,24.5 L-3.2,26 L-6.0,24.6 L-7.6,25.4 L-7.8,0 Z"
-            fill="#c7a8f0" fill-opacity="0.74" style="mix-blend-mode:multiply" transform="rotate(128)"/>
+            fill="#7e7ae0" fill-opacity="0.74" style="mix-blend-mode:multiply" transform="rotate(128)"/>
     </g>
     <circle cx="32" cy="32" r="4.8" fill="#fffcf6" fill-opacity="0.94"/>
   </g>

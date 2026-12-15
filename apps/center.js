@@ -368,7 +368,7 @@
   }
 
   const HERO_CHARMS = [
-    () => charmWashiTape(['#6f86e0', '#ff9a62', '#c7a8f0']),
+    () => charmWashiTape(['#6276da', '#8a9ef0', '#7e7ae0']),
     () => charmMatisseBloom('#6f86e0', '#f6be32'),
     () => charmWashiFlower(6, ['#667ee0', '#8ca8f0', '#8882e0'])
   ];
@@ -1693,7 +1693,7 @@
 
     /* Curated hodge-podge of Garden Charms: torn washi tape, tissue flowers & Matisse cut-outs */
     const FLORA_SPEC = [
-      { x: 88, y:  7, size: 32, depth: 1.0,  blend: 'multiply', minBlur: 0, maxBlur: 1.4, svg: () => charmWashiTape(['#6f86e0', '#ff9a62', '#c7a8f0']) },
+      { x: 88, y:  7, size: 32, depth: 1.0,  blend: 'multiply', minBlur: 0, maxBlur: 1.4, svg: () => charmWashiTape(['#6276da', '#8a9ef0', '#7e7ae0']) },
       { x: 10, y: 18, size: 24, depth: 0.65, blend: 'multiply', minBlur: 0, maxBlur: 1.8, svg: () => charmMatisseFrond('#4c6cd4') },
       { x: 86, y: 30, size: 30, depth: 0.85, blend: 'multiply', minBlur: 0, maxBlur: 1.8, svg: () => charmWashiFlower(7, ['#ff6c92', '#ffa46c']) },
       { x: 12, y: 42, size: 30, depth: 1.05, blend: 'multiply', minBlur: 0, maxBlur: 1.8, svg: () => charmMatisseBloom('#f05a3e', '#fbf4ea') },
