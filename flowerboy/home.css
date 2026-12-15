@@ -24,7 +24,7 @@
   --gutter: clamp(24px, 7vw, 108px);
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--ui); overflow-x: clip; touch-action: pan-y; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--ui); overflow-x: clip; touch-action: pan-y pinch-zoom; }
 a { color: inherit; }
 button { color: inherit; font: inherit; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -60,7 +60,7 @@ body.drag #gl, body.drag { cursor: grabbing; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 28px/1 var(--display); }
 .wordmark span { color: #555aad; font: 23px/1 Georgia, serif; }
 
-#experience > section { position: relative; min-height: 130svh; display: flex; align-items: center; padding: 0 var(--gutter); overflow: clip; z-index: 1; pointer-events: none; }
+#experience > section { position: relative; min-height: 130svh; display: flex; align-items: center; padding: 0 var(--gutter); overflow: visible; z-index: 1; pointer-events: none; }
 #experience > section:first-child { min-height: 112svh; }
 #experience > .r { justify-content: flex-end; text-align: right; }
 .copy { position: relative; z-index: 1; max-width: 34rem; }
@@ -70,12 +70,29 @@ h1, h2 { font: 400 clamp(3rem, 9vw, 7rem)/.92 var(--display); letter-spacing: -.
 h1 { font-size: clamp(5rem, 13vw, 11rem); }
 .intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 1.6rem; }
 .button, .intro-links a { pointer-events: auto; }
-.button { display: inline-flex; align-items: center; min-height: 42px; gap: 12px; padding: .55rem 1.1rem; border: 1px solid var(--ink); border-radius: 99px; background: color-mix(in srgb, var(--bg) 45%, transparent); text-decoration: none; font-size: .95rem; font-weight: 600; cursor: pointer; transition: background .25s, color .25s; }
-.button:hover, .button[aria-pressed='true'] { color: var(--bg); background: var(--ink); }
+.button { display: inline-flex; align-items: center; min-height: 42px; gap: 12px; padding: .55rem 1.1rem; border: 1px solid var(--ink); border-radius: 99px; background: color-mix(in srgb, var(--bg) 45%, transparent); text-decoration: none; font-size: .95rem; font-weight: 600; cursor: pointer; transition: transform .12s ease; }
+button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
+.button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+.section-nav button { border-radius: 50%; }
+@media (hover: hover) {
+  .button:not([aria-pressed]):hover { color: var(--bg); background: var(--ink); }
+  .button[aria-pressed=false]:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+}
+#gv { min-width: 9em; justify-content: center; }
+.button[aria-pressed='true'] { color: var(--bg); background: var(--ink); }
 #turn { margin-top: 1.6rem; }
 .copy:focus-within { opacity: 1 !important; }
 
-.fw { position: absolute; pointer-events: none; }
+/* Reserve room for the fully opened flower and its soft edge. */
+.fw {
+  position: absolute;
+  pointer-events: none;
+  width: var(--size);
+  --inset: calc(var(--size) * .75 + min(3vw, 5svh));
+  left: clamp(var(--inset), var(--x), 100% - var(--inset));
+  top: clamp(var(--inset), var(--y), 100% - var(--inset));
+  transform: translate(-50%, -50%);
+}
 .fw svg { width: 100%; height: auto; overflow: visible; display: block; }
 .fw .pt { pointer-events: auto; cursor: pointer; }
 #bf { position: fixed; left: 0; top: 0; width: 84px; height: 84px; z-index: 3; pointer-events: none; opacity: .92; transform: translate(-200px, -200px); }
@@ -126,8 +143,10 @@ h1 { font-size: clamp(5rem, 13vw, 11rem); }
   .work-list { grid-template-columns: 1fr; }
   .work-list li:nth-last-child(2) { border-bottom: 0; }
 }
+#experience, #gl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.button:active, .section-nav button:active { transform: scale(.94); }
 @media (pointer: coarse) {
-  #bf, #hint { display: none; }
+  #hint { font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #bf, #hint { display: none; }

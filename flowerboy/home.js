@@ -1,5 +1,13 @@
 const $=s=>document.querySelector(s),N=5;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
+function pulse(){
+ if(typeof navigator.vibrate==='function') navigator.vibrate(12);
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('button')) pulse();
+});
+if(matchMedia('(any-pointer: coarse)').matches)
+ $('#hint').textContent='Swipe to scroll · hold and drag the light · tap to turn it';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const lr=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -16,7 +24,7 @@ const S=[
 const cv=$('#gl');
 let gl=cv.getContext('webgl',{antialias:false});
 let W,H,dpr;
-function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;gl&&gl.viewport(0,0,cv.width,cv.height)}
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;dpr=Math.min(dpr,Math.sqrt(1600000/(W*H)));cv.width=W*dpr;cv.height=H*dpr;gl&&gl.viewport(0,0,cv.width,cv.height)}
 size();addEventListener('resize',size);
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;
@@ -60,7 +68,7 @@ const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply'],[0,4,56,30,'#ff9a62',7,.6,'multip
 [4,34,14,46,'#6f86e0',6,1,'multiply'],[4,66,56,32,'#ff7a9a',8,.8,'multiply']];
 const experience=$('#experience');
 const secs=[...experience.querySelectorAll(':scope > section')];
-const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`left:${f[1]}%;top:${f[2]}%;width:${f[3]}vw;mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
+const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(${f[3]}vw, 45svh);mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
  const o={el:d,svg:d.firstChild,depth:f[6],b:0,bt:0,h:0,ht:0,base:Math.random()*60};
  d.querySelector('.pt').addEventListener('click',()=>{o.bt=o.bt?0:1;o.ht+=70});return o});
 
@@ -84,11 +92,20 @@ const toG=(e)=>({x:(e.clientX-W/2)/H,y:-(e.clientY-H/2)/H});
 addEventListener('pointermove',e=>{if(!e.isPrimary)return;const g=toG(e);ptr.speed=Math.hypot(g.x-ptr.x,g.y-ptr.y);ptr.x=g.x;ptr.y=g.y;ptr.on=1;
  bf.tx=e.clientX;bf.ty=e.clientY;$('#hint').style.opacity=0});
 document.documentElement.addEventListener('pointerleave',()=>{ptr.on=0});
-addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('a,button,#play,.portfolio,.footer'))return;const g=toG(e);ptr.x=g.x;ptr.y=g.y;ptr.on=1;down={x:e.clientX,y:e.clientY};
+addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('a,button,#play,.portfolio,.footer'))return;const g=toG(e);ptr.x=g.x;ptr.y=g.y;ptr.on=1;down={x:e.clientX,y:e.clientY,start:performance.now(),touch:e.pointerType==='touch'};bf.tx=e.clientX;bf.ty=e.clientY;
  let best=9,bi=-1;bl.forEach((o,i)=>{const d=Math.hypot(o.x-g.x,o.y-g.y);if(d<best){best=d;bi=i}});
  grab=best<.6?bi:-1;if(grab>-1)document.body.classList.add('drag');
  clk={x:g.x,y:g.y};ct=performance.now();$('#hint').style.opacity=0});
-const up=e=>{if(!e.isPrimary)return;if(e.type==='pointerup'&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)hueT+=.7;down=null;grab=-1;document.body.classList.remove('drag')};
+// Keep a quick vertical swipe native. Lock a deliberate drag before Safari starts scrolling.
+addEventListener('touchmove',e=>{
+ if(!down?.touch||grab<0||e.touches.length!==1||!e.cancelable)return;
+ const t=e.touches[0];
+ if(!down.locked && performance.now()-down.start<180 &&
+    Math.abs(t.clientY-down.y)>Math.abs(t.clientX-down.x))return;
+ e.preventDefault();
+ if(!down.locked){down.locked=true;pulse()}
+},{passive:false});
+const up=e=>{if(!e.isPrimary)return;if(e.type==='pointerup'&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10){hueT+=.7;pulse()}if(e.pointerType==="touch")ptr.on=0;down=null;grab=-1;document.body.classList.remove('drag')};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('#turn').addEventListener('click',e=>{e.stopPropagation();hueT+=.7;ct=performance.now();clk={x:0,y:0}});
 let clk={x:0,y:0};
@@ -139,12 +156,19 @@ function frame(now){
   gl.uniform3fv(U.bg,bg);gl.uniform3fv(U['c[0]'],C);gl.uniform3fv(U['b[0]'],bArr);
   gl.uniform3f(U.m,ptr.sx,ptr.sy,ptr.g);gl.uniform3f(U.k,clk.x,clk.y,reduced?99:(now-ct)/1000);
   gl.drawArrays(gl.TRIANGLES,0,3);
- }else cv.style.filter=`hue-rotate(${hue}rad)`;
+ }else{
+  cv.style.filter=`hue-rotate(${hue}rad)`;
+  // Keep the light draggable even when WebGL is unavailable.
+  const x=50+ptr.x*100/asp,y=50-ptr.y*100;
+  cv.style.backgroundPosition=grab<0?'':`0 0, ${x-68}vw ${y-47}vh, 0 0`;
+  cv.style.backgroundRepeat=grab<0?'':'repeat, no-repeat, no-repeat';
+ }
  /* flowers: focus pull by distance from screen centre */
  fls.forEach(o=>{
   const r=o.el.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H,ad=Math.abs(d);
+  if(r.bottom < -H*.5 || r.top > H*1.5)return;
   o.b+=(o.bt-o.b)*.09;o.h+=(o.ht-o.h)*.08;
-  const blur=Math.min(34,1.5+Math.pow(ad*2.4,1.6)*24*o.depth);
+  const blur=Math.min(34,W*.018,1.5+Math.pow(ad*2.4,1.6)*24*o.depth);
   o.svg.style.transform=`translateY(${reduced?0:-d*70*o.depth}px) rotate(${o.base+(reduced?0:d*55)+o.b*50+t*2}deg) scale(${1+o.b*.4+(1-Math.min(1,ad))*.06})`;
   o.svg.style.filter=`blur(${blur.toFixed(1)}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`;
   o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
@@ -213,11 +237,11 @@ function petals(o,g){
   case 'poppy':ring(5,.4,.36,-.46);cx.fillStyle=hs(o.h,40,18,.85);cx.beginPath();cx.arc(0,0,r*.14,0,7);cx.fill();for(let i=0;i<10;i++){cx.rotate(.628);cx.beginPath();cx.arc(0,-r*.22,r*.025,0,7);cx.fill()}return;
   case 'tulip':for(const s of[-1,0,1]){cx.save();cx.rotate(s*.38);cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(-r*.45,-r*.35,-r*.3,-r*.85,0,-r);cx.bezierCurveTo(r*.3,-r*.85,r*.45,-r*.35,0,0);cx.fill();cx.restore()}return;
   case 'star':for(let i=0;i<8;i++){cx.rotate(.7854);cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(-r*.3,-r*.5,0,-r);cx.quadraticCurveTo(r*.3,-r*.5,0,0);cx.fill()}cx.fillStyle=hs(o.h+60,100,70,.9);cx.beginPath();cx.arc(0,0,r*.1,0,7);cx.fill();return;
-  default:ring(o.n,o.n>6?.24:.31,.5,-.52);cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.arc(0,0,r*.11,0,7);cx.fill();
+  default:ring(o.n,o.n>6?.24:.31,.49,-.5);cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.arc(0,0,r*.11,0,7);cx.fill();
  }
 }
 function drawBug(o){
- const u=o.r*.75,dk='#2b1c12';cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);
+ const u=o.r*(o.k==="ant"?.63:.75),dk='#2b1c12';cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);
  if(o.k==='bee'){
   const fl=.4+.6*Math.abs(Math.sin(o.ph));cx.fillStyle='rgba(255,255,255,.6)';
   for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*.6*u,-.25*u,.55*u,.28*u*fl,s*.5,0,7);cx.fill()}
@@ -267,9 +291,9 @@ function draw(o){
  o.h+=(o.ht-o.h)*.12;
  if(o.bug){drawBug(o);return}
  if(o.k==='globe'){
-  const g=cx.createRadialGradient(o.x-o.r*.18,o.y-o.r*.18,0,o.x,o.y,o.r*1.3);
+  const g=cx.createRadialGradient(o.x-o.r*.18,o.y-o.r*.18,0,o.x,o.y,o.r);
   g.addColorStop(0,hs(o.h+38,100,66,1));g.addColorStop(.5,hs(o.h,92,60,.92));g.addColorStop(1,hs(o.h-28,90,62,0));
-  cx.fillStyle=g;cx.beginPath();cx.arc(o.x,o.y,o.r*1.3,0,7);cx.fill();
+  cx.fillStyle=g;cx.beginPath();cx.arc(o.x,o.y,o.r,0,7);cx.fill();
  }else{
   cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);
   const g=cx.createRadialGradient(0,0,0,0,0,o.r);g.addColorStop(0,hs(o.h+35,100,68,.95));g.addColorStop(1,hs(o.h,90,62,.5));
@@ -283,7 +307,7 @@ function loop(now){
  for(let s=0;s<3;s++)step(dt/3,now);
  cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
  objs.forEach(draw);
- if(mk){const dm=Math.hypot(mk.px-mk.x,mk.py-mk.y),bg=mk.k in BR,r=dm<8?mk.initialRadius:objectRadius(mk.k,dm);cx.globalAlpha=.7;draw({x:mk.x,y:mk.y,r,k:mk.k,t:mk.t,bug:bg,ph:now/60,dir:1,car:null,h:mk.h,ht:mk.h,rot:bg?0:now/900,n:6});cx.globalAlpha=1;cx.strokeStyle=hs(mk.h,90,45,.5);cx.setLineDash([5,6]);cx.beginPath();cx.arc(mk.x,mk.y,r,0,7);cx.stroke();cx.setLineDash([])}
+ if(mk){const dm=Math.hypot(mk.px-mk.x,mk.py-mk.y),bg=mk.k in BR,r=dm<8?mk.initialRadius:objectRadius(mk.k,dm);const x=cl(mk.x,r,w-r),y=cl(mk.y,r,h-r);cx.globalAlpha=.7;draw({x,y,r,k:mk.k,t:mk.t,bug:bg,ph:now/60,dir:1,car:null,h:mk.h,ht:mk.h,rot:bg?0:now/900,n:6});cx.globalAlpha=1;cx.strokeStyle=hs(mk.h,90,45,.5);cx.setLineDash([5,6]);cx.beginPath();cx.arc(x,y,r-1,0,7);cx.stroke();cx.setLineDash([])}
  cx.save();cx.globalCompositeOperation='source-atop';cx.setTransform(1,0,0,1,0,0);cx.fillStyle=nz;cx.fillRect(0,0,cv.width,cv.height);cx.restore();
 }
 requestAnimationFrame(loop);
@@ -291,7 +315,8 @@ const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.cli
 cv.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0)return;
  cv.setPointerCapture(e.pointerId);const p=P(e);let hit=null;
- for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(Math.hypot(o.x-p.x,o.y-p.y)<o.r){hit=o;break}}
+ for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(Math.hypot(o.x-p.x,o.y-p.y)<(e.pointerType==="touch"?Math.max(22,o.r):o.r)){hit=o;break}}
+ pulse();
  if(hit){objs.push(objs.splice(objs.indexOf(hit),1)[0]);drag={o:hit,px:p.x,py:p.y,x0:p.x,y0:p.y,moved:0}}
  else{
   const k=pick();
@@ -306,10 +331,10 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',e=>{
  if(!e.isPrimary)return;
- if(drag){if(drag.moved<6){if(drag.o.bug){drag.o.dir*=-1;drag.o.vy=-480;drag.o.vx=0}else{drag.o.ht+=55;drag.o.hit=performance.now();drag.o.vx=drag.o.vy=0}}drag=null}
+ if(drag){if(drag.moved<(e.pointerType==="touch"?12:6)){if(drag.o.bug){drag.o.dir*=-1;drag.o.vy=-480;drag.o.vx=0}else{drag.o.ht+=55;drag.o.hit=performance.now();drag.o.vx=drag.o.vy=0}}drag=null}
  else if(mk){const p=P(e),distance=Math.hypot(p.x-mk.x,p.y-mk.y),r=distance<8?mk.initialRadius:objectRadius(mk.k,distance);make(mk.x,mk.y,r,mk.k,mk.h,mk.t);mk=null}
 });
-cv.addEventListener('lostpointercapture',()=>{drag=null;mk=null});
+for(const type of ['pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(e.isPrimary){drag=null;mk=null}});
 cv.addEventListener('keydown',e=>{
  if(e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
  e.preventDefault();
