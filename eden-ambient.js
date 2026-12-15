@@ -74,7 +74,7 @@
     const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const FS = `precision highp float;
       uniform vec2 R;uniform float T;uniform vec3 bg,c[5],b[5];
-      vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.35)*.54);}return col;}
+      vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.35)*.78);}return col;}
       void main(){
         vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
         vec3 col=scene(p);

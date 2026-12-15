@@ -76,7 +76,7 @@
   top: var(--y);
   transform: translate(-50%, -50%);
   mix-blend-mode: multiply;
-  opacity: 0.34;
+  opacity: 0.52;
 }
 .eden-site-charm svg {
   width: 100%;
