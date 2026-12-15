@@ -23,22 +23,25 @@
 <link rel="icon" href="/apps/app-garden.ico?v=washi2" sizes="any">
 <link rel="apple-touch-icon" href="/apps/apple-touch-icon.png?v=washi2">
 <link rel="stylesheet" href="/fonts/google/blog.css">
-<link rel="stylesheet" href="/blog/reader.css?v=eden2">
-<link rel="stylesheet" href="/blog/shelf.css?v=eden2">
+<link rel="stylesheet" href="/blog/reader.css?v=eden3">
+<link rel="stylesheet" href="/blog/shelf.css?v=eden3">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme');d.dataset.theme=t||'paper'}catch(e){}})();</script>
 <script src="/blog/reader.js?v=eden2" defer></script>
-<script src="/blog/shelf.js" defer></script>
+<script src="/blog/shelf.js?v=eden3" defer></script>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<header class="topbar">
-<div class="topbar-left"><a class="eden-wordmark" href="/" style="font-size:22px;"><span aria-hidden="true">✿</span>Lucy Lu</a><nav class="eden-nav-links" aria-label="Site"><a href="/">Home</a><a href="/research/">Research</a><a href="/blog/" aria-current="page">Blog</a><a href="/apps/">Apps</a><a href="/cv/">CV</a></nav></div>
-<div class="topbar-right">
-<a class="search-link" href="/search/">Search</a>
-<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Eden</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
-</div>
-</header>
 <main class="reader shelf-page">
+<nav class="eden-nav" aria-label="Main navigation">
+  <a class="eden-wordmark" href="/"><span aria-hidden="true">✿</span>Lucy Lu</a>
+  <div class="eden-nav-links">
+    <a href="/">Home</a>
+    <a href="/research/">Research</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/apps/">Apps</a>
+    <a href="/research/#contact">Contact</a>
+  </div>
+</nav>
 <header class="masthead">
 <div class="masthead-meta">
   <p class="kicker">Index</p>
@@ -50,6 +53,21 @@
   <p class="dek">Essays, research and math write-ups.</p>
 </div>
 </header>
+<div class="shelf-controls" id="shelf-controls" hidden>
+  <div class="shelf-ctrl-group" role="group" aria-label="Sort posts">
+    <span class="shelf-ctrl-label">Sort</span>
+    <button type="button" class="shelf-pill" data-sort="newest" aria-pressed="true">Newest</button>
+    <button type="button" class="shelf-pill" data-sort="oldest" aria-pressed="false">Oldest</button>
+    <button type="button" class="shelf-pill" data-sort="alpha" aria-pressed="false">A–Z</button>
+  </div>
+  <div class="shelf-ctrl-group" role="group" aria-label="Filter by section">
+    <span class="shelf-ctrl-label">Section</span>
+    <button type="button" class="shelf-pill" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="shelf-pill" data-filter="essays" aria-pressed="false">Essays</button>
+    <button type="button" class="shelf-pill" data-filter="math" aria-pressed="false">Math</button>
+  </div>
+  <a class="shelf-search-link" href="/search/">Search ↗</a>
+</div>
 <div class="shelf" id="shelf">
 <!-- Blog Studio edits the lists below line by line: keep each section heading bare, the list opening on the line after it, and one item per line. shelf.js lays them out. -->
 <section class="source">
