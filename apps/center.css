@@ -1,12 +1,53 @@
-/* App Center — store-style front end for the same apps.js data.
+/* App Garden — store-style front end for the same apps.js data.
    Themes are token sets on <body data-theme>; everything below is written
-   against the tokens, so a theme is a palette swap and nothing more.
-   "machined" adds a few extras (lit rim, metal type, brushing) at the end. */
+   against the tokens, with dedicated material layers for "eden" and "metal". */
 
 /* ---------------------------------------------------------------- themes */
 
 :root,
+[data-theme="eden"] {
+  color-scheme: light;
+  --bg: #fbf4ea;
+  --bg-2: #f4e8dc;
+  --text: #3a2e45;
+  --strong: #2b2233;
+  --muted: rgba(43, 34, 51, 0.62);
+  --faint: rgba(43, 34, 51, 0.42);
+  --surface: rgba(255, 252, 246, 0.62);
+  --surface-2: rgba(255, 253, 249, 0.88);
+  --line: rgba(48, 33, 60, 0.11);
+
+  --plate: rgba(255, 252, 246, 0.68);
+  --plate-line: rgba(255, 255, 255, 0.78);
+  --plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88),
+                  0 10px 28px -18px rgba(43, 34, 51, 0.22),
+                  0 1px 3px rgba(43, 34, 51, 0.06);
+
+  --pill-bg: linear-gradient(135deg, #2b2233, #3f3154);
+  --pill-fg: #fbf4ea;
+  --pill-shadow: 0 8px 20px -10px rgba(43, 34, 51, 0.55);
+
+  --hero-open-bg: linear-gradient(135deg, #2b2233, #3f3154);
+  --hero-open-fg: #fbf4ea;
+
+  --icon-shadow: 0 6px 16px -6px rgba(43, 34, 51, 0.24);
+  --icon-opacity: 1;
+
+  --tab-bg: rgba(251, 244, 234, 0.72);
+  --tab-line: rgba(48, 33, 60, 0.12);
+
+  --toast-bg: rgba(255, 252, 246, 0.92);
+  --toast-line: rgba(48, 33, 60, 0.14);
+  --toast-ink: #555aad;
+
+  --wordmark: linear-gradient(120deg, #555aad, #d96b4e 55%, #b84a7c 100%);
+  --grain-opacity: 0;
+  --grain-blend: overlay;
+  --aura: none;
+}
+
 [data-theme="paper"] {
+  color-scheme: light;
   --bg: #e8e3d9;
   --bg-2: #d8d2c5;
   --text: #2a2218;
@@ -48,6 +89,7 @@
 }
 
 [data-theme="ash"] {
+  color-scheme: dark;
   --bg: #1a1612;
   --bg-2: #0e0c0a;
   --text: #e8e2d6;
@@ -89,6 +131,7 @@
 }
 
 [data-theme="ink"] {
+  color-scheme: dark;
   --bg: #12131a;
   --bg-2: #05050a;
   --text: #eceef5;
@@ -130,6 +173,7 @@
 }
 
 [data-theme="lantern"] {
+  color-scheme: dark;
   --bg: #221b14;
   --bg-2: #150f0a;
   --text: #e6d9c6;
@@ -169,7 +213,9 @@
           radial-gradient(38% 56% at 32% 72%, rgba(160, 96, 56, 0.16), transparent 70%);
 }
 
+[data-theme="metal"],
 [data-theme="machined"] {
+  color-scheme: dark;
   --bg: #2b2b2f;
   --bg-2: #131315;
   --text: #dfe0e4;
@@ -968,7 +1014,15 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
   width: min(420px, calc(100vw - 40px));
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
 }
-.add-dialog::backdrop { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); }
+.add-dialog:modal {
+  overscroll-behavior: contain;
+}
+.add-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
 .add-form { display: flex; flex-direction: column; gap: 12px; padding: 26px; }
 .add-form h2 { font-weight: 400; font-size: 20px; color: var(--strong); }
 .add-form label {
@@ -1041,13 +1095,74 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
   .hero-grid .hero-name { font-size: clamp(22px, 2.2vw, 28px); }
 }
 
-/* --------------------------------------------------- machined extras only */
+/* -------------------------------------------------------- search bar */
+
+.search-wrap {
+  position: relative;
+  margin-top: 18px;
+}
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 40px 10px 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--strong);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+.search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear:hover { color: var(--strong); }
+
+/* ----------------------------------------------------- eden layers off by default */
+
+.eden-gl,
+.eden-flora,
+.eden-only,
+.wordmark-mark {
+  display: none;
+}
+
+/* --------------------------------------------------- metal extras only */
 
 /* static angle for brushed grain and hero rim — no moving sheen */
-body[data-theme="machined"] { --angle: 120deg; }
+body:is([data-theme="metal"], [data-theme="machined"]) { --angle: 120deg; }
 
 /* brushed grain, following the light */
-body[data-theme="machined"] .page-aura {
+body:is([data-theme="metal"], [data-theme="machined"]) .page-aura {
   position: fixed;
   left: 0;
   top: 0;
@@ -1061,26 +1176,26 @@ body[data-theme="machined"] .page-aura {
 }
 
 /* colour is dropped: category identity carries as tone instead */
-body[data-theme="machined"] .hero,
-body[data-theme="machined"] .tile,
-body[data-theme="machined"] .row-mono,
-body[data-theme="machined"] .detail-mono,
-body[data-theme="machined"] .chip-cat {
+body:is([data-theme="metal"], [data-theme="machined"]) .hero,
+body:is([data-theme="metal"], [data-theme="machined"]) .tile,
+body:is([data-theme="metal"], [data-theme="machined"]) .row-mono,
+body:is([data-theme="metal"], [data-theme="machined"]) .detail-mono,
+body:is([data-theme="metal"], [data-theme="machined"]) .chip-cat {
   --pal-a: hsl(225 5% calc(16% + var(--pal-i, 0) * 3%));
   --pal-b: hsl(225 5% calc(33% + var(--pal-i, 0) * 4%));
 }
 
 /* the polished rim: a lit gradient sitting 3px proud of the card */
-body[data-theme="machined"] .hero {
+body:is([data-theme="metal"], [data-theme="machined"]) .hero {
   border-radius: 36px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
               inset 0 -1px 0 rgba(0, 0, 0, 0.35),
               0 22px 50px -22px rgba(0, 0, 0, 0.9);
 }
-body[data-theme="machined"] .hero-grid .hero { border-radius: 30px; }
-body[data-theme="machined"] .hero-grid .hero-wrap { border-radius: 30px; }
-body[data-theme="machined"] .hero-grid .hero-rim { border-radius: 33px; }
-body[data-theme="machined"] .hero-rim {
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-grid .hero { border-radius: 30px; }
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-grid .hero-wrap { border-radius: 30px; }
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-grid .hero-rim { border-radius: 33px; }
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-rim {
   position: absolute;
   inset: -3px;
   z-index: -1;
@@ -1088,21 +1203,559 @@ body[data-theme="machined"] .hero-rim {
   background: linear-gradient(var(--angle), #08080a, #c9cad2 55%, #6e6f78);
 }
 .hero-rim { display: none; }
-body[data-theme="machined"] .hero-rim { display: block; }
-body[data-theme="machined"] .hero-wrap { position: relative; isolation: isolate; border-radius: 36px; }
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-rim { display: block; }
+body:is([data-theme="metal"], [data-theme="machined"]) .hero-wrap { position: relative; isolation: isolate; border-radius: 36px; }
 
-body[data-theme="machined"] .wordmark em {
+body:is([data-theme="metal"], [data-theme="machined"]) .wordmark em {
   background: none;
   color: var(--strong);
 }
 
-body[data-theme="machined"] .mode-toggle {
+body:is([data-theme="metal"], [data-theme="machined"]) .mode-toggle {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.05));
   border: 0;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-body[data-theme="machined"] .mode-btn.is-active {
+body:is([data-theme="metal"], [data-theme="machined"]) .mode-btn.is-active {
   background: linear-gradient(180deg, #5c5c64, #3a3a40);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.65);
 }
-body[data-theme="machined"] .tabbar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+body:is([data-theme="metal"], [data-theme="machined"]) .tabbar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+
+/* ------------------------------------------- eden — flowerboy x app store */
+
+body[data-theme="eden"] {
+  --display: 'Instrument Serif', Georgia, serif;
+  --ui: 'Manrope', system-ui, sans-serif;
+  font-family: var(--ui);
+  font-weight: 400;
+  background: var(--bg);
+}
+
+body[data-theme="eden"] .eden-only {
+  display: inline-flex;
+}
+
+body[data-theme="eden"] .eden-gl {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url('paper-grain.png'),
+    radial-gradient(ellipse 68% 58% at 72% 24%, rgba(255, 175, 123, 0.58), transparent 62%),
+    radial-gradient(ellipse 64% 64% at 18% 72%, rgba(123, 143, 230, 0.42), transparent 64%),
+    radial-gradient(ellipse 52% 48% at 86% 78%, rgba(255, 179, 193, 0.48), transparent 60%),
+    radial-gradient(ellipse 48% 44% at 46% 52%, rgba(142, 206, 174, 0.26), transparent 62%),
+    var(--bg);
+}
+body[data-theme="eden"] .eden-gl.has-webgl {
+  background: var(--bg);
+}
+
+body[data-theme="eden"] .eden-flora {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+body[data-theme="eden"] .eden-fl {
+  position: absolute;
+  width: var(--size);
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
+  opacity: var(--op, 0.55);
+  will-change: transform;
+}
+body[data-theme="eden"] .eden-fl svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: blur(var(--blur, 6px));
+}
+
+body[data-theme="eden"] .shell {
+  z-index: 2;
+}
+
+/* Editorial wordmark with Flowerboy blossom */
+body[data-theme="eden"] .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  color: var(--strong);
+}
+body[data-theme="eden"] .wordmark-mark {
+  display: inline-block;
+  color: #555aad;
+  font: 21px/1 Georgia, serif;
+  transform: translateY(-1px);
+}
+body[data-theme="eden"] .wordmark em {
+  font-style: italic;
+  font-weight: 400;
+  background: none;
+  color: #555aad;
+}
+
+body[data-theme="eden"] .top {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(48, 33, 60, 0.12);
+}
+
+body[data-theme="eden"] .mode-toggle {
+  background: rgba(255, 252, 246, 0.66);
+  border: 1px solid rgba(48, 33, 60, 0.14);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+body[data-theme="eden"] .mode-btn {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  padding: 6px 14px;
+}
+body[data-theme="eden"] .mode-btn.is-active {
+  background: #2b2233;
+  color: #fbf4ea;
+  box-shadow: 0 4px 12px -4px rgba(43, 34, 51, 0.45);
+}
+
+body[data-theme="eden"] .theme-btn {
+  background: rgba(255, 252, 246, 0.66);
+  border: 1px solid rgba(48, 33, 60, 0.14);
+  color: var(--strong);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+body[data-theme="eden"] .theme-btn:hover {
+  background: rgba(255, 253, 249, 0.92);
+  border-color: rgba(48, 33, 60, 0.26);
+}
+body[data-theme="eden"] .theme-btn:active {
+  transform: scale(0.94);
+}
+
+body[data-theme="eden"] .theme-menu {
+  background: rgba(255, 252, 246, 0.92);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid rgba(48, 33, 60, 0.14);
+  box-shadow: 0 24px 50px -20px rgba(43, 34, 51, 0.28),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body[data-theme="eden"] .theme-opt {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+body[data-theme="eden"] .theme-opt.is-active {
+  background: rgba(43, 34, 51, 0.08);
+}
+
+/* Editorial Apple App Store titles */
+body[data-theme="eden"] .eyebrow {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+body[data-theme="eden"] .view-title {
+  font-family: var(--display);
+  font-size: clamp(42px, 8vw, 62px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+  color: var(--strong);
+  margin-top: 6px;
+}
+body[data-theme="eden"] .view-title em {
+  font-style: italic;
+  color: #555aad;
+}
+
+/* Eden Today editorial story hero cards */
+body[data-theme="eden"] .hero {
+  color: var(--strong);
+  border-radius: 30px;
+  padding: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background:
+    radial-gradient(90% 80% at 100% 0%, var(--eden-tint-a, rgba(255, 175, 123, 0.42)), transparent 65%),
+    radial-gradient(85% 75% at 0% 100%, var(--eden-tint-b, rgba(123, 143, 230, 0.32)), transparent 65%),
+    rgba(255, 252, 246, 0.72);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 22px 46px -24px rgba(43, 34, 51, 0.28),
+    0 2px 8px rgba(43, 34, 51, 0.06);
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1),
+              box-shadow 0.35s cubic-bezier(0.2, 0.75, 0.2, 1),
+              background 0.35s ease;
+}
+body[data-theme="eden"] .hero::after {
+  background: radial-gradient(60% 60% at 92% 12%, rgba(255, 255, 255, 0.55), transparent 65%);
+  mix-blend-mode: soft-light;
+}
+body[data-theme="eden"] .hero:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 30px 60px -24px rgba(43, 34, 51, 0.34),
+    0 4px 12px rgba(43, 34, 51, 0.08);
+}
+
+/* Botanical pastel-vibrant story card palettes per category index */
+body[data-theme="eden"] .hero[style*="--pal-i:0"],
+body[data-theme="eden"] .tile[style*="--pal-i:0"] {
+  --eden-tint-a: rgba(122, 204, 168, 0.42);
+  --eden-tint-b: rgba(255, 214, 158, 0.38);
+}
+body[data-theme="eden"] .hero[style*="--pal-i:1"],
+body[data-theme="eden"] .tile[style*="--pal-i:1"] {
+  --eden-tint-a: rgba(255, 184, 108, 0.44);
+  --eden-tint-b: rgba(255, 168, 196, 0.34);
+}
+body[data-theme="eden"] .hero[style*="--pal-i:2"],
+body[data-theme="eden"] .tile[style*="--pal-i:2"] {
+  --eden-tint-a: rgba(123, 143, 230, 0.44);
+  --eden-tint-b: rgba(164, 214, 240, 0.38);
+}
+body[data-theme="eden"] .hero[style*="--pal-i:3"],
+body[data-theme="eden"] .tile[style*="--pal-i:3"] {
+  --eden-tint-a: rgba(202, 182, 244, 0.48);
+  --eden-tint-b: rgba(255, 175, 123, 0.36);
+}
+body[data-theme="eden"] .hero[style*="--pal-i:4"],
+body[data-theme="eden"] .tile[style*="--pal-i:4"] {
+  --eden-tint-a: rgba(255, 148, 178, 0.44);
+  --eden-tint-b: rgba(255, 194, 144, 0.38);
+}
+body[data-theme="eden"] .hero[style*="--pal-i:5"],
+body[data-theme="eden"] .tile[style*="--pal-i:5"] {
+  --eden-tint-a: rgba(132, 198, 214, 0.44);
+  --eden-tint-b: rgba(182, 168, 236, 0.36);
+}
+
+body[data-theme="eden"] .hero-eyebrow {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(43, 34, 51, 0.62);
+  opacity: 1;
+}
+body[data-theme="eden"] .hero-icon {
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 18px -8px rgba(43, 34, 51, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  filter: none;
+}
+body[data-theme="eden"] .hero-name {
+  font-family: var(--display);
+  font-size: clamp(30px, 5vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  color: var(--strong);
+}
+body[data-theme="eden"] .hero-grid .hero-name {
+  font-size: clamp(26px, 2.8vw, 34px);
+}
+body[data-theme="eden"] .hero-tag {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(43, 34, 51, 0.68);
+  opacity: 1;
+  margin-top: 5px;
+}
+body[data-theme="eden"] .hero-desc {
+  font-family: var(--ui);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(43, 34, 51, 0.8);
+  opacity: 1;
+}
+body[data-theme="eden"] .pill-hero.pill-secondary {
+  background: rgba(255, 252, 246, 0.76);
+  color: var(--strong);
+  border: 1px solid rgba(48, 33, 60, 0.18);
+}
+body[data-theme="eden"] .pill-hero.pill-secondary:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(48, 33, 60, 0.35);
+}
+
+/* Eden App Store rows */
+body[data-theme="eden"] .row {
+  padding: 11px 14px;
+  border-radius: 22px;
+  background: rgba(255, 252, 246, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 10px 26px -18px rgba(43, 34, 51, 0.24),
+    0 1px 3px rgba(43, 34, 51, 0.05);
+  transition: transform 0.24s cubic-bezier(0.2, 0.75, 0.2, 1),
+              background 0.24s ease,
+              box-shadow 0.24s ease;
+}
+body[data-theme="eden"] .row:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 253, 249, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 16px 34px -18px rgba(43, 34, 51, 0.3),
+    0 2px 6px rgba(43, 34, 51, 0.07);
+}
+body[data-theme="eden"] .row-icon {
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 6px 14px -6px rgba(43, 34, 51, 0.2),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  filter: none;
+}
+body[data-theme="eden"] .row-mono {
+  border-radius: 14px;
+  font-family: var(--display);
+  font-size: 27px;
+  font-weight: 400;
+  color: var(--strong);
+  background-image: linear-gradient(135deg, rgba(255, 186, 140, 0.65), rgba(154, 168, 240, 0.65));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+              0 6px 14px -6px rgba(43, 34, 51, 0.18);
+}
+body[data-theme="eden"] .row-name {
+  font-family: var(--ui);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--strong);
+}
+body[data-theme="eden"] .row-tag {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Eden Apple-style pills */
+body[data-theme="eden"] .pill {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+body[data-theme="eden"] .pill:hover:not(.pill-off) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px rgba(43, 34, 51, 0.65);
+}
+body[data-theme="eden"] .pill:active:not(.pill-off) {
+  transform: scale(0.95);
+}
+body[data-theme="eden"] .pill-secondary {
+  background: rgba(255, 252, 246, 0.8);
+  color: var(--strong);
+  border: 1px solid rgba(48, 33, 60, 0.16);
+  box-shadow: none;
+}
+body[data-theme="eden"] .pill-secondary:hover {
+  background: #ffffff;
+  border-color: rgba(48, 33, 60, 0.34);
+  box-shadow: 0 6px 14px -8px rgba(43, 34, 51, 0.2);
+}
+
+/* Eden category tiles */
+body[data-theme="eden"] .tile {
+  color: var(--strong);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background:
+    radial-gradient(85% 85% at 100% 0%, var(--eden-tint-a, rgba(255, 175, 123, 0.44)), transparent 65%),
+    radial-gradient(80% 80% at 0% 100%, var(--eden-tint-b, rgba(123, 143, 230, 0.34)), transparent 65%),
+    rgba(255, 252, 246, 0.72);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 18px 38px -22px rgba(43, 34, 51, 0.24);
+}
+body[data-theme="eden"] .tile::after {
+  background: radial-gradient(60% 60% at 90% 10%, rgba(255, 255, 255, 0.45), transparent 65%);
+  mix-blend-mode: soft-light;
+}
+body[data-theme="eden"] .tile-name {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+body[data-theme="eden"] .tile-count {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  opacity: 1;
+}
+body[data-theme="eden"] .tile-icons img {
+  width: 38px;
+  height: 38px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 10px -4px rgba(43, 34, 51, 0.25);
+  filter: none;
+}
+
+/* Eden detail page */
+body[data-theme="eden"] .detail-icon {
+  padding: 10px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 16px 32px -12px rgba(43, 34, 51, 0.24),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  filter: none;
+}
+body[data-theme="eden"] .detail-mono {
+  font-family: var(--display);
+  color: var(--strong);
+  background-image: linear-gradient(135deg, rgba(255, 186, 140, 0.72), rgba(154, 168, 240, 0.72));
+  box-shadow: 0 16px 32px -14px rgba(43, 34, 51, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body[data-theme="eden"] .detail-name {
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 48px);
+  font-weight: 400;
+  line-height: 1.02;
+}
+body[data-theme="eden"] .detail-tag {
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body[data-theme="eden"] .chip {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  background: rgba(255, 252, 246, 0.78);
+  border: 1px solid rgba(48, 33, 60, 0.14);
+  color: var(--strong);
+}
+body[data-theme="eden"] .chip-cat {
+  background: #2b2233;
+  color: #fbf4ea;
+  border-color: transparent;
+}
+body[data-theme="eden"] .route {
+  background: rgba(255, 252, 246, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(48, 33, 60, 0.12);
+}
+body[data-theme="eden"] .about {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+/* Eden search bar */
+body[data-theme="eden"] .search-input {
+  background: rgba(255, 252, 246, 0.72);
+  border: 1px solid rgba(48, 33, 60, 0.14);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body[data-theme="eden"] .search-input:focus {
+  background: rgba(255, 253, 249, 0.94);
+  border-color: #555aad;
+  box-shadow: 0 0 0 3px rgba(85, 90, 173, 0.16);
+}
+
+/* Eden navigation glass bar */
+body[data-theme="eden"] .tabbar {
+  background: rgba(251, 244, 234, 0.72);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-color: rgba(48, 33, 60, 0.12);
+}
+body[data-theme="eden"] .tab {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--muted);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+body[data-theme="eden"] .tab:hover {
+  color: var(--strong);
+}
+body[data-theme="eden"] .tab.is-active {
+  color: var(--strong);
+}
+@media (min-width: 900px) {
+  body[data-theme="eden"] .tab.is-active {
+    background: rgba(255, 253, 249, 0.86);
+    box-shadow: inset 0 1px 0 #ffffff,
+                0 6px 18px -10px rgba(43, 34, 51, 0.22);
+  }
+}
+
+/* Eden toast & dialog */
+body[data-theme="eden"] .toast {
+  background: rgba(255, 252, 246, 0.92);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  border-color: rgba(48, 33, 60, 0.14);
+  box-shadow: 0 22px 48px -20px rgba(43, 34, 51, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="eden"] .hero,
+  body[data-theme="eden"] .row,
+  body[data-theme="eden"] .pill,
+  body[data-theme="eden"] .theme-btn {
+    transition-duration: 0.01s;
+  }
+}

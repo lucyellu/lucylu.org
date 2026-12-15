@@ -14,11 +14,12 @@
   };
 
   const THEMES = [
-    { id: 'machined', name: 'Machined', swatch: 'linear-gradient(135deg,#63646d,#2b2b2f)' },
-    { id: 'paper',    name: 'Paper',    swatch: 'linear-gradient(135deg,#e8e3d9,#c8bfa8)' },
-    { id: 'ash',      name: 'Warm ash', swatch: 'linear-gradient(135deg,#1a1612,#3a3128)' },
-    { id: 'ink',      name: 'Ink well', swatch: 'linear-gradient(135deg,#12131a,#3a4468)' },
-    { id: 'lantern',  name: 'Lantern',  swatch: 'linear-gradient(135deg,#221b14,#a06838)' }
+    { id: 'eden',     name: 'Eden',     swatch: 'linear-gradient(135deg,#ffaf7b,#7b8fe6 55%,#ffb3c1)', color: '#fbf4ea' },
+    { id: 'metal',    name: 'Metal',    swatch: 'linear-gradient(135deg,#63646d,#2b2b2f)', color: '#131315' },
+    { id: 'paper',    name: 'Paper',    swatch: 'linear-gradient(135deg,#e8e3d9,#c8bfa8)', color: '#e8e3d9' },
+    { id: 'ash',      name: 'Warm ash', swatch: 'linear-gradient(135deg,#1a1612,#3a3128)', color: '#1a1612' },
+    { id: 'ink',      name: 'Ink well', swatch: 'linear-gradient(135deg,#12131a,#3a4468)', color: '#12131a' },
+    { id: 'lantern',  name: 'Lantern',  swatch: 'linear-gradient(135deg,#221b14,#a06838)', color: '#221b14' }
   ];
 
   const TABS = [
@@ -28,7 +29,7 @@
   ];
 
   const MODE_KEY = 'appGarden.mode';
-  const THEME_KEY = 'appGarden.theme';
+  const THEME_KEY = 'appGarden.theme.v2';
   const TAB_KEY = 'appCenter.tab';
   const MODES = ['local', 'public'];
 
@@ -56,12 +57,20 @@
 
   const state = {
     mode: readStored(MODE_KEY, MODES, defaultMode()),
-    theme: readStored(THEME_KEY, THEMES.map(t => t.id), 'machined'),
+    theme: readTheme(),
     tab: readStored(TAB_KEY, TABS.map(t => t.id), 'today'),
     sort: readSort(),
     detail: null,
-    filter: null
+    filter: null,
+    query: ''
   };
+
+  function readTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+    if (saved === 'machined') saved = 'metal';
+    return THEMES.some(t => t.id === saved) ? saved : 'eden';
+  }
 
   let data = null;
   let catById = {};
@@ -360,8 +369,12 @@
       ? '<div class="hero-grid">' + featuredList.map(heroMarkup).join('') + '</div>'
       : (featuredList[0] ? heroMarkup(featuredList[0]) : '');
 
+    const todayLabel = new Intl.DateTimeFormat('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric'
+    }).format(new Date());
+
     let html = '<div class="title-block">' +
-      '<div class="eyebrow">A personal garden · v0</div>' +
+      '<div class="eyebrow">' + escapeHtml(todayLabel) + ' · A personal garden</div>' +
       '<h1 class="view-title">Today</h1></div>' +
       '<div class="section">' + heroBlock + '</div>';
 
@@ -382,17 +395,64 @@
     return html;
   }
 
-  function viewApps() {
-    const reachable = data.apps.filter(isModeLive).length;
-    const where = state.mode === 'public' ? 'on the web' : 'locally';
+  function matchesQuery(app, q) {
+    if (!q) return true;
+    const cat = catById[app.category];
+    const hay = [app.name, app.tagline, app.description, cat && cat.name].filter(Boolean).join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function renderAppsResults() {
+    const q = state.query.trim().toLowerCase();
     const cats = state.filter
       ? data.categories.filter(c => c.id === state.filter)
       : data.categories;
+
+    // Searching or flat sort without category filter: one unified list.
+    if (q || (state.sort !== 'category' && !state.filter)) {
+      const base = state.filter
+        ? appsIn(state.filter)
+        : sortApps(data.apps);
+      const apps = base.filter(a => matchesQuery(a, q));
+      if (!apps.length) {
+        return '<div class="empty">No apps match “' + escapeHtml(state.query.trim()) + '”</div>';
+      }
+      const heading = q
+        ? 'Search results'
+        : sortHeading();
+      return '<div class="section">' +
+        '<div class="section-head"><div class="eyebrow">' + escapeHtml(heading) + '</div>' +
+        '<div class="section-count">' + apps.length + '</div></div>' +
+        '<div class="stack grid-wide">' + apps.map(rowMarkup).join('') + '</div></div>';
+    }
+
+    let html = '';
+    cats.forEach(function (cat) {
+      const apps = appsIn(cat.id);
+      if (!apps.length) return;
+      html += '<div class="section">' +
+        '<div class="section-head"><div class="eyebrow">' + escapeHtml(cat.name) + '</div>' +
+        '<div class="section-count">' + apps.length + '</div></div>' +
+        '<div class="stack grid-wide">' + apps.map(rowMarkup).join('') + '</div></div>';
+    });
+    return html;
+  }
+
+  function viewApps() {
+    const reachable = data.apps.filter(isModeLive).length;
+    const where = state.mode === 'public' ? 'on the web' : 'locally';
 
     let html = '<div class="title-block">' +
       '<h1 class="view-title">Apps</h1>' +
       '<div class="eyebrow" style="margin-top:10px;font-size:10px;">' +
         reachable + ' of ' + data.apps.length + ' open ' + where +
+      '</div>' +
+      '<div class="search-wrap">' +
+        '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<circle cx="11" cy="11" r="7.5"></circle><path d="M20 20l-3.8-3.8"></path>' +
+        '</svg>' +
+        '<input type="search" id="app-search" class="search-input" placeholder="Search ' + data.apps.length + ' apps…" value="' + escapeHtml(state.query) + '" aria-label="Search apps" autocomplete="off">' +
+        (state.query ? '<button type="button" class="search-clear" data-clear-search="1" aria-label="Clear search">×</button>' : '') +
       '</div>';
 
     if (state.filter || state.sort !== 'category') {
@@ -408,27 +468,7 @@
       }
       html += '</div>';
     }
-    html += '</div>';
-
-    // No filter + a real sort: one flat list, ordered across every category.
-    if (state.sort !== 'category' && !state.filter) {
-      const apps = sortApps(data.apps);
-      html += '<div class="section">' +
-        '<div class="section-head"><div class="eyebrow">' + escapeHtml(sortHeading()) + '</div>' +
-        '<div class="section-count">' + apps.length + '</div></div>' +
-        '<div class="stack grid-wide">' + apps.map(rowMarkup).join('') + '</div></div>';
-      return html;
-    }
-
-    cats.forEach(function (cat) {
-      const apps = appsIn(cat.id);
-      if (!apps.length) return;
-      html += '<div class="section">' +
-        '<div class="section-head"><div class="eyebrow">' + escapeHtml(cat.name) + '</div>' +
-        '<div class="section-count">' + apps.length + '</div></div>' +
-        '<div class="stack grid-wide">' + apps.map(rowMarkup).join('') + '</div></div>';
-    });
-
+    html += '</div><div id="apps-results">' + renderAppsResults() + '</div>';
     return html;
   }
 
@@ -568,6 +608,16 @@
     });
   }
 
+  function applyTheme(id) {
+    state.theme = id;
+    writeStored(THEME_KEY, id);
+    document.body.setAttribute('data-theme', id);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const def = THEMES.find(t => t.id === id);
+    if (meta && def && def.color) meta.setAttribute('content', def.color);
+    if (edenEngine) edenEngine.syncTheme();
+  }
+
   function renderThemeMenu() {
     const menu = document.getElementById('theme-menu');
     menu.innerHTML = '';
@@ -579,9 +629,7 @@
       btn.setAttribute('aria-checked', String(state.theme === t.id));
       btn.innerHTML = '<span class="theme-swatch" style="background:' + t.swatch + '"></span>' + escapeHtml(t.name);
       btn.addEventListener('click', function () {
-        state.theme = t.id;
-        writeStored(THEME_KEY, t.id);
-        document.body.setAttribute('data-theme', t.id);
+        applyTheme(t.id);
         closeThemeMenu();
         renderThemeMenu();
       });
@@ -802,6 +850,15 @@
         return;
       }
 
+      const clearSearch = evt.target.closest('[data-clear-search]');
+      if (clearSearch) {
+        state.query = '';
+        renderView();
+        const input = document.getElementById('app-search');
+        if (input) input.focus();
+        return;
+      }
+
       const tile = evt.target.closest('[data-cat]');
       if (tile) {
         state.filter = tile.getAttribute('data-cat');
@@ -851,6 +908,231 @@
     });
 
     document.getElementById('toast-close').addEventListener('click', hideToast);
+
+    document.addEventListener('input', function (evt) {
+      if (evt.target && evt.target.id === 'app-search') {
+        state.query = evt.target.value;
+        const results = document.getElementById('apps-results');
+        if (results) {
+          results.innerHTML = renderAppsResults();
+          if (isLauncherMode()) decorateForLauncher(results);
+        }
+        const wrap = evt.target.closest('.search-wrap');
+        if (wrap) {
+          let clr = wrap.querySelector('.search-clear');
+          if (state.query && !clr) {
+            clr = document.createElement('button');
+            clr.type = 'button';
+            clr.className = 'search-clear';
+            clr.setAttribute('data-clear-search', '1');
+            clr.setAttribute('aria-label', 'Clear search');
+            clr.textContent = '×';
+            wrap.appendChild(clr);
+          } else if (!state.query && clr) {
+            clr.remove();
+          }
+        }
+      }
+    });
+  }
+
+  /* ------------------------------------------------ eden ambient light */
+
+  let edenEngine = null;
+
+  function initEdenEngine() {
+    const cv = document.getElementById('eden-gl');
+    const floraHost = document.getElementById('eden-flora');
+    const motionBtn = document.getElementById('eden-motion-btn');
+    if (!cv || !floraHost) return null;
+
+    const motionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = motionMQ.matches;
+
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+    const SCENE = {
+      bg: rgb('#fbf4ea'),
+      c: ['#7b8fe6', '#ff9a62', '#ffb3c1', '#c7b8f0', '#96d4b2'].flatMap(rgb),
+      p: [[-0.24, -0.06, 0.30], [0.26, 0.22, 0.24], [0.06, -0.28, 0.24], [0.36, -0.14, 0.20], [-0.32, 0.26, 0.22]].flat()
+    };
+
+    let gl = null;
+    try { gl = cv.getContext('webgl', { antialias: false }); } catch (e) { gl = null; }
+    let W = innerWidth, H = innerHeight, dpr = 1;
+    function resize() {
+      W = innerWidth; H = innerHeight;
+      dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1400000 / Math.max(1, W * H)));
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      if (gl) gl.viewport(0, 0, cv.width, cv.height);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const U = {};
+    if (gl) {
+      const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+      const FS = `precision highp float;
+        uniform vec2 R;uniform float T,split;uniform vec3 bg,c[5],b[5],m;
+        vec3 scene(vec2 p){vec3 col=bg;for(int i=0;i<5;i++){float d=length(p-b[i].xy)/b[i].z;col=mix(col,c[i],exp(-d*d*1.35)*.58);}return col;}
+        void main(){
+          vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
+          vec2 dm=p-m.xy;float dl=length(dm);vec2 dir=normalize(dm+1e-5);
+          float s=split*(.35+exp(-dl*dl*5.)*1.2);
+          vec3 col=vec3(scene(p+dir*s).r,scene(p).g,scene(p-dir*s).b);
+          col+=vec3(1.,.9,.75)*exp(-dl*dl*28.)*m.z*.18;
+          float n=fract(sin(dot(gl_FragCoord.xy+floor(T*6.),vec2(12.9898,78.233)))*43758.5453);
+          col+=(n-.5)*.032;
+          gl_FragColor=vec4(col,1.);
+        }`;
+      const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS));
+      gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(pr);
+      if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(pr, 'a');
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        ['R', 'T', 'split', 'bg', 'c[0]', 'b[0]', 'm'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+        cv.classList.add('has-webgl');
+      } else {
+        gl = null;
+      }
+    }
+
+    // Translucent botanical blossoms framing the viewport (Flowerboy signature)
+    function flowerSvg(n, col) {
+      let s = '';
+      const rx = n > 7 ? 15 : 21;
+      for (let i = 0; i < n; i++) {
+        s += '<ellipse cx="0" cy="-46" rx="' + rx + '" ry="48" transform="rotate(' + (i * 360 / n) + ')"/>';
+      }
+      return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="' + col + '" fill-opacity=".46">' + s + '</g><circle r="9" fill="#fff" fill-opacity=".75"/></svg>';
+    }
+    const FLORA_SPEC = [
+      { x: 92, y: 14, size: 'min(34vw, 340px)', col: '#6f86e0', petals: 5, blur: '8px', op: 0.42, base: 14 },
+      { x: 8,  y: 78, size: 'min(30vw, 300px)', col: '#ff9a62', petals: 7, blur: '10px', op: 0.38, base: 42 },
+      { x: 88, y: 84, size: 'min(26vw, 260px)', col: '#ff7a9a', petals: 6, blur: '12px', op: 0.34, base: 25 },
+      { x: 14, y: 18, size: 'min(22vw, 220px)', col: '#72b896', petals: 8, blur: '11px', op: 0.30, base: 60 }
+    ];
+    const flowers = FLORA_SPEC.map(f => {
+      const d = document.createElement('div');
+      d.className = 'eden-fl';
+      d.style.cssText = '--x:' + f.x + '%;--y:' + f.y + '%;--size:' + f.size + ';--blur:' + f.blur + ';--op:' + f.op + ';';
+      d.innerHTML = flowerSvg(f.petals, f.col);
+      floraHost.appendChild(d);
+      return { el: d, svg: d.firstChild, base: f.base };
+    });
+
+    const bl = Array.from({ length: 5 }, (_, i) => ({ x: SCENE.p[i * 3] * (W / H), y: SCENE.p[i * 3 + 1], vx: 0, vy: 0 }));
+    const bArr = new Float32Array(15);
+    const ptr = { x: 0, y: 0, sx: 0, sy: 0, on: 0, g: 0, speed: 0 };
+
+    window.addEventListener('pointermove', function (e) {
+      if (!e.isPrimary || state.theme !== 'eden') return;
+      const gx = (e.clientX - W / 2) / H;
+      const gy = -(e.clientY - H / 2) / H;
+      ptr.speed = Math.hypot(gx - ptr.x, gy - ptr.y);
+      ptr.x = gx; ptr.y = gy; ptr.on = 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { ptr.on = 0; });
+
+    let raf = 0;
+    let tNow = 0;
+    let lastStamp = 0;
+
+    function drawFrame(t) {
+      const asp = W / Math.max(1, H);
+      ptr.sx += (ptr.x - ptr.sx) * 0.1;
+      ptr.sy += (ptr.y - ptr.sy) * 0.1;
+      ptr.g += (ptr.on - ptr.g) * 0.05;
+      ptr.speed *= 0.9;
+
+      bl.forEach((o, k) => {
+        const hx = SCENE.p[k * 3] * asp + Math.sin(t * 0.24 + k * 1.7) * 0.05;
+        const hy = SCENE.p[k * 3 + 1] + Math.cos(t * 0.21 + k * 2.1) * 0.04;
+        if (ptr.on && !paused) {
+          const dx = ptr.x - o.x, dy = ptr.y - o.y, d = Math.hypot(dx, dy);
+          if (d < 0.55) { o.vx += dx * 0.0005; o.vy += dy * 0.0005; }
+        }
+        o.vx = (o.vx + (hx - o.x) * 0.015) * 0.88;
+        o.vy = (o.vy + (hy - o.y) * 0.015) * 0.88;
+        o.x += o.vx; o.y += o.vy;
+        bArr[k * 3] = o.x;
+        bArr[k * 3 + 1] = o.y;
+        bArr[k * 3 + 2] = SCENE.p[k * 3 + 2] * (1 + 0.05 * Math.sin(t * 0.65 + k));
+      });
+
+      if (gl) {
+        gl.uniform2f(U.R, cv.width, cv.height);
+        gl.uniform1f(U.T, t);
+        gl.uniform1f(U.split, 0.005 + (paused ? 0 : ptr.speed * 0.08));
+        gl.uniform3fv(U.bg, SCENE.bg);
+        gl.uniform3fv(U['c[0]'], SCENE.c);
+        gl.uniform3fv(U['b[0]'], bArr);
+        gl.uniform3f(U.m, ptr.sx, ptr.sy, paused ? 0 : ptr.g);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      flowers.forEach((f, idx) => {
+        const angle = f.base + t * (idx % 2 === 0 ? 1.4 : -1.1);
+        const sway = Math.sin(t * 0.4 + idx) * 6;
+        f.svg.style.transform = 'translateY(' + sway.toFixed(1) + 'px) rotate(' + angle.toFixed(2) + 'deg)';
+      });
+    }
+
+    function loop(now) {
+      if (state.theme !== 'eden' || paused) { raf = 0; return; }
+      if (!lastStamp) lastStamp = now;
+      tNow += Math.min(0.05, (now - lastStamp) / 1000);
+      lastStamp = now;
+      drawFrame(tNow);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function updateMotionBtn() {
+      if (!motionBtn) return;
+      const pauseIcon = motionBtn.querySelector('.icon-pause');
+      const playIcon = motionBtn.querySelector('.icon-play');
+      if (pauseIcon) pauseIcon.hidden = paused;
+      if (playIcon) playIcon.hidden = !paused;
+      const label = paused ? 'Play ambient light' : 'Pause ambient light';
+      motionBtn.setAttribute('aria-label', label);
+      motionBtn.title = label;
+    }
+
+    function syncTheme() {
+      if (state.theme === 'eden') {
+        resize();
+        drawFrame(tNow);
+        if (!paused && !raf) {
+          lastStamp = 0;
+          raf = requestAnimationFrame(loop);
+        }
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      updateMotionBtn();
+    }
+
+    if (motionBtn) {
+      motionBtn.addEventListener('click', function () {
+        paused = !paused;
+        syncTheme();
+      });
+    }
+    motionMQ.addEventListener('change', function () {
+      paused = motionMQ.matches;
+      syncTheme();
+    });
+
+    syncTheme();
+    return { syncTheme };
   }
 
   /* ------------------------------------------------------------------ init */
@@ -864,7 +1146,8 @@
     catById = Object.fromEntries(data.categories.map(c => [c.id, c]));
     catIndex = Object.fromEntries(data.categories.map((c, i) => [c.id, i]));
 
-    document.body.setAttribute('data-theme', state.theme);
+    edenEngine = initEdenEngine();
+    applyTheme(state.theme);
     renderModeToggle();
     renderThemeMenu();
     renderSortMenu();
