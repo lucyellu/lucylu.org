@@ -45,8 +45,8 @@ button { color: inherit; font: inherit; }
 #gl.has-webgl { background: var(--bg); }
 body.drag #gl, body.drag { cursor: grabbing; }
 .topbar {
-  position: absolute;
-  z-index: 5;
+  position: fixed;
+  z-index: 10;
   inset: env(safe-area-inset-top, 0px) var(--gutter) auto;
   min-height: 72px;
   display: flex;
@@ -54,8 +54,10 @@ body.drag #gl, body.drag { cursor: grabbing; }
   align-items: center;
   gap: 12px;
   border-bottom: 0;
-  color: #2b2233;
+  color: var(--ink);
+  pointer-events: none;
 }
+.topbar > * { pointer-events: auto; }
 .topbar a, .footer a { text-decoration: none; }
 .topbar nav {
   display: flex;
