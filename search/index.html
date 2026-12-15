@@ -4,64 +4,278 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search - Lucy Lu</title>
-<meta name="description" content="Search lucylu.org: apps, games, the blog and the CV.">
+<meta name="description" content="Search lucylu.org: research, apps, games, and essays.">
 <link rel="canonical" href="https://lucylu.org/search/">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" href="/apps/favicon.svg?v=washi2" type="image/svg+xml">
+<link rel="icon" href="/apps/app-garden.ico?v=washi2" sizes="any">
+<link rel="apple-touch-icon" href="/apps/apple-touch-icon.png?v=washi2">
+<link rel="stylesheet" href="/eden-glass.css">
+<script src="/eden-ambient.js" defer></script>
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 38em; margin: 0 auto; padding: 2em 1em 4em; font: 18px/1.5 Georgia, "Times New Roman", serif; }
-  h1 { font-size: 1.6em; margin: .2em 0 .5em; }
-  input { width: 100%; box-sizing: border-box; font: inherit; padding: .5em .7em; border: 1px solid #8888; border-radius: 6px; background: transparent; color: inherit; }
-  ol { list-style: none; padding: 0; margin: 1.2em 0 0; }
-  li { margin: 0 0 1.1em; }
-  li a.t { font-size: 1.05em; }
-  li p { margin: .15em 0 0; }
-  mark { background: #f2d98c80; color: inherit; border-radius: 2px; }
-  .note { font-size: .9em; opacity: .75; }
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--eden-paper);
+    color: var(--eden-ink);
+    font: 16px/1.62 var(--eden-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    position: relative;
+    z-index: 2;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 32px clamp(16px, 4vw, 28px) 90px;
+  }
+  a { color: var(--eden-accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  h1 {
+    font: 400 clamp(44px, 8vw, 62px)/0.98 var(--eden-display);
+    letter-spacing: -.02em;
+    margin: 0 0 10px;
+    color: var(--eden-ink);
+  }
+  .sub {
+    font-style: italic;
+    font-family: var(--eden-display);
+    font-size: 22px;
+    color: var(--eden-ink-muted);
+    margin: 0 0 24px;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--eden-glass-bg);
+    backdrop-filter: blur(24px) saturate(1.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.9);
+    box-shadow: var(--eden-glass-shadow);
+    padding: 4px 10px 4px 18px;
+    transition: background .2s ease, box-shadow .2s ease;
+  }
+  .search-box:focus-within {
+    background: var(--eden-glass-bg-hover);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.7),
+      0 0 0 2px rgba(85,90,173,.28),
+      0 18px 36px -22px rgba(43,34,51,.22);
+  }
+  .search-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke: var(--eden-ink-muted);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-right: 10px;
+  }
+  input[type="search"] {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--eden-ink);
+    font: 500 17px/1.5 var(--eden-ui);
+    padding: 10px 6px;
+    outline: none;
+  }
+  input[type="search"]::placeholder { color: var(--eden-ink-muted); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 8px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    font: 600 12.5px/1.4 var(--eden-ui);
+    color: var(--eden-ink);
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--eden-glass-bg);
+    box-shadow: var(--eden-glass-shadow);
+    cursor: pointer;
+    transition: background .18s ease, transform .15s ease;
+  }
+  .chip:hover { background: var(--eden-glass-bg-hover); transform: translateY(-1px); }
+
+  .status {
+    font: 600 12px/1.5 var(--eden-ui);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--eden-ink-muted);
+    margin: 22px 0 14px;
+  }
+
+  ol#results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hit {
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: var(--eden-glass-bg);
+    backdrop-filter: blur(24px) saturate(1.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.9);
+    box-shadow: var(--eden-glass-shadow);
+    transition: transform .2s cubic-bezier(.2,.75,.2,1), background .2s ease;
+  }
+  .hit:hover { transform: translateY(-2px); background: var(--eden-glass-bg-hover); }
+  .hit-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hit a.t {
+    font: 400 25px/1.15 var(--eden-display);
+    text-decoration: none;
+    color: var(--eden-ink);
+  }
+  .hit a.t:hover { color: var(--eden-accent); }
+  .hit-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/1.4 var(--eden-ui);
+    color: var(--eden-ink-muted);
+  }
+  .hit-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.35);
+    color: var(--eden-ink);
+    font-size: 11px;
+  }
+  .hit-go {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--eden-ink);
+    color: var(--eden-paper);
+    text-decoration: none;
+    font-size: 11px;
+  }
+  .hit-go:hover { opacity: .86; }
+  .hit p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.58;
+    color: var(--eden-ink-muted);
+  }
+  mark {
+    background: rgba(255, 198, 120, 0.45);
+    color: var(--eden-ink);
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 16px;
+    font: 600 13px/1.6 var(--eden-ui);
+    color: var(--eden-ink-muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  footer a { color: var(--eden-ink-muted); text-decoration: none; }
+  footer a:hover { color: var(--eden-ink); }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<p class="note"><a href="/">&larr; lucylu.org</a></p>
+<main>
+<nav class="eden-nav" aria-label="Main navigation">
+  <a class="eden-wordmark" href="/"><span aria-hidden="true">✿</span>Lucy Lu</a>
+  <div class="eden-nav-links">
+    <a href="/">Home</a>
+    <a href="/research/">Research</a>
+    <a href="/blog/">Blog</a>
+    <a href="/apps/">Apps</a>
+    <a href="/research/#contact">Contact</a>
+  </div>
+</nav>
+
 <h1>Search</h1>
-<form role="search" onsubmit="return false"><input id="q" type="search" name="q" placeholder="Try “arc agi3”, “primes” or “genome”" autocomplete="off" autofocus aria-label="Search lucylu.org"></form>
-<p class="note" id="status" aria-live="polite">Loading…</p>
+<p class="sub">Apps, research studies, and essays across lucylu.org</p>
+
+<form class="search-box" role="search" onsubmit="return false">
+  <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  <input id="q" type="search" name="q" placeholder="Try “qualm”, “arc agi3”, “primes” or “genome”" autocomplete="off" autofocus aria-label="Search lucylu.org">
+</form>
+
+<div class="chips" aria-label="Suggested searches">
+  <button class="chip" type="button" data-q="qualm">Qualm</button>
+  <button class="chip" type="button" data-q="arc agi3">ARC-AGI-3</button>
+  <button class="chip" type="button" data-q="heatloop">Heatloop</button>
+  <button class="chip" type="button" data-q="genome">Genome</button>
+  <button class="chip" type="button" data-q="primes">Primes</button>
+  <button class="chip" type="button" data-q="weather">Weather</button>
+</div>
+
+<p class="status" id="status" aria-live="polite">Loading…</p>
 <ol id="results"></ol>
+
+<footer>
+  <a href="/">lucylu.org</a> ·
+  <a href="/research/">Research</a> ·
+  <a href="/apps/">Apps</a> ·
+  <a href="/blog/">Blog</a>
+</footer>
+</main>
 
 <script src="/apps/catalog.js"></script>
 <script>
-// Searches the apps in /apps/catalog.js plus every page listed in /sitemap.xml, so new apps and posts show up without extra work.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-// lowercase, punctuation to spaces; the squashed form lets "arc agi3" match "ARC-AGI-3"
-const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const squash = s => norm(s).replace(/ /g, '');
+const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const KIND = { app: 'App', game: 'Game', toy: 'Toy', archive: 'Archive' };
 
 const docs = (window.CATALOG?.apps || []).filter(a => !a.hidden).map(a => ({
   title: a.name, sub: a.subtitle, text: [a.body, a.made, a.note, a.id].join(' '), year: a.year,
   url: '/apps/#' + a.id, label: KIND[a.kind] || 'App',
-  go: a.access === 'play' ? { href: '/apps/' + a.url, text: 'Play' } : a.access === 'open' ? { href: a.url, text: 'Open ↗' } : null,
+  go: a.access === 'play' ? { href: '/apps/' + a.url, text: 'Play ↗' } : a.access === 'open' ? { href: a.url, text: 'Open ↗' } : null,
 }));
 
 async function loadPages() {
-  const sm = await fetch('/sitemap.xml').then(r => r.text());
-  const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname).filter(p => p !== '/apps/' && p !== '/search/');
+  const sm = await fetch('/sitemap.xml').then(r => r.ok ? r.text() : '');
+  const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(m => new URL(m[1]).pathname)
+    .filter(p => p !== '/apps/' && p !== '/search/' && !p.startsWith('/cv'));
   const pages = await Promise.all(urls.map(p => fetch(p).then(r => r.ok ? r.text() : '').catch(() => '').then(html => {
     if (!html) return null;
     const d = new DOMParser().parseFromString(html, 'text/html');
-    d.querySelectorAll('script, style, noscript').forEach(n => n.remove());
+    d.querySelectorAll('script, style, noscript, nav, footer, button, [aria-hidden="true"], .theme-switcher, .topbar, .eden-nav').forEach(n => n.remove());
     const desc = d.querySelector('meta[name="description"]')?.content || '';
-    const title = (d.title || p).replace(/ - Lucy Lu$/, '');
-    return { title, sub: desc, text: d.body?.textContent.replace(/\s+/g, ' ') || '', url: p,
-      label: p.startsWith('/blog/') ? 'Blog' : 'Page' };
+    const title = (d.title || p).replace(/\s*[-—]\s*Lucy Lu.*$/, '');
+    const root = d.querySelector('main, article') || d.body;
+    const chunks = [];
+    if (root) {
+      const tw = d.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = tw.nextNode())) {
+        const t = node.nodeValue.replace(/\s+/g, ' ').trim();
+        if (t) chunks.push(t);
+      }
+    }
+    return {
+      title, sub: desc, text: chunks.join(' '), url: p,
+      label: p.startsWith('/blog/') ? 'Blog' : 'Page'
+    };
   })));
   docs.push(...pages.filter(Boolean));
 }
 
-// edit distance with swapped neighbours counted as one typo ("rpelay" → "replay"); gives up once it passes max
 function typos(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let pp = null, p = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -78,7 +292,6 @@ function typos(a, b, max) {
   }
   return p[b.length];
 }
-// short words have to be spelled right; longer ones may have one typo, or two from 7 letters up
 const allowed = t => t.length < 4 || /^\d+$/.test(t) ? 0 : t.length < 7 ? 1 : 2;
 function fields(doc) {
   return doc.f ||= [[doc.title, 10], [doc.sub, 4], [doc.text, 1]].map(([s, w]) => {
@@ -86,7 +299,6 @@ function fields(doc) {
     return { n, sq: n.replace(/ /g, ''), w, words: [...new Set(n.split(' '))].filter(x => x.length > 2) };
   });
 }
-// returns the score (0 = no match) and the words in the doc that matched with a typo, for highlighting
 function score(doc, terms) {
   let total = 0;
   const near = [];
@@ -99,23 +311,25 @@ function score(doc, terms) {
     if (!best && max) {
       for (const f of fields(doc)) {
         for (const w of f.words) {
-          // also try just the start of a longer word, so "repla" and "replya" both find "replay"
           const d = Math.min(typos(t, w, max), w.length > t.length ? typos(t, w.slice(0, t.length), max) : max + 1);
           if (d <= max && f.w / (d + 1) > best) { best = f.w / (d + 1); near.push(w); }
         }
       }
     }
-    if (!best) return { s: 0 };   // every word has to match somewhere
+    if (!best) return { s: 0 };
     total += best;
   }
   return { s: total, near };
 }
-// a short excerpt around the first match, with the query words highlighted
 function snippet(doc, terms) {
-  const src = doc.sub && terms.some(t => norm(doc.sub).includes(t)) ? doc.sub : (doc.text || doc.sub);
+  const src = doc.sub && terms.some(t => norm(doc.sub).includes(t)) ? doc.sub : (doc.text || doc.sub || '');
   const low = src.toLowerCase();
   let at = -1;
-  for (const t of terms) { const i = low.search(new RegExp('\\b' + t)); if (i >= 0 && (at < 0 || i < at)) at = i; }
+  for (const t of terms) {
+    const safe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const i = low.search(new RegExp('\\b' + safe));
+    if (i >= 0 && (at < 0 || i < at)) at = i;
+  }
   let s = src;
   if (at > 90) s = '…' + src.slice(src.lastIndexOf(' ', at - 60) + 1);
   if (s.length > 220) s = s.slice(0, s.lastIndexOf(' ', 220)) + '…';
@@ -132,13 +346,32 @@ let ready = false;
 function run() {
   const raw = q.value.trim(), terms = norm(raw).split(' ').filter(Boolean);
   if (history.replaceState) history.replaceState(null, '', raw ? '?q=' + encodeURIComponent(raw) : location.pathname);
-  if (!terms.length) { out.innerHTML = ''; status.textContent = ready ? `${docs.length} apps and pages to search.` : 'Loading…'; return; }
+  if (!terms.length) {
+    out.innerHTML = '';
+    status.textContent = ready ? `${docs.length} apps, studies, and posts indexed` : 'Indexing site…';
+    return;
+  }
   const hits = docs.map(d => ({ d, ...score(d, terms) })).filter(h => h.s).sort((a, b) => b.s - a.s);
-  status.textContent = hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}` : `Nothing found for “${raw}”.`;
-  out.innerHTML = hits.map(({ d, near }) => { const w = [...terms, ...near]; return `<li><a class="t" href="${esc(d.url)}">${mark(d.title, w)}</a>
-    <span class="note">${esc(d.label)}${d.year ? ' · ' + d.year : ''}${d.go ? ` · <a href="${esc(d.go.href)}"${d.go.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(d.go.text)}</a>` : ''}</span>
-    <p>${snippet(d, w)}</p></li>`; }).join('');
+  status.textContent = hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}` : `Nothing found for “${raw}”`;
+  out.innerHTML = hits.map(({ d, near }) => {
+    const w = [...terms, ...near];
+    return `<li class="hit">
+      <div class="hit-top">
+        <a class="t" href="${esc(d.url)}" target="_blank" rel="noopener">${mark(d.title, w)}</a>
+        <span class="hit-meta">
+          <span class="hit-badge">${esc(d.label)}${d.year ? ' · ' + d.year : ''}</span>
+          ${d.go ? `<a class="hit-go" href="${esc(d.go.href)}" target="_blank" rel="noopener">${esc(d.go.text)}</a>` : ''}
+        </span>
+      </div>
+      <p>${snippet(d, w)}</p>
+    </li>`;
+  }).join('');
 }
+
+document.querySelectorAll('.chip[data-q]').forEach(btn => {
+  btn.addEventListener('click', () => { q.value = btn.dataset.q; q.focus(); run(); });
+});
+
 q.value = new URLSearchParams(location.search).get('q') || '';
 q.addEventListener('input', run);
 run();
