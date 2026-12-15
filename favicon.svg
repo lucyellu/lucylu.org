@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#cd3222"/>
-  <path d="M8.50 41.00 C10.17 40.17 15.50 39.75 18.50 36.00 C21.50 32.25 25.67 22.75 26.50 18.50 C27.33 14.25 25.12 11.28 23.50 10.50 C21.88 9.72 18.25 10.38 16.80 13.80 C15.35 17.22 14.52 25.38 14.80 31.00 C15.08 36.62 16.38 44.17 18.50 47.50 C20.62 50.83 24.00 52.25 27.50 51.00 C31.00 49.75 36.22 44.42 39.50 40.00 C42.78 35.58 46.37 28.50 47.20 24.50 C48.03 20.50 46.07 17.00 44.50 16.00 C42.93 15.00 39.25 15.50 37.80 18.50 C36.35 21.50 35.57 29.05 35.80 34.00 C36.03 38.95 37.17 45.53 39.20 48.20 C41.23 50.87 45.20 51.53 48.00 50.00 C50.80 48.47 54.67 40.83 56.00 39.00" fill="none" stroke="#eac6c0" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <clipPath id="sq">
+      <rect width="64" height="64" rx="15"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="64" height="64" fill="#fbf4ea"/>
+    <g transform="translate(32 32)" style="isolation:isolate">
+      <!-- 6 translucent torn washi-tape strips (periwinkle, peach, lavender) with multiply overlap -->
+      <path d="M-7.2,-24.5 L-4.5,-26 L-1.2,-24.6 L2.4,-26.1 L5.4,-24.4 L7.4,-25.5 L7.8,0 L6.8,24.8 L3.8,26 L0.4,24.5 L-3.1,26.1 L-6.2,24.6 L-7.6,25.4 L-7.8,0 Z"
+            fill="#6f86e0" fill-opacity="0.72" style="mix-blend-mode:multiply" transform="rotate(8)"/>
+      <path d="M-7.2,-24.5 L-4.2,-25.9 L-0.8,-24.4 L2.8,-26 L5.6,-24.5 L7.4,-25.4 L7.8,0 L6.9,24.7 L3.6,26 L0.2,24.6 L-3.4,26 L-6.1,24.5 L-7.6,25.5 L-7.8,0 Z"
+            fill="#ff9a62" fill-opacity="0.72" style="mix-blend-mode:multiply" transform="rotate(68)"/>
+      <path d="M-7.2,-24.5 L-4.4,-26 L-1.0,-24.5 L2.2,-25.9 L5.5,-24.5 L7.4,-25.6 L7.8,0 L6.8,24.9 L3.7,25.9 L0.3,24.5 L-3.2,26 L-6.0,24.6 L-7.6,25.4 L-7.8,0 Z"
+            fill="#c7a8f0" fill-opacity="0.74" style="mix-blend-mode:multiply" transform="rotate(128)"/>
+    </g>
+    <circle cx="32" cy="32" r="4.8" fill="#fffcf6" fill-opacity="0.94"/>
+  </g>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#2b2233" stroke-opacity="0.12" stroke-width="1.5"/>
 </svg>
