@@ -4,7 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>App Garden</title>
-<link rel="icon" type="image/x-icon" href="app-garden.ico">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="app-garden.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fbf4ea">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,12 +41,20 @@
     </g>
   </svg>
   <div class="page-aura"></div>
+  <nav id="eden-scenes" class="eden-scenes eden-only" aria-label="Light scenes"></nav>
+  <div id="eden-hint" class="eden-hint eden-only" aria-hidden="true">Scroll to drift · drag to hold the light · click to turn it</div>
 
   <main class="shell">
     <header class="top">
       <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">✿</span>App <em>Garden</em></div>
       <div class="top-controls">
         <div id="mode-toggle" class="mode-toggle"></div>
+        <button type="button" id="eden-turn-btn" class="theme-btn eden-only" aria-label="Turn the light" title="Turn the light">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
+          </svg>
+        </button>
         <button type="button" id="eden-motion-btn" class="theme-btn eden-only" aria-label="Pause ambient light" title="Pause ambient light">
           <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M9 6v12"></path><path d="M15 6v12"></path>

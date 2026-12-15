@@ -41,8 +41,8 @@
   --toast-ink: #555aad;
 
   --wordmark: linear-gradient(120deg, #555aad, #d96b4e 55%, #b84a7c 100%);
-  --grain-opacity: 0;
-  --grain-blend: overlay;
+  --grain-opacity: 0.72;
+  --grain-blend: normal;
   --aura: none;
 }
 
@@ -255,6 +255,7 @@
 /* ------------------------------------------------------------------ base */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 
 body {
@@ -1174,9 +1175,93 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
 .eden-gl,
 .eden-flora,
 .eden-bf,
+.eden-scenes,
+.eden-hint,
 .eden-only,
+.hero-charm,
 .wordmark-mark {
   display: none;
+}
+
+/* ----------------------------------------------------- colour playground */
+
+.play-wrap {
+  margin-top: 10px;
+}
+.play-copy {
+  margin-top: 12px;
+  max-width: 44rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.play-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 14px;
+}
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--strong);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+.play-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+.play-btn:active {
+  transform: scale(0.95);
+}
+.play-btn:focus-visible {
+  outline: 2px solid var(--strong);
+  outline-offset: 3px;
+}
+.play-btn[aria-pressed="true"] {
+  background: var(--strong);
+  color: var(--bg);
+  border-color: transparent;
+}
+.play-btn.play-gv {
+  min-width: 9.5em;
+}
+.play-canvas {
+  display: block;
+  width: 100%;
+  height: 62svh;
+  min-height: 360px;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+  position: relative;
+  z-index: 2;
+}
+.play-canvas:focus-visible {
+  outline: 2px solid var(--strong);
+  outline-offset: 4px;
+}
+.play-keys {
+  margin-top: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
 }
 
 /* --------------------------------------------------- metal extras only */
@@ -1253,13 +1338,24 @@ body[data-theme="eden"] {
   --eden-ink: #2b2233;
   --eden-ink-muted: rgba(43, 34, 51, 0.64);
   --eden-ink-line: rgba(48, 33, 60, 0.14);
+  --eden-accent: #555aad;
   position: relative;
+  height: auto;
+  min-height: 100%;
   font-family: var(--ui);
   font-weight: 400;
   background: var(--bg);
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
 }
-body[data-theme="eden"].eden-drag {
-  cursor: grabbing;
+body[data-theme="eden"]::after {
+  background-image: url('paper-grain.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+body[data-theme="eden"].eden-drag,
+body[data-theme="eden"].eden-drag * {
+  cursor: grabbing !important;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1299,8 +1395,9 @@ body[data-theme="eden"] .eden-flora {
 body[data-theme="eden"] .eden-fl {
   position: absolute;
   width: var(--size);
-  left: var(--x);
-  top: var(--y);
+  --inset: calc(var(--size) * var(--radius, 0.52) + min(3vw, 5svh));
+  left: clamp(var(--inset), var(--x), 100% - var(--inset));
+  top: clamp(var(--inset), var(--y), 100% - var(--inset));
   transform: translate(-50%, -50%);
   pointer-events: none;
   will-change: transform;
@@ -1322,13 +1419,86 @@ body[data-theme="eden"] .eden-bf {
   position: fixed;
   left: 0;
   top: 0;
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   z-index: 4;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.92;
   transform: translate(-200px, -200px);
   will-change: transform;
+}
+
+body[data-theme="eden"] .eden-scenes {
+  display: grid;
+  position: fixed;
+  right: max(0.65rem, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  gap: 2px;
+}
+body[data-theme="eden"] .eden-scenes button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--eden-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease;
+}
+body[data-theme="eden"] .eden-scenes button::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+body[data-theme="eden"] .eden-scenes button:hover::after,
+body[data-theme="eden"] .eden-scenes button.on::after {
+  background: currentColor;
+  transform: scale(1.3);
+}
+body[data-theme="eden"] .eden-scenes button:active {
+  transform: scale(0.92);
+}
+body[data-theme="eden"] .eden-scenes button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+body[data-theme="eden"] .eden-hint {
+  display: block;
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  text-align: center;
+  font-family: var(--ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--eden-ink);
+  opacity: 0.72;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  body[data-theme="eden"] .eden-hint {
+    left: 256px;
+    bottom: 1.35rem;
+  }
+}
+@media (max-width: 650px) {
+  body[data-theme="eden"] .eden-scenes {
+    right: 2px;
+  }
 }
 
 body[data-theme="eden"] .shell {
@@ -1349,7 +1519,7 @@ body[data-theme="eden"] .wordmark {
 }
 body[data-theme="eden"] .wordmark-mark {
   display: inline-block;
-  color: #555aad;
+  color: var(--eden-accent);
   font: 21px/1 Georgia, serif;
   transform: translateY(-1px);
 }
@@ -1357,7 +1527,7 @@ body[data-theme="eden"] .wordmark em {
   font-style: italic;
   font-weight: 400;
   background: none;
-  color: #555aad;
+  color: var(--eden-accent);
 }
 
 body[data-theme="eden"] .top {
@@ -1456,7 +1626,7 @@ body[data-theme="eden"] .about {
 }
 body[data-theme="eden"] .view-title em {
   font-style: italic;
-  color: #555aad;
+  color: var(--eden-accent);
 }
 
 /* Eden Today editorial story hero cards */
@@ -1482,6 +1652,28 @@ body[data-theme="eden"] .hero {
 body[data-theme="eden"] .hero::after {
   background: radial-gradient(60% 60% at 92% 12%, rgba(255, 255, 255, 0.55), transparent 65%);
   mix-blend-mode: soft-light;
+}
+body[data-theme="eden"] .hero-charm {
+  display: block;
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 54px;
+  height: 54px;
+  pointer-events: none;
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+}
+body[data-theme="eden"] .hero:hover .hero-charm {
+  transform: rotate(18deg) scale(1.08);
+  opacity: 0.9;
+}
+body[data-theme="eden"] .hero-charm svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
 body[data-theme="eden"] .hero:hover {
   transform: translateY(-4px);
@@ -1815,6 +2007,44 @@ body[data-theme="eden"] .tab.is-active {
   }
 }
 
+/* Eden playground overrides */
+body[data-theme="eden"] .play-copy {
+  font-family: var(--ui);
+  font-size: 1rem;
+  color: var(--eden-ink-muted);
+}
+body[data-theme="eden"] .play-btn {
+  font-family: var(--ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--eden-ink);
+  border: 1.5px solid var(--eden-ink);
+  background: color-mix(in srgb, var(--eden-bg, #fbf4ea) 42%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+body[data-theme="eden"] .play-btn:hover {
+  background: var(--eden-ink);
+  color: var(--eden-bg, #fbf4ea);
+  border-color: var(--eden-ink);
+}
+body[data-theme="eden"] .play-btn[aria-pressed="true"] {
+  background: var(--eden-ink);
+  color: var(--eden-bg, #fbf4ea);
+  border-color: var(--eden-ink);
+}
+body[data-theme="eden"] .play-canvas {
+  border: 1.5px solid color-mix(in srgb, var(--eden-ink) 38%, transparent);
+  background: color-mix(in srgb, var(--eden-bg, #fbf4ea) 26%, transparent);
+}
+body[data-theme="eden"] .play-keys {
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  color: var(--eden-ink-muted);
+}
+
 /* Eden toast & dialog */
 body[data-theme="eden"] .toast {
   background: rgba(255, 252, 246, 0.92);
@@ -1825,11 +2055,14 @@ body[data-theme="eden"] .toast {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-theme="eden"] .eden-bf { display: none; }
-  body[data-theme="eden"] .hero,
-  body[data-theme="eden"] .row,
-  body[data-theme="eden"] .pill,
-  body[data-theme="eden"] .theme-btn {
-    transition-duration: 0.01s;
+  body[data-theme="eden"] .eden-bf,
+  body[data-theme="eden"] .eden-hint { display: none; }
+  body[data-theme="eden"] .hero:hover,
+  body[data-theme="eden"] .row:hover,
+  body[data-theme="eden"] .pill:hover:not(.pill-off),
+  body[data-theme="eden"] .pill:active:not(.pill-off),
+  body[data-theme="eden"] .theme-btn:active,
+  body[data-theme="eden"] .play-btn:active {
+    transform: none;
   }
 }
