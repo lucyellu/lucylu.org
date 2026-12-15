@@ -14,12 +14,10 @@
   };
 
   const THEMES = [
-    { id: 'eden',     name: 'Eden',     swatch: 'linear-gradient(135deg,#ffaf7b,#7b8fe6 55%,#ffb3c1)', color: '#fbf4ea' },
-    { id: 'metal',    name: 'Metal',    swatch: 'linear-gradient(135deg,#63646d,#2b2b2f)', color: '#131315' },
-    { id: 'paper',    name: 'Paper',    swatch: 'linear-gradient(135deg,#e8e3d9,#c8bfa8)', color: '#e8e3d9' },
-    { id: 'ash',      name: 'Warm ash', swatch: 'linear-gradient(135deg,#1a1612,#3a3128)', color: '#1a1612' },
-    { id: 'ink',      name: 'Ink well', swatch: 'linear-gradient(135deg,#12131a,#3a4468)', color: '#12131a' },
-    { id: 'lantern',  name: 'Lantern',  swatch: 'linear-gradient(135deg,#221b14,#a06838)', color: '#221b14' }
+    { id: 'eden',     name: 'Eden',     scheme: 'light', swatch: 'linear-gradient(135deg,#ffaf7b,#7b8fe6 55%,#ffb3c1)', color: '#fbf4ea' },
+    { id: 'metal',    name: 'Metal',    scheme: 'dark',  swatch: 'linear-gradient(135deg,#63646d,#2b2b2f)', color: '#131315' },
+    { id: 'paper',    name: 'Paper',    scheme: 'light', swatch: 'linear-gradient(135deg,#e8e3d9,#c8bfa8)', color: '#e8e3d9' },
+    { id: 'ash',      name: 'Warm ash', scheme: 'dark',  swatch: 'linear-gradient(135deg,#1a1612,#3a3128)', color: '#1a1612' }
   ];
 
   const TABS = [
@@ -689,13 +687,35 @@
     });
   }
 
+  let lastLightTheme = 'eden';
+  let lastDarkTheme = 'metal';
+
+  function updateDarkToggleBtn() {
+    const btn = document.getElementById('dark-toggle-btn');
+    if (!btn) return;
+    const def = THEMES.find(t => t.id === state.theme);
+    const isDark = def && def.scheme === 'dark';
+    const moon = btn.querySelector('.icon-moon');
+    const sun = btn.querySelector('.icon-sun');
+    if (moon) moon.hidden = isDark;
+    if (sun) sun.hidden = !isDark;
+    const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+
   function applyTheme(id) {
     state.theme = id;
     writeStored(THEME_KEY, id);
     document.body.setAttribute('data-theme', id);
     const meta = document.querySelector('meta[name="theme-color"]');
     const def = THEMES.find(t => t.id === id);
+    if (def) {
+      if (def.scheme === 'dark') lastDarkTheme = id;
+      else lastLightTheme = id;
+    }
     if (meta && def && def.color) meta.setAttribute('content', def.color);
+    updateDarkToggleBtn();
     if (edenEngine) edenEngine.syncTheme();
   }
 
@@ -994,6 +1014,16 @@
       evt.preventDefault();
       target.click();
     });
+
+    const darkBtn = document.getElementById('dark-toggle-btn');
+    if (darkBtn) {
+      darkBtn.addEventListener('click', function () {
+        const def = THEMES.find(t => t.id === state.theme);
+        const next = (def && def.scheme === 'dark') ? lastLightTheme : lastDarkTheme;
+        applyTheme(next);
+        renderThemeMenu();
+      });
+    }
 
     const themeBtn = document.getElementById('theme-btn');
     themeBtn.addEventListener('click', function (evt) {

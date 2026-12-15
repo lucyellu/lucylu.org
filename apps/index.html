@@ -22,7 +22,9 @@
     try {
       var savedTheme = localStorage.getItem('appGarden.theme.v2');
       if (savedTheme === 'machined') savedTheme = 'metal';
-      if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+      if (savedTheme && ['eden', 'metal', 'paper', 'ash'].indexOf(savedTheme) !== -1) {
+        document.body.setAttribute('data-theme', savedTheme);
+      }
     } catch (e) {}
   </script>
   <canvas id="eden-gl" class="eden-gl" aria-hidden="true"></canvas>
@@ -49,8 +51,11 @@
       <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">✿</span>App <em>Garden</em></div>
       <div class="top-controls">
         <div id="mode-toggle" class="mode-toggle"></div>
-        <button type="button" id="eden-turn-btn" class="theme-btn eden-only" aria-label="Turn the light" title="Turn the light">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="dark-toggle-btn" class="theme-btn" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.7 6.7 0 0 0 11 11z"></path>
+          </svg>
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
           </svg>
