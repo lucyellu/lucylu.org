@@ -549,6 +549,14 @@
   let songs = [], byId = {}, order = [], pos = -1, shuffled = false;
   const audio = $('audio');
 
+  // Covers come straight from Suno, so they're always the art currently set there; the copy on lucylu.org is the fallback
+  const src = (s, large) => `src="${esc((large ? s.artLarge : s.art) || s.cover)}" data-fallback="${esc(s.cover)}" referrerpolicy="no-referrer"`;
+  document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t.tagName === 'IMG' && t.dataset.fallback && !t.src.endsWith(t.dataset.fallback)) t.src = t.dataset.fallback;
+  }, true);
+  const setImg = (el, s, large) => { el.referrerPolicy = 'no-referrer'; el.dataset.fallback = s.cover; el.src = (large ? s.artLarge : s.art) || s.cover; };
+
   function render(lib) {
     songs = lib.songs; songs.forEach((s) => byId[s.id] = s);
     const st = lib.stats;
@@ -562,7 +570,7 @@
     $('popular').innerHTML = popular.map((s, i) => `
       <li><button class="row${i >= 8 ? ' is-extra' : ''}" data-id="${s.id}" aria-label="Play ${esc(s.title)}">
         <span class="row__n"><span class="num">${i + 1}</span><svg class="i ic-play"><use href="#i-play"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <img class="row__cover" src="${s.cover}" alt="" loading="lazy" width="44" height="44">
+        <img class="row__cover" ${src(s)} alt="" loading="lazy" width="44" height="44">
         <span class="row__text"><span class="row__title">${esc(s.title)}</span><span class="row__tags">${esc(s.tags)}</span></span>
         <span class="row__plays">${s.plays ? n(s.plays) : ''}</span>
         <span class="row__dur">${fmt(s.duration)}</span>
@@ -574,7 +582,7 @@
     });
 
     const card = (s) => `<button class="card" data-id="${s.id}" aria-label="Play ${esc(s.title)}">
-        <span class="card__art"><img src="${s.cover}" alt="" loading="lazy" width="240" height="240"><span class="card__go"><svg class="i"><use href="#i-play"/></svg></span></span>
+        <span class="card__art"><img ${src(s)} alt="" loading="lazy" width="240" height="240"><span class="card__go"><svg class="i"><use href="#i-play"/></svg></span></span>
         <span class="card__title">${esc(s.title)}</span><span class="card__meta">${esc(s.tags)}</span></button>`;
     const byDate = [...songs].sort((a, b) => b.date.localeCompare(a.date));
     $('shelfNew').innerHTML = byDate.filter((s) => s.date >= '2026').map(card).join('');
@@ -602,8 +610,9 @@
     audio.src = s.audio; audio.load();
     if (autoplay) audio.play().catch(() => {});
     bar.classList.add('is-on');
-    $('nowCover').src = s.cover; $('nowTitle').textContent = s.title; $('nowSub').textContent = `${ARTIST} · ${s.tags}`;
-    $('sheetCover').src = s.cover; $('sheetBg').style.backgroundImage = `url(${s.cover})`;
+    setImg($('nowCover'), s); $('nowTitle').textContent = s.title; $('nowSub').textContent = `${ARTIST} · ${s.tags}`;
+    setImg($('sheetCover'), s, true);
+    $('sheetBg').style.backgroundImage = (s.artLarge ? `url("${s.artLarge}"), ` : '') + `url("${s.cover}")`;
     $('sheetTitle').textContent = s.title;
     const year = s.date.slice(0, 4);
     $('sheetMeta').innerHTML = `${ARTIST} · ${esc(s.tags)} · ${year}` + (s.plays ? `<br>${n(s.plays)} plays · ${n(s.likes)} likes on Suno` : '') + (s.suno ? ` · <a href="${s.suno}" target="_blank" rel="noopener">Open on Suno</a>` : '');
@@ -611,9 +620,11 @@
     $('lyrics').scrollTop = 0;
     document.querySelectorAll('[data-id]').forEach((el) => el.classList.toggle('is-current', +el.dataset.id === s.id));
     document.querySelectorAll('[data-t="dur"]').forEach((el) => el.textContent = fmt(s.duration));
-    ambient(s.cover);
+    ambient(s);
     if ('mediaSession' in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: ARTIST, album: 'lucylu.org', artwork: [{ src: new URL(s.cover, location.href).href, sizes: '480x480', type: 'image/webp' }] });
+      const artwork = [{ src: new URL(s.cover, location.href).href, sizes: '480x480', type: 'image/webp' }];
+      if (s.artLarge) artwork.unshift({ src: s.artLarge, sizes: '1024x1024', type: 'image/jpeg' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: ARTIST, album: 'lucylu.org', artwork });
     }
   }
   function lyricsHtml(s) {
@@ -686,15 +697,18 @@
   }
 
   // Tint the page with the playing cover's average colour, like Spotify's header gradient
-  function ambient(src) {
-    const img = new Image(); img.src = src;
+  // (Suno's images may not allow reading their pixels; then the tint comes from the local copy)
+  function ambient(s, useLocal) {
+    const img = new Image();
+    if (s.art && !useLocal) { img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer'; img.onerror = () => ambient(s, true); }
+    img.src = (!useLocal && s.art) || s.cover;
     img.onload = () => {
       try {
         const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 12, 12);
         const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, k = 0;
         for (let i = 0; i < d.length; i += 4) { const w = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) + 20; r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; k += w; }
         document.documentElement.style.setProperty('--ambient', `${Math.round(r / k)}, ${Math.round(g / k)}, ${Math.round(b / k)}`);
-      } catch (e) {}
+      } catch (e) { if (!useLocal) ambient(s, true); }
     };
   }
 
