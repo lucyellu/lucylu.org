@@ -1,5 +1,11 @@
 // Blog posts: theme, text size, index drawer, progress line and the current-section label.
 (() => {
+  if (!document.querySelector('script[src*="/eden-ambient.js"]')) {
+    const s = document.createElement('script');
+    s.src = '/eden-ambient.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
   const root = document.documentElement;
   const store = {
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },

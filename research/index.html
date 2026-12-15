@@ -19,44 +19,56 @@
 <meta name="twitter:description" content="Small, careful experiments on language models: AI honesty with health information, model self-report, and clinical prediction.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/fonts/google/fonts.css">
+<link rel="icon" href="/apps/favicon.svg?v=washi1" type="image/svg+xml">
+<link rel="icon" href="/apps/app-garden.ico?v=washi1" sizes="any">
+<link rel="apple-touch-icon" href="/apps/apple-touch-icon.png?v=washi1">
+<link rel="stylesheet" href="/eden-glass.css">
+<script src="/eden-ambient.js" defer></script>
 <style>
-  /* Ink on paper, to match the writing reader and the Etching skin */
-  :root { color-scheme: light dark;
-    --bg:#f6f3ec; --text:#1b1a17; --muted:#5c584f; --accent:#8a3324; --rule:rgba(27,26,23,.18); --chip:rgba(27,26,23,.05); }
-  @media (prefers-color-scheme: dark) { :root {
-    --bg:#141312; --text:#e3ddd1; --muted:#9a9385; --accent:#d98a6a; --rule:rgba(227,221,209,.16); --chip:rgba(227,221,209,.05); } }
+  :root { color-scheme: light; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:19px/1.55 "EB Garamond", Georgia, serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:44rem; margin:0 auto; padding:48px 20px 80px; }
-  a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
-  .top { font:14px/1.4 system-ui, sans-serif; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; margin-bottom:40px; }
-  .top a { color:var(--muted); }
-  h1 { font:400 46px/1.05 "IM Fell English SC", "EB Garamond", serif; letter-spacing:.02em; margin:0 0 6px; }
-  .role { font-style:italic; color:var(--muted); margin:0 0 22px; font-size:21px; }
-  .links { font:15px/1.6 system-ui, sans-serif; display:flex; gap:6px 16px; flex-wrap:wrap; margin:0 0 8px; }
-  h2 { font:400 14px/1.4 system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-    border-bottom:1px solid var(--rule); padding-bottom:6px; margin:52px 0 18px; }
-  article { margin:0 0 30px; }
-  article h3 { font-size:23px; font-weight:500; margin:0; line-height:1.25; }
-  .meta { font:13.5px/1.5 system-ui, sans-serif; color:var(--muted); margin:3px 0 8px; }
-  article p { margin:0 0 8px; }
-  .finding { background:var(--chip); border-left:2px solid var(--accent); padding:8px 14px; margin:8px 0 10px; font-size:18px; }
-  .go { font:14.5px/1.6 system-ui, sans-serif; display:flex; gap:4px 16px; flex-wrap:wrap; }
-  ul.plain { list-style:none; padding:0; margin:0; }
+  body { margin:0; background:var(--eden-paper); color:var(--eden-ink); font:16px/1.62 var(--eden-ui); -webkit-font-smoothing:antialiased; }
+  main { position:relative; z-index:2; max-width:48rem; margin:0 auto; padding:32px clamp(16px, 4vw, 28px) 90px; }
+  a { color:var(--eden-accent); text-underline-offset:3px; text-decoration-thickness:1px; }
+  h1 { font:400 clamp(44px, 8vw, 64px)/0.96 var(--eden-display); letter-spacing:-.02em; margin:0 0 8px; color:var(--eden-ink); }
+  .role { font-style:italic; font-family:var(--eden-display); color:var(--eden-ink-muted); margin:0 0 22px; font-size:24px; }
+  .links { font:600 13.5px/1.6 var(--eden-ui); display:flex; gap:8px 16px; flex-wrap:wrap; margin:16px 0 8px; }
+  .links a { padding:6px 14px; border-radius:999px; text-decoration:none; color:var(--eden-ink); background:var(--eden-glass-bg); backdrop-filter:blur(22px) saturate(1.9); -webkit-backdrop-filter:blur(22px) saturate(1.9); box-shadow:var(--eden-glass-shadow); transition:background .2s ease, transform .15s ease; }
+  .links a:hover { background:var(--eden-glass-bg-hover); transform:translateY(-1px); }
+  h2 { font:700 11.5px/1.4 var(--eden-ui); letter-spacing:.14em; text-transform:uppercase; color:var(--eden-ink-muted); margin:48px 0 16px; }
+  article { margin:0 0 18px; padding:24px 26px; border-radius:26px; background:var(--eden-glass-bg); backdrop-filter:blur(24px) saturate(1.9); -webkit-backdrop-filter:blur(24px) saturate(1.9); box-shadow:var(--eden-glass-shadow); transition:transform .24s cubic-bezier(.2,.75,.2,1), background .24s ease; }
+  article:hover { transform:translateY(-2px); background:var(--eden-glass-bg-hover); }
+  article h3 { font:400 28px/1.1 var(--eden-display); margin:0; letter-spacing:-.01em; }
+  article h3 a { text-decoration:none; color:var(--eden-ink); }
+  article h3 a:hover { color:var(--eden-accent); }
+  .meta { font:600 12px/1.5 var(--eden-ui); color:var(--eden-ink-muted); margin:6px 0 12px; }
+  article p { margin:0 0 10px; }
+  .finding { background:linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.08)); border-radius:16px; padding:12px 16px; margin:12px 0 14px; font-size:15px; box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+  .go { font:600 13px/1.5 var(--eden-ui); display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .go a { padding:5px 13px; border-radius:999px; text-decoration:none; color:var(--eden-ink); background:rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.6); transition:background .2s ease; }
+  .go a:hover { background:rgba(255,255,255,.46); }
+  ul.plain { list-style:none; padding:20px 24px; margin:0; border-radius:24px; background:var(--eden-glass-bg); backdrop-filter:blur(24px) saturate(1.9); -webkit-backdrop-filter:blur(24px) saturate(1.9); box-shadow:var(--eden-glass-shadow); }
   ul.plain li { margin:0 0 12px; }
-  .dim { color:var(--muted); }
-  footer { margin-top:60px; border-top:1px solid var(--rule); padding-top:16px; font:14px/1.6 system-ui, sans-serif; color:var(--muted); }
-  footer a { color:var(--muted); }
+  ul.plain li:last-child { margin-bottom:0; }
+  .dim { color:var(--eden-ink-muted); }
+  footer { margin-top:56px; padding-top:16px; font:600 13px/1.6 var(--eden-ui); color:var(--eden-ink-muted); display:flex; gap:14px; flex-wrap:wrap; }
+  footer a { color:var(--eden-ink-muted); text-decoration:none; }
+  footer a:hover { color:var(--eden-ink); }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
-<nav class="top"><a href="/">lucylu.org</a><a href="/cv/">CV</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a></nav>
+<nav class="eden-nav" aria-label="Main navigation">
+  <a class="eden-wordmark" href="/flowerboy/"><span aria-hidden="true">✿</span>Lucy Lu</a>
+  <div class="eden-nav-links">
+    <a href="/flowerboy/">Home</a>
+    <a href="/research/" aria-current="page">Research</a>
+    <a href="/blog/">Blog</a>
+    <a href="/apps/">Apps</a>
+    <a href="/cv/">CV</a>
+  </div>
+</nav>
 
 <h1>Lucy Lu</h1>
 <p class="role">Creative engineer · Metro Vancouver, Canada</p>

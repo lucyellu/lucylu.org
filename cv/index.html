@@ -18,35 +18,61 @@
 <meta name="twitter:title" content="Lucy Lu - CV">
 <meta name="twitter:description" content="CV of Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" href="/apps/favicon.svg?v=washi1" type="image/svg+xml">
+<link rel="icon" href="/apps/app-garden.ico?v=washi1" sizes="any">
+<link rel="apple-touch-icon" href="/apps/apple-touch-icon.png?v=washi1">
+<link rel="stylesheet" href="/eden-glass.css">
+<script src="/eden-ambient.js" defer></script>
 <style>
-  :root { color-scheme: light dark; --bg:#fbfaf6; --ink:#1d1f1e; --dim:#5d6461; --line:#d9d6cc; --link:#1f5f57; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14201e; --ink:#efe9dc; --dim:#a8b2ad; --line:#2d3d3a; --link:#f2d98c; } }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  main { max-width:720px; margin:0 auto; padding:40px 16px 64px; }
-  h1 { font-size:28px; margin:0 0 2px; }
-  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); border-bottom:1px solid var(--line); padding-bottom:4px; margin:32px 0 12px; }
-  h3 { font-size:16px; margin:16px 0 0; }
-  p, ul { margin:4px 0; } ul { padding-left:20px; } li { margin:3px 0; }
-  .sub, .when { color:var(--dim); } .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .row { flex-wrap:nowrap; align-items:baseline; } .row > :first-child { flex:1; } .when { white-space:nowrap; flex-shrink:0; }
-  a { color:var(--link); }
-  @media print { body { font-size:12.5px; } main { padding:0; } a { color:inherit; text-decoration:none; } }
+  :root { color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--eden-paper); color:var(--eden-ink); font:15.5px/1.6 var(--eden-ui); -webkit-font-smoothing:antialiased; }
+  main { position:relative; z-index:2; max-width:760px; margin:0 auto; padding:32px clamp(16px, 4vw, 24px) 84px; }
+  h1 { font:400 clamp(42px, 8vw, 58px)/0.98 var(--eden-display); letter-spacing:-.02em; margin:0 0 6px; }
+  h2 { font:700 11.5px/1.4 var(--eden-ui); letter-spacing:.14em; text-transform:uppercase; color:var(--eden-ink-muted); margin:36px 0 12px; }
+  h3 { font:400 23px/1.18 var(--eden-display); margin:0; color:var(--eden-ink); }
+  p, ul { margin:6px 0; }
+  ul { padding-left:20px; }
+  li { margin:4px 0; }
+  .sub, .when { color:var(--eden-ink-muted); }
+  .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:nowrap; align-items:baseline; margin-top:18px; }
+  .row > :first-child { flex:1; }
+  .when { font:600 12px/1.4 var(--eden-ui); white-space:nowrap; flex-shrink:0; }
+  .cv-card { padding:22px 24px; border-radius:24px; background:var(--eden-glass-bg); backdrop-filter:blur(24px) saturate(1.9); -webkit-backdrop-filter:blur(24px) saturate(1.9); box-shadow:var(--eden-glass-shadow); }
+  .cv-card > .row:first-child { margin-top:0; }
+  a { color:var(--eden-accent); text-underline-offset:3px; text-decoration-thickness:1px; }
+  @media print {
+    body { background:#fff; color:#111; font-size:12.5px; }
+    main { padding:0; }
+    .cv-card { background:none; box-shadow:none; backdrop-filter:none; padding:0; }
+    a { color:inherit; text-decoration:none; }
+  }
 </style>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
+<nav class="eden-nav" aria-label="Main navigation">
+  <a class="eden-wordmark" href="/flowerboy/"><span aria-hidden="true">✿</span>Lucy Lu</a>
+  <div class="eden-nav-links">
+    <a href="/flowerboy/">Home</a>
+    <a href="/research/">Research</a>
+    <a href="/blog/">Blog</a>
+    <a href="/apps/">Apps</a>
+    <a href="/cv/" aria-current="page">CV</a>
+  </div>
+</nav>
 <h1>Lucy Lu</h1>
 <p class="sub">Creative engineer · Metro Vancouver, Canada</p>
 <p><a href="https://lucylu.org/research/">lucylu.org/research</a> · <a href="https://github.com/lucyellu">GitHub</a> · <a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a> · <span id="mailSlot">hello at lucylu.org</span></p>
 
 <h2>Summary</h2>
+<div class="cv-card">
 <p>I run empirical research on whether what language models say about themselves is true: whether their self-reports track their real internal state, and whether they can tell their own knowledge from claims a user put in the conversation. Biology background; self-taught in Python and ML after taking over engineering at my own computer-vision startup. Before that, a 3D animator for television.</p>
+</div>
 
 <h2>Research</h2>
+<div class="cv-card">
 <div class="row"><h3>Heatloop: does a model's self-report track its real hardware state?</h3><span class="when">Nov 2026</span></div>
 <ul>
   <li>Built a closed loop on a Kaggle T4 in which Qwen3-4B's own choices drive a real GPU job, measured power draw sets a load level, and load sets Gaussian noise injected into the model's middle layers (12&ndash;23 of 36). Crossed a false verbal alarm with real noise in a 2&times;2.</li>
@@ -75,8 +101,10 @@
   <li>Open-source task and replay viewers for <a href="https://lucylu.org/apps/#arc-agi2-viewer">ARC-AGI-2</a> and <a href="https://lucylu.org/apps/#arc-agi3-replay-viewer">ARC-AGI-3</a>.</li>
   <li>Systematic trading strategy research and backtesting (QuantConnect).</li>
 </ul>
+</div>
 
 <h2>Experience</h2>
+<div class="cv-card">
 <div class="row"><h3>Founder, Neuralens</h3><span class="when">2019 &ndash; 2023</span></div>
 <ul>
   <li>Computer-vision self-checkout: prototypes that identify and price a tray of items from one photo, with letters of intent from local caf&eacute;s. Not launched commercially.</li>
@@ -96,8 +124,10 @@
   <li><a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix; 2-time Daytime Emmy winner)</li>
   <li>Little Charmers (Nick Jr., Treehouse TV)</li>
 </ul>
+</div>
 
 <h2>Selected projects</h2>
+<div class="cv-card">
 <p class="sub">All run in a browser. Full list at <a href="https://lucylu.org/apps/">lucylu.org/apps</a>.</p>
 <ul>
   <li><a href="https://lucylu.org/apps/#23andsee"><b>23andsee</b></a>: compares raw 23andMe genome exports entirely offline. Runs SQLite Wasm in the browser, finds shared (IBD) segments and genetic kinship, and encrypts saved snapshots with AES-256-GCM, so no data leaves the user's machine.</li>
@@ -105,14 +135,19 @@
   <li><a href="https://lucylu.org/apps/#world-sense"><b>Earth's Sensorium</b></a>: 124 live instruments that measure the planet.</li>
   <li><a href="https://lucylu.org/apps/#paper-sim"><b>Paper Sim</b></a>: folds paper and packaging in 3D and flattens it back to the cut pattern.</li>
 </ul>
+</div>
 
 <h2>Education</h2>
+<div class="cv-card">
 <div class="row"><span>University of Alberta: Biology (Dean's Honor Roll)</span><span class="when">2008 &ndash; 2010</span></div>
 <div class="row"><span>Vancouver Film School: Diploma, 3D Animation &amp; Visual Effects</span><span class="when">2010 &ndash; 2012</span></div>
 <p class="sub">Awards: VFS Impact Award; Best of Show, Marketing.</p>
+</div>
 
 <h2>Skills</h2>
+<div class="cv-card">
 <p>Python (PyTorch, TensorFlow; Anthropic, OpenAI and OpenRouter APIs; openFDA), evaluation design and statistics (permutation tests, Fisher's exact, inter-rater agreement), computer vision (ONNX), TypeScript, React, Node, Three.js and WebGL, Unity (C#), SQLite Wasm; Claude Code. Maya and character animation. Languages: English, Chinese.</p>
+</div>
 </main>
 <script>
   // address assembled here so it isn't sitting in the HTML for scrapers
