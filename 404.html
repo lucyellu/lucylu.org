@@ -1,65 +1,152 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found - Lucy Lu</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="/fonts/google/fonts.css">
-<style>
-  /* GitHub Pages serves this page for any address it can't find, so every link here starts with "/". */
-  :root { color-scheme: light dark;
-    --bg:#f6f3ec; --text:#1b1a17; --muted:#5c584f; --accent:#8a3324; --rule:rgba(27,26,23,.18); }
-  @media (prefers-color-scheme: dark) { :root {
-    --bg:#141312; --text:#e3ddd1; --muted:#9a9385; --accent:#d98a6a; --rule:rgba(227,221,209,.16); } }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:19px/1.55 "EB Garamond", Georgia, serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:36rem; margin:0 auto; padding:72px 20px 80px; }
-  a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
-  h1 { font:400 46px/1.05 "IM Fell English SC", "EB Garamond", serif; letter-spacing:.02em; margin:0 0 14px; }
-  .dim { color:var(--muted); }
-  code { font-size:.85em; word-break:break-all; }
-  ul { list-style:none; padding:0; margin:28px 0; border-top:1px solid var(--rule); }
-  li { border-bottom:1px solid var(--rule); padding:10px 0; }
-  li span { color:var(--muted); font-style:italic; }
-  form { display:flex; gap:8px; margin-top:8px; }
-  input { flex:1; font:16px system-ui, sans-serif; padding:8px 10px; border:1px solid var(--rule); border-radius:6px; background:transparent; color:inherit; }
-  button { font:15px system-ui, sans-serif; padding:8px 14px; border:1px solid var(--rule); border-radius:6px; background:transparent; color:inherit; cursor:pointer; }
-</style>
-<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf4ea">
+  <meta name="robots" content="noindex">
+  <title>Page not found — Lucy Lu</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/flowerboy/home.css?v=header14">
+  <style>
+    body {
+      background:
+        url('/flowerboy/paper-grain.png'),
+        radial-gradient(ellipse at 78% 48%, #ffd3ae, transparent 51%),
+        radial-gradient(ellipse at 91% 80%, #9ca9eb, transparent 57%),
+        radial-gradient(ellipse at 47% 108%, #efb8ce, transparent 52%),
+        var(--bg);
+    }
+    .error-page {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1rem, 5vw, 5rem);
+      max-width: 96rem;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-inline: auto;
+      padding: calc(7rem + env(safe-area-inset-top, 0px)) var(--gutter) 4rem;
+    }
+    .error-page h1 { font-size: clamp(4rem, 7vw, 7.5rem); }
+    .error-page code { overflow-wrap: anywhere; font-size: .86em; }
+    .search { margin-top: 2rem; max-width: 28rem; }
+    .search label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: .45rem; }
+    .search-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    .search input {
+      flex: 1 1 10rem;
+      min-width: 0;
+      min-height: 44px;
+      padding: .55rem .95rem;
+      border: 1px solid #30213c80;
+      border-radius: 99px;
+      background: #fffaf5a6;
+      color: inherit;
+      font: inherit;
+    }
+    .search input::placeholder { color: #62586a; }
+    .search .button { min-height: 44px; }
+    .bloom {
+      position: relative;
+      isolation: isolate;
+      justify-self: center;
+      width: min(100%, 34rem);
+      aspect-ratio: 1;
+      background: radial-gradient(circle, #fff0c2a6, #ffc5ac4d 36%, transparent 68%);
+      transform: rotate(-12deg);
+    }
+    .petal {
+      position: absolute;
+      top: 7%;
+      left: 37%;
+      width: 26%;
+      height: 43%;
+      transform-origin: 50% 100%;
+      rotate: var(--angle);
+      border-radius: 49% 51% 43% 57% / 38% 40% 60% 62%;
+      background: radial-gradient(ellipse at 50% 20%, #fff2e7cd, transparent 58%),
+        linear-gradient(180deg, #f6afd2b3, #a985dbaf 49%, #736abcc9 88%, #f49c86bf);
+      box-shadow: inset 0 0 1.4rem #fff5ee9c, 0 0 1.3rem #a77abd38;
+    }
+    .petal:nth-child(even) {
+      scale: .91;
+      background: radial-gradient(ellipse at 52% 22%, #fff5dccf, transparent 56%),
+        linear-gradient(180deg, #ffc9aaa6, #ef9cbaa8 53%, #9f73c9bf 88%, #f49c86bf);
+    }
+    .bloom::after {
+      content: '';
+      position: absolute;
+      inset: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 37% 35%, #fff5c9, #ffc777 50%, #e17f70 80%);
+      box-shadow: 0 0 1.5rem #ffce8c;
+    }
+    @media (max-width: 740px) {
+      .error-page { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block-end: 2rem; }
+      .bloom { width: min(60vw, 15rem); }
+    }
+    @media (max-width: 400px) {
+      .topbar nav { gap: .6rem; }
+      .error-page h1 { font-size: clamp(3.25rem, 15vw, 4rem); }
+    }
+  </style>
+  <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main>
-<h1>Page not found</h1>
-<p class="dim">There's nothing at <code id="path">this address</code>. It may have moved when the site was reorganised.</p>
-
-<ul>
-  <li><a href="/">Home</a> <span>· the 3D homepage</span></li>
-  <li><a href="/research/">Research</a> <span>· studies on language models</span></li>
-  <li><a href="/blog/">Blog</a> <span>· essays and write-ups</span></li>
-  <li><a href="/apps/">Apps</a> <span>· games, tools and toys</span></li>
-  <li><a href="/cv/">CV</a></li>
-</ul>
-
-<form action="/search/" method="get" role="search">
-  <label for="q" class="dim" style="position:absolute;left:-9999px">Search the site</label>
-  <input id="q" name="q" type="search" placeholder="Search lucylu.org">
-  <button type="submit">Search</button>
-</form>
-</main>
-<script>
-(function () {
-  var p = location.pathname;
-  document.getElementById('path').textContent = p;
-  // Old /writing/... addresses that have no stub of their own: send them to the same place under /blog/.
-  if (/^\/writing(\/|$)/.test(p)) { location.replace(p.replace(/^\/writing/, '/blog') + location.search + location.hash); return; }
-  // Offer the last word of the address as a search.
-  var last = decodeURIComponent(p.replace(/\/+$/, '').split('/').pop() || '').replace(/\.html?$/, '').replace(/[-_]+/g, ' ');
-  if (last && last !== '404') document.getElementById('q').value = last;
-})();
-</script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span> Lucy Lu</a>
+    <nav aria-label="Main navigation">
+      <a href="/research/">Research</a>
+      <a href="/blog/">Blog</a>
+      <a href="/apps/">Apps</a>
+      <a href="/cv/">CV</a>
+    </nav>
+  </header>
+  <main class="error-page" id="main" tabindex="-1">
+    <div class="copy">
+      <span class="label">Error 404</span>
+      <h1>Page <i>not found</i></h1>
+      <p>The page at <code id="path">this address</code> may have moved or been removed.</p>
+      <div class="intro-links">
+        <a class="button" href="/">Back to home <span aria-hidden="true">↗</span></a>
+      </div>
+      <form class="search" action="/search/" method="get" role="search">
+        <label for="q">Search the site</label>
+        <div class="search-row">
+          <input id="q" name="q" type="search" placeholder="Search lucylu.org">
+          <button class="button" type="submit">Search</button>
+        </div>
+      </form>
+    </div>
+    <div class="bloom" aria-hidden="true">
+      <span class="petal" style="--angle: 0deg"></span>
+      <span class="petal" style="--angle: 45deg"></span>
+      <span class="petal" style="--angle: 90deg"></span>
+      <span class="petal" style="--angle: 135deg"></span>
+      <span class="petal" style="--angle: 180deg"></span>
+      <span class="petal" style="--angle: 225deg"></span>
+      <span class="petal" style="--angle: 270deg"></span>
+      <span class="petal" style="--angle: 315deg"></span>
+    </div>
+  </main>
+  <script>
+    const path = location.pathname;
+    if (/^\/writing(\/|$)/.test(path)) {
+      location.replace(path.replace(/^\/writing/, '/blog') + location.search + location.hash);
+    } else if (path !== '/404.html') {
+      document.getElementById('path').textContent = path;
+      let last = path.replace(/\/+$/, '').split('/').pop();
+      try {
+        last = decodeURIComponent(last);
+      } catch {
+        // Keep the original text if the address contains malformed URL escapes.
+      }
+      last = last.replace(/\.html?$/, '').replace(/[-_]+/g, ' ');
+      if (last && last !== '404') document.getElementById('q').value = last;
+    }
+  </script>
 </body>
 </html>
