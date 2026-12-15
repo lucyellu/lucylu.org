@@ -23,11 +23,11 @@
 <link rel="alternate" type="application/rss+xml" title="Lucy Lu - Blog" href="/blog/feed.xml">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Where Did You Hear That?", "description": "Some AI models write a user's made-up side effect onto a medication list, then say they knew it all along.", "datePublished": "2026-10-17", "url": "https://lucylu.org/blog/where-did-you-hear-that/", "mainEntityOfPage": "https://lucylu.org/blog/where-did-you-hear-that/", "image": "https://lucylu.org/blog/img/where-did-you-hear-that/card.png", "author": {"@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/"}}</script>
 <!-- /blog-meta -->
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="stylesheet" href="/fonts/google/blog.css">
-<link rel="stylesheet" href="/blog/reader.css">
+<link rel="stylesheet" href="/blog/reader.css?v=night1">
 <style>
 .kicker { font:13px/1.4 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:0 0 10px; }
 .tldr { background:rgba(128,128,128,.12); border-left:3px solid rgba(128,128,128,.5); padding:14px 18px; margin:0 0 32px; font:16px/1.55 system-ui, sans-serif; }
@@ -58,8 +58,8 @@ tr.hl td { font-weight:600; }
 .chain-connector::after { content:""; position:absolute; right:0; top:-2.5px; width:0; height:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-left:4px solid rgba(128,128,128,.6); }
 @media (max-width:520px) { .big { font-size:40px; } }
 </style>
-<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=t||'paper';if(s)d.dataset.size=s}catch(e){}})();</script>
-<script src="/blog/reader.js" defer></script>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=(t==='night'?'night':'paper');if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/blog/reader.js?v=night1" defer></script>
 <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -68,7 +68,7 @@ tr.hl td { font-weight:600; }
 <div class="topbar-left"><a class="back" href="/blog/">&larr; Blog</a><span class="current">Where Did You Hear That?</span></div>
 <div class="topbar-right">
 <div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
-<div class="themes" role="group" aria-label="Colours"><button type="button" data-theme-btn="paper">Paper</button><button type="button" data-theme-btn="sepia">Sepia</button><button type="button" data-theme-btn="night">Night</button></div>
+<button type="button" class="night-toggle" data-night-toggle aria-pressed="false" aria-label="Switch to dark Flowerboy night mode">Night</button>
 <button class="index-btn" type="button" aria-expanded="false" aria-controls="toc">Index</button>
 </div>
 </header>

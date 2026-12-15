@@ -31,6 +31,14 @@
     { bg: '#f8eef3', c: ['#ff7a9a', '#ffa36b', '#8aa0ff', '#ffe27a', '#c9a0ff'], p: [[-0.24, 0.10, 0.25], [0.24, -0.10, 0.26], [0.00, 0.24, 0.20], [0.12, -0.26, 0.22], [-0.06, 0.00, 0.18]] }
   ].map(d => ({ bg: rgb(d.bg), c: d.c.flatMap(rgb), p: d.p.flat() }));
 
+  /* Dark Flowerboy nocturnal 4-scene scroll palette */
+  const DARK_SCENES = [
+    { bg: '#12101b', c: ['#3d4fa6', '#8c442d', '#7c3354', '#4d3b8a', '#7c5232'], p: [[-0.22, -0.06, 0.32], [0.24, 0.22, 0.26], [0.05, -0.26, 0.24], [0.34, -0.14, 0.22], [-0.30, 0.26, 0.24]] },
+    { bg: '#17101c', c: ['#8f362c', '#853152', '#824b32', '#4c3a85', '#7e432c'], p: [[0.14, 0.04, 0.30], [-0.30, -0.10, 0.28], [0.02, -0.22, 0.26], [0.28, 0.14, 0.22], [-0.18, 0.24, 0.20]] },
+    { bg: '#0f1320', c: ['#3a4da4', '#2c6486', '#82512c', '#6e385c', '#4b3e8c'], p: [[-0.12, 0.02, 0.32], [0.18, 0.06, 0.28], [0.08, 0.18, 0.22], [0.26, -0.14, 0.24], [-0.24, -0.18, 0.20]] },
+    { bg: '#16101e', c: ['#833252', '#84492d', '#3e4ea8', '#796228', '#56398c'], p: [[-0.24, 0.10, 0.28], [0.24, -0.10, 0.28], [0.00, 0.24, 0.22], [0.12, -0.26, 0.24], [-0.06, 0.00, 0.20]] }
+  ].map(d => ({ bg: rgb(d.bg), c: d.c.flatMap(rgb), p: d.p.flat() }));
+
   /* Subtle marginal washi-tape & Matisse botanical charms */
   const strip = 'M-16,-78 L-9,-83 L-1,-78 L8,-83 L15,-78 L18,-81 L19,0 L16,78 L8,83 L0,78 L-8,83 L-15,78 L-18,81 L-19,0 Z';
   const washiSvg = (cols) => '<svg viewBox="-100 -100 200 200" aria-hidden="true">' +
@@ -104,6 +112,7 @@
   const bl = Array.from({ length: 5 }, (_, i) => ({ x: SCENES[0].p[i * 3] * (W / Math.max(1, H)), y: SCENES[0].p[i * 3 + 1] }));
   const bArr = new Float32Array(15);
   let sm = 0;
+  let nightMix = document.documentElement.dataset.theme === 'night' ? 1 : 0;
 
   function draw(now) {
     if (!reduced) requestAnimationFrame(draw);
@@ -113,10 +122,18 @@
     const target = cl(window.scrollY / maxS, 0, 1) * (SCENES.length - 1);
     sm += (target - sm) * (reduced ? 1 : 0.06);
 
+    const wantNight = document.documentElement.dataset.theme === 'night' ? 1 : 0;
+    nightMix += (wantNight - nightMix) * (reduced ? 1 : 0.1);
+
     const i = Math.min(SCENES.length - 2, Math.floor(sm));
     const f0 = sm - i, f = f0 * f0 * (3 - 2 * f0);
     const A = SCENES[i], B = SCENES[i + 1];
-    const bg = lr(A.bg, B.bg, f), C = lr(A.c, B.c, f), P = lr(A.p, B.p, f);
+    const DA = DARK_SCENES[i], DB = DARK_SCENES[i + 1];
+    const lbg = lr(A.bg, B.bg, f), lC = lr(A.c, B.c, f), lP = lr(A.p, B.p, f);
+    const dbg = lr(DA.bg, DB.bg, f), dC = lr(DA.c, DB.c, f), dP = lr(DA.p, DB.p, f);
+    const bg = nightMix > 0.001 ? lr(lbg, dbg, nightMix) : lbg;
+    const C = nightMix > 0.001 ? lr(lC, dC, nightMix) : lC;
+    const P = nightMix > 0.001 ? lr(lP, dP, nightMix) : lP;
 
     bl.forEach((o, k) => {
       const tx = P[k * 3] * asp + Math.sin(t * 0.22 + k * 1.7) * 0.04;
@@ -145,4 +162,7 @@
   }
 
   requestAnimationFrame(draw);
+  if (reduced) {
+    new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
 })();

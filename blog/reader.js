@@ -1,8 +1,8 @@
-// Blog posts: theme, text size, index drawer, progress line and the current-section label.
+// Blog posts: night mode (dark Flowerboy), text size, index drawer, progress line and current-section label.
 (() => {
   if (!document.querySelector('script[src*="/eden-ambient.js"]')) {
     const s = document.createElement('script');
-    s.src = '/eden-ambient.js';
+    s.src = '/eden-ambient.js?v=night1';
     s.defer = true;
     document.head.appendChild(s);
   }
@@ -12,16 +12,44 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
 
-  // theme + size (the inline head script already applied any saved choice before first paint)
-  const themeBtns = [...document.querySelectorAll('[data-theme-btn]')];
+  // Normalize any saved legacy 'sepia' choice back to 'paper' (light Flowerboy)
+  const savedTheme = store.get('reader-theme');
+  if (savedTheme && savedTheme !== 'night' && savedTheme !== 'paper') {
+    root.dataset.theme = 'paper';
+    store.set('reader-theme', 'paper');
+  } else if (savedTheme === 'night') {
+    root.dataset.theme = 'night';
+  }
+
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+
+  // Upgrade any legacy Paper/Sepia/Night .themes group into a single Night Mode toggle button
+  document.querySelectorAll('.themes').forEach(group => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'night-toggle';
+    btn.setAttribute('data-night-toggle', '');
+    group.replaceWith(btn);
+  });
+
+  const nightBtns = [...document.querySelectorAll('[data-night-toggle]')];
   const sizeBtns = [...document.querySelectorAll('[data-size-btn]')];
   const syncPressed = () => {
-    const theme = root.dataset.theme || 'paper', size = root.dataset.size || 'm';
-    themeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === theme));
-    sizeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.sizeBtn === size));
+    const isNight = root.dataset.theme === 'night';
+    const size = root.dataset.size || 'm';
+    nightBtns.forEach(b => {
+      b.setAttribute('aria-pressed', String(isNight));
+      b.setAttribute('aria-label', isNight ? 'Switch to light Flowerboy mode' : 'Switch to dark Flowerboy night mode');
+      b.innerHTML = (isNight ? SUN_SVG : MOON_SVG) + '<span>' + (isNight ? 'Day' : 'Night') + '</span>';
+    });
+    sizeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sizeBtn === size)));
   };
-  themeBtns.forEach(b => b.addEventListener('click', () => {
-    root.dataset.theme = b.dataset.themeBtn; store.set('reader-theme', b.dataset.themeBtn); syncPressed();
+  nightBtns.forEach(b => b.addEventListener('click', () => {
+    const next = root.dataset.theme === 'night' ? 'paper' : 'night';
+    root.dataset.theme = next;
+    store.set('reader-theme', next);
+    syncPressed();
   }));
   sizeBtns.forEach(b => b.addEventListener('click', () => {
     // keep the paragraph you're reading in place while the text reflows
