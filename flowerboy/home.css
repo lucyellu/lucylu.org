@@ -83,7 +83,6 @@ body.drag #gl, body.drag { cursor: grabbing; }
 .footer a:hover { text-decoration: underline; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 28px/1 var(--display); }
 .wordmark span { color: #555aad; font: 23px/1 Georgia, serif; }
-.wordmark img { display: block; flex: none; }
 
 #experience > section { position: relative; min-height: 130svh; display: flex; align-items: center; padding: 0 var(--gutter); overflow: visible; z-index: 1; pointer-events: none; }
 #experience > section:first-child { min-height: 112svh; }
@@ -179,7 +178,6 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
   .topbar { min-height: 60px; }
   .wordmark { font-size: 23px; gap: 5px; }
   .wordmark span { font-size: 17px; }
-  .wordmark img { width: 17px; height: 17px; }
   .topbar nav { font-size: 13px; }
   #experience > section { min-height: 112svh; padding-right: max(var(--gutter), 36px); }
   #experience > section:first-child { min-height: 102svh; }
