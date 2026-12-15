@@ -519,6 +519,26 @@ body::after {
   flex-shrink: 0;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
 }
+.hero-mono {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 200;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+.hero-grid .hero-mono {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 24px;
+}
 .hero-name {
   font-size: clamp(30px, 8vw, 38px);
   font-weight: 200;
@@ -1145,6 +1165,8 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
   align-items: center;
   justify-content: center;
 }
+.search-clear[hidden] { display: none; }
+.global-search[hidden] { display: none; }
 .search-clear:hover { color: var(--strong); }
 
 /* ----------------------------------------------------- eden layers off by default */
@@ -1474,6 +1496,15 @@ body[data-theme="eden"] .hero-icon {
   box-shadow: 0 8px 18px -8px rgba(43, 34, 51, 0.25),
               inset 0 1px 0 rgba(255, 255, 255, 0.95);
   filter: none;
+}
+body[data-theme="eden"] .hero-mono {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--strong);
+  background: linear-gradient(135deg, rgba(255, 186, 140, 0.75), rgba(154, 168, 240, 0.75));
+  box-shadow: 0 8px 18px -8px rgba(43, 34, 51, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 body[data-theme="eden"] .hero-name {
   font-family: var(--display);

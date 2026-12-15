@@ -334,7 +334,9 @@
         '<div class="hero" role="button" tabindex="0" data-app="' + escapeHtml(app.id) + '" style="' + palVars(app) + '">' +
           '<div class="hero-eyebrow">Featured' + (cat ? ' · ' + escapeHtml(cat.name) : '') + '</div>' +
           '<div class="hero-head">' +
-            (app.icon ? '<img class="hero-icon" src="' + escapeHtml(app.icon) + '" alt="" />' : '') +
+            (app.icon
+              ? '<img class="hero-icon" src="' + escapeHtml(app.icon) + '" alt="" />'
+              : '<div class="hero-mono" style="' + palVars(app) + '">' + initial(app) + '</div>') +
             '<div>' +
               '<div class="hero-name">' + escapeHtml(app.name) + '</div>' +
               '<div class="hero-tag">' + escapeHtml(app.tagline || '') + '</div>' +
@@ -438,6 +440,19 @@
     return html;
   }
 
+  function viewSearch() {
+    const q = state.query.trim().toLowerCase();
+    const apps = sortApps(data.apps).filter(a => matchesQuery(a, q));
+    let html = '<div class="title-block">' +
+      '<div class="eyebrow">Search · ' + apps.length + (apps.length === 1 ? ' match' : ' matches') + '</div>' +
+      '<h1 class="view-title">Results</h1></div>';
+    if (!apps.length) {
+      return html + '<div class="empty">No apps match “' + escapeHtml(state.query.trim()) + '”</div>';
+    }
+    return html + '<div class="section">' +
+      '<div class="stack grid-wide">' + apps.map(rowMarkup).join('') + '</div></div>';
+  }
+
   function viewApps() {
     const reachable = data.apps.filter(isModeLive).length;
     const where = state.mode === 'public' ? 'on the web' : 'locally';
@@ -446,13 +461,6 @@
       '<h1 class="view-title">Apps</h1>' +
       '<div class="eyebrow" style="margin-top:10px;font-size:10px;">' +
         reachable + ' of ' + data.apps.length + ' open ' + where +
-      '</div>' +
-      '<div class="search-wrap">' +
-        '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-          '<circle cx="11" cy="11" r="7.5"></circle><path d="M20 20l-3.8-3.8"></path>' +
-        '</svg>' +
-        '<input type="search" id="app-search" class="search-input" placeholder="Search ' + data.apps.length + ' apps…" value="' + escapeHtml(state.query) + '" aria-label="Search apps" autocomplete="off">' +
-        (state.query ? '<button type="button" class="search-clear" data-clear-search="1" aria-label="Clear search">×</button>' : '') +
       '</div>';
 
     if (state.filter || state.sort !== 'category') {
@@ -690,6 +698,13 @@
       btn.addEventListener('click', function () {
         state.tab = t.id;
         state.detail = null;
+        if (state.query) {
+          state.query = '';
+          const si = document.getElementById('app-search');
+          const sc = document.getElementById('search-clear');
+          if (si) si.value = '';
+          if (sc) sc.hidden = true;
+        }
         if (t.id !== 'apps') state.filter = null;
         writeStored(TAB_KEY, t.id);
         renderTabs();
@@ -702,10 +717,14 @@
 
   function renderView() {
     const host = document.getElementById('view');
+    const searchBox = document.getElementById('global-search');
+    if (searchBox) searchBox.hidden = Boolean(state.detail);
     recentUse = readRecent();
     if (state.detail) {
       const app = data.apps.find(a => a.id === state.detail);
       host.innerHTML = app ? viewDetail(app) : viewApps();
+    } else if (state.query.trim()) {
+      host.innerHTML = viewSearch();
     } else if (state.tab === 'apps') {
       host.innerHTML = viewApps();
     } else if (state.tab === 'categories') {
@@ -909,31 +928,35 @@
 
     document.getElementById('toast-close').addEventListener('click', hideToast);
 
-    document.addEventListener('input', function (evt) {
-      if (evt.target && evt.target.id === 'app-search') {
-        state.query = evt.target.value;
-        const results = document.getElementById('apps-results');
-        if (results) {
-          results.innerHTML = renderAppsResults();
-          if (isLauncherMode()) decorateForLauncher(results);
+    const searchInput = document.getElementById('app-search');
+    const searchClear = document.getElementById('search-clear');
+    if (searchInput) {
+      searchInput.placeholder = 'Search ' + data.apps.length + ' apps…';
+      searchInput.addEventListener('input', function () {
+        state.query = searchInput.value;
+        if (searchClear) searchClear.hidden = !state.query;
+        renderView();
+      });
+      searchInput.addEventListener('keydown', function (evt) {
+        if (evt.key === 'Escape' && state.query) {
+          state.query = '';
+          searchInput.value = '';
+          if (searchClear) searchClear.hidden = true;
+          renderView();
         }
-        const wrap = evt.target.closest('.search-wrap');
-        if (wrap) {
-          let clr = wrap.querySelector('.search-clear');
-          if (state.query && !clr) {
-            clr = document.createElement('button');
-            clr.type = 'button';
-            clr.className = 'search-clear';
-            clr.setAttribute('data-clear-search', '1');
-            clr.setAttribute('aria-label', 'Clear search');
-            clr.textContent = '×';
-            wrap.appendChild(clr);
-          } else if (!state.query && clr) {
-            clr.remove();
-          }
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        state.query = '';
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
         }
-      }
-    });
+        searchClear.hidden = true;
+        renderView();
+      });
+    }
   }
 
   /* ------------------------------------------------ eden ambient light */
