@@ -217,31 +217,39 @@ body::after {
   z-index: 1;
   max-width: 720px;
   margin: 0 auto;
-  padding: clamp(22px, 5vw, 40px) clamp(16px, 4vw, 28px) 120px;
+  padding: clamp(78px, 8vw, 92px) clamp(16px, 4vw, 28px) 120px;
 }
 
 /* --------------------------------------------------------------- shared site nav */
 
-.eden-nav {
+.site-topbar {
+  position: fixed;
+  z-index: 40;
+  inset: env(safe-area-inset-top, 0px) clamp(1.2rem, 4vw, 3.2rem) auto;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: clamp(22px, 3.2vw, 34px);
+  pointer-events: none;
+}
+.site-topbar > * {
+  pointer-events: auto;
 }
 .eden-wordmark {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 400 26px/1 'Instrument Serif', Georgia, serif;
+  font: 400 28px/1 'Instrument Serif', Georgia, serif;
   letter-spacing: -0.015em;
   color: var(--strong);
   text-decoration: none;
+  white-space: nowrap;
 }
 .eden-wordmark span {
   color: #555aad;
-  font: 20px/1 Georgia, serif;
+  font: 22px/1 Georgia, serif;
 }
 body[data-theme="ash"] .eden-wordmark span,
 body[data-theme="metal"] .eden-wordmark span,
@@ -251,7 +259,7 @@ body[data-theme="machined"] .eden-wordmark span {
 .eden-nav-links {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
@@ -268,16 +276,16 @@ body[data-theme="machined"] .eden-nav-links {
 .eden-nav-links a {
   padding: 6px 14px;
   border-radius: 999px;
-  font: 600 12.5px/1.2 Manrope, system-ui, -apple-system, sans-serif;
+  font: 600 13px/1.2 Manrope, system-ui, -apple-system, sans-serif;
   color: var(--muted);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease;
 }
 .eden-nav-links a:hover,
 .eden-nav-links a[aria-current="page"] {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.18));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.2));
   color: var(--strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 body[data-theme="ash"] .eden-nav-links a:hover,
 body[data-theme="ash"] .eden-nav-links a[aria-current="page"],
@@ -287,6 +295,17 @@ body[data-theme="machined"] .eden-nav-links a:hover,
 body[data-theme="machined"] .eden-nav-links a[aria-current="page"] {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+@media (max-width: 680px) {
+  .site-topbar {
+    position: relative;
+    inset: auto;
+    padding: 14px clamp(16px, 4vw, 24px) 0;
+    min-height: 0;
+  }
+  .eden-wordmark { font-size: 24px; }
+  .eden-nav-links a { padding: 5px 11px; font-size: 12px; }
+  .shell { padding-top: 18px; }
 }
 
 /* --------------------------------------------------------------- header */
@@ -1106,18 +1125,21 @@ a.route.is-link:hover { opacity: 1; background: var(--surface-2); border-color: 
 /* ------------------------------------------------------------ wide screens */
 
 @media (min-width: 900px) {
-  .shell { max-width: 1180px; padding-left: 268px; padding-bottom: 60px; }
+  .shell { max-width: 1180px; padding-left: 268px; padding-top: 92px; padding-bottom: 60px; }
   .tabbar {
-    top: 0;
+    top: 84px;
+    left: 20px;
+    bottom: auto;
     right: auto;
-    width: 240px;
+    width: 224px;
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch;
     gap: 4px;
-    padding: 34px 16px;
-    border-top: 0;
-    border-right: 1px solid var(--tab-line);
+    padding: 14px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 18px 40px -24px rgba(43, 34, 51, 0.18);
   }
   .tab { flex-direction: row; justify-content: flex-start; gap: 12px; border-radius: 14px; padding: 12px 14px; }
   .tab.is-active { background: var(--surface); }
