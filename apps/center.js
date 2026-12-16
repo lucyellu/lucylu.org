@@ -32,12 +32,12 @@
   const TAB_KEY = 'appCenter.tab';
   const MODES = ['local', 'public'];
 
-  const SORT_KEY = 'appGarden.sort';
+  const SORT_KEY = 'appGarden.sort.v2';
   const SORTS = [
+    { id: 'modified', name: 'Most recently updated', heading: 'All apps · recently updated' },
+    { id: 'created', name: 'Date created', heading: 'All apps · newest first' },
     { id: 'category', name: 'Category', heading: '' },
     { id: 'alpha', name: 'Name A–Z', heading: 'All apps · A–Z' },
-    { id: 'created', name: 'Date created', heading: 'All apps · newest first' },
-    { id: 'modified', name: 'Date modified', heading: 'All apps · recently changed' },
     { id: 'used', name: 'Last used', heading: 'All apps · last opened' }
   ];
   // Sort ids that have been renamed, so a saved preference still resolves.
@@ -93,7 +93,7 @@
     let saved = null;
     try { saved = localStorage.getItem(SORT_KEY); } catch (e) { /* storage disabled */ }
     saved = SORT_ALIASES[saved] || saved;
-    return SORTS.some(s => s.id === saved) ? saved : 'category';
+    return SORTS.some(s => s.id === saved) ? saved : 'modified';
   }
 
   /* ------------------------------------------------------------ url logic */
