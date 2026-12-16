@@ -24,7 +24,18 @@
   --gutter: clamp(24px, 7vw, 108px);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg); }
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(site-wordmark),
+::view-transition-group(site-nav) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--ui); overflow-x: clip; touch-action: pan-y pinch-zoom; }
 a { color: inherit; }
@@ -64,12 +75,12 @@ body.drag #gl, body.drag { cursor: grabbing; }
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 600;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.06));
+  font: 600 13px/1.25 var(--ui);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
   backdrop-filter: blur(22px) saturate(1.9);
   -webkit-backdrop-filter: blur(22px) saturate(1.9);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 8px 20px -12px rgba(43, 34, 51, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(43, 34, 51, 0.04), 0 14px 32px -20px rgba(43, 34, 51, 0.18);
+  view-transition-name: site-nav;
 }
 .topbar nav a {
   padding: 6px 14px;
@@ -85,8 +96,8 @@ body.drag #gl, body.drag { cursor: grabbing; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 .footer a:hover { text-decoration: underline; }
-.wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 28px/1 var(--display); }
-.wordmark span { color: #555aad; font: 23px/1 Georgia, serif; }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 400 28px/1 var(--display); letter-spacing: -0.015em; view-transition-name: site-wordmark; }
+.wordmark span { color: #555aad; font: 22px/1 Georgia, serif; }
 
 #experience > section { position: relative; min-height: 130svh; display: flex; align-items: center; padding: 0 var(--gutter); overflow: visible; z-index: 1; pointer-events: none; }
 #experience > section:first-child { min-height: 112svh; }

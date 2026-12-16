@@ -2,6 +2,37 @@
    Themes are token sets on <body data-theme>; everything below is written
    against the tokens, with dedicated material layers for "eden" and "metal". */
 
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/google/InstrumentSerif-normal-400-latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/google/InstrumentSerif-italic-400-latin.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/google/Manrope-var-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(site-wordmark),
+::view-transition-group(site-nav) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html { background: #fbf4ea; }
+
 /* ---------------------------------------------------------------- themes */
 
 :root,
@@ -225,12 +256,12 @@ body::after {
 .site-topbar {
   position: fixed;
   z-index: 40;
-  inset: env(safe-area-inset-top, 0px) clamp(1.2rem, 4vw, 3.2rem) auto;
+  inset: env(safe-area-inset-top, 0px) clamp(24px, 7vw, 108px) auto;
   min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   pointer-events: none;
 }
@@ -246,6 +277,7 @@ body::after {
   color: var(--strong);
   text-decoration: none;
   white-space: nowrap;
+  view-transition-name: site-wordmark;
 }
 .eden-wordmark span {
   color: #555aad;
@@ -262,10 +294,12 @@ body[data-theme="machined"] .eden-wordmark span {
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
+  font: 600 13px/1.25 Manrope, system-ui, -apple-system, sans-serif;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
   backdrop-filter: blur(22px) saturate(1.9);
   -webkit-backdrop-filter: blur(22px) saturate(1.9);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(43, 34, 51, 0.04), 0 14px 32px -20px rgba(43, 34, 51, 0.18);
+  view-transition-name: site-nav;
 }
 body[data-theme="ash"] .eden-nav-links,
 body[data-theme="metal"] .eden-nav-links,
@@ -276,7 +310,7 @@ body[data-theme="machined"] .eden-nav-links {
 .eden-nav-links a {
   padding: 6px 14px;
   border-radius: 999px;
-  font: 600 13px/1.2 Manrope, system-ui, -apple-system, sans-serif;
+  font: inherit;
   color: var(--muted);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease;
