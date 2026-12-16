@@ -12,10 +12,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Garden">
+<link rel="preload" href="/fonts/google/InstrumentSerif-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/google/Manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Inter+Tight:wght@200;300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="center.css?v=seamless1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="center.css?v=seamless2">
+<script type="speculationrules">{"prerender":[{"urls":["/","/blog/","/research/"],"eagerness":"moderate"}],"prefetch":[{"urls":["/","/blog/","/research/","/search/"],"eagerness":"eager"}]}</script>
 </head>
 <body data-theme="eden">
   <script>
@@ -125,7 +129,7 @@
     <button type="button" id="toast-close" aria-label="Dismiss" style="border:0;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--faint);padding:4px 6px;">×</button>
   </div>
 
-  <script src="apps.js"></script>
-  <script src="center.js"></script>
+  <script src="apps.js" defer></script>
+  <script src="center.js" defer></script>
 </body>
 </html>

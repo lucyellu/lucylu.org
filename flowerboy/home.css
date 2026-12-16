@@ -189,18 +189,42 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
 .social-links { justify-content: center; margin-top: 26px; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid #30213c2b; font-size: 13px; }
 
-@media (max-width: 650px) {
-  .topbar { min-height: 60px; }
-  .wordmark { font-size: 23px; gap: 5px; }
-  .wordmark span { font-size: 17px; }
-  .topbar nav { font-size: 13px; }
-  #experience > section { min-height: 112svh; padding-right: max(var(--gutter), 36px); }
-  #experience > section:first-child { min-height: 102svh; }
+@media (max-width: 680px) {
+  .topbar {
+    inset: env(safe-area-inset-top, 0px) 14px auto;
+    min-height: 0;
+    padding-top: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .wordmark { font-size: 24px; gap: 6px; }
+  .wordmark span { font-size: 18px; }
+  .topbar nav {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 3px;
+    font-size: 12.5px;
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a {
+    padding: 8px 11px;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #experience > section { min-height: 100svh; padding-right: max(var(--gutter), 36px); }
+  #experience > section:first-child { min-height: 100svh; padding-top: 118px; }
   #experience > .pl { padding-right: max(var(--gutter), 36px); }
   .section-nav { right: 2px; }
   .copy p { font-size: 1rem; }
   .work-list { grid-template-columns: 1fr; }
   .work-list li:nth-last-child(2) { border-bottom: 0; }
+  .finding { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
 }
 #experience, #gl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .button:active, .section-nav button:active { transform: scale(.94); }

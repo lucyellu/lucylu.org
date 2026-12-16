@@ -65,11 +65,13 @@
   });
 
   let gl = null;
-  try { gl = cv.getContext('webgl', { antialias: false }); } catch (e) { gl = null; }
-  let W = innerWidth, H = innerHeight, dpr = 1;
+  try { gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+  let W = innerWidth, H = innerHeight, dpr = 1, isMobile = W <= 768;
   function resize() {
     W = innerWidth; H = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1200000 / Math.max(1, W * H)));
+    isMobile = W <= 768;
+    const cap = isMobile ? 1 : 1.5;
+    dpr = Math.min(devicePixelRatio || 1, cap, Math.sqrt((isMobile ? 500000 : 1200000) / Math.max(1, W * H)));
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     if (gl) gl.viewport(0, 0, cv.width, cv.height);
@@ -113,9 +115,14 @@
   const bArr = new Float32Array(15);
   let sm = 0;
   let nightMix = document.documentElement.dataset.theme === 'night' ? 1 : 0;
+  let lastFrame = 0;
+  let rafId = 0;
 
   function draw(now) {
-    if (!reduced) requestAnimationFrame(draw);
+    if (document.hidden) { rafId = 0; return; }
+    if (!reduced) rafId = requestAnimationFrame(draw);
+    if (!reduced && isMobile && now - lastFrame < 32) return;
+    lastFrame = now;
     const t = reduced ? 0 : now / 1000;
     const asp = W / Math.max(1, H);
     const maxS = Math.max(1, document.documentElement.scrollHeight - H);
@@ -161,7 +168,10 @@
     });
   }
 
-  requestAnimationFrame(draw);
+  rafId = requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !reduced && !rafId) rafId = requestAnimationFrame(draw);
+  });
   if (reduced) {
     new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }

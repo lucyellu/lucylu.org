@@ -126,6 +126,8 @@
   position: relative;
   padding: 1.25rem 1.45rem;
   border-radius: 22px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.06));
   backdrop-filter: blur(22px) saturate(1.9);
   -webkit-backdrop-filter: blur(22px) saturate(1.9);
