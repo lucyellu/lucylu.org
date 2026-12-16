@@ -2,7 +2,7 @@
 (() => {
   if (!document.querySelector('script[src*="/eden-ambient.js"]')) {
     const s = document.createElement('script');
-    s.src = '/eden-ambient.js?v=mobile5';
+    s.src = '/eden-ambient.js?v=84bfbf61';
     s.defer = true;
     document.head.appendChild(s);
   }

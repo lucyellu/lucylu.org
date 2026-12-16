@@ -1,7 +1,7 @@
 /* Blog posts: a paper-and-ink reader. Shared by every page in /blog/<post>/. */
 
-@import url('/eden-glass.css?v=caslon1');
-@import url('/fonts/agitan.css'); /* headline face; Instrument Serif leads in Eden */
+@import url('/eden-glass.css?v=f31f6c26');
+@import url('/fonts/agitan.css?v=8ff2e7ea'); /* headline face; Instrument Serif leads in Eden */
 
 :root,
 [data-theme="paper"] {

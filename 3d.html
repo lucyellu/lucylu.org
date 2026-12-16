@@ -3071,11 +3071,6 @@ function hideLoader() {
   const gc = document.createElement('script');
   gc.async = true; gc.src = 'https://gc.zgo.at/count.js'; gc.dataset.goatcounter = 'https://lucylu.goatcounter.com/count';
   document.body.appendChild(gc);
-  // repeat visits: three.js, fonts and sounds come from the device instead of the network (see sw.js)
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
-    const urls = ['/', ...performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin))];
-    reg.active && reg.active.postMessage({ warm: urls });
-  }).catch(() => {});
 }
 
 let last = performance.now() / 1000;
