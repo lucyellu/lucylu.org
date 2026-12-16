@@ -32,7 +32,34 @@ html[data-theme="night"] { background: #12101b; }
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-normal-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-normal-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-italic-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
 :root {
+  /* Blog post titles (the music page's title face). Swap this one line to try another. */
+  --post-title-font: 'Libre Caslon Condensed', Georgia, serif;
   --eden-display: 'Instrument Serif', Georgia, serif;
   --eden-ui: Manrope, system-ui, -apple-system, sans-serif;
   --eden-paper: #fbf4ea;
@@ -205,6 +232,11 @@ body:has(> main > .eden-nav) > main {
   color: var(--eden-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
+[data-theme="night"] .eden-nav-links a:hover,
+[data-theme="night"] .eden-nav-links a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
 @media (max-width: 680px) {
   .eden-nav {
     position: relative;
@@ -242,11 +274,124 @@ body:has(> main > .eden-nav) > main {
   }
 }
 
+/* Once the page scrolls, a soft paper fade sits behind the header so text
+   passing under the wordmark stays out of its way (eden-ambient.js sets the class). */
+.eden-nav::before,
+.site-topbar::before,
+.site-reader-bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * clamp(24px, 7vw, 108px)) -22px;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--eden-paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  transition: opacity 0.3s ease;
+}
+.eden-scrolled .eden-nav::before,
+.eden-scrolled .site-topbar::before,
+.eden-scrolled .site-reader-bar::before { opacity: 1; }
+
+/* Page masthead: the home page's title pattern, for the inner pages.
+   <p class="page-eyebrow">…</p><h1 class="page-title">App <i>Garden</i></h1><p class="page-dek">…</p> */
+.page-eyebrow {
+  margin: 0 0 14px;
+  font: 700 11px/1.4 var(--eden-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--eden-ink-muted);
+}
+.page-title {
+  margin: 0;
+  font: 400 clamp(3.4rem, 8vw, 6.2rem)/0.92 var(--eden-display);
+  letter-spacing: -0.02em;
+  color: var(--eden-ink);
+}
+.page-title i, .page-title em { font-style: italic; color: var(--eden-accent); }
+.page-dek {
+  max-width: 30rem;
+  margin: 18px 0 0;
+  font: 400 1.08rem/1.6 var(--eden-ui);
+  color: var(--eden-ink-muted);
+}
+.page-dek b { font-weight: 700; color: var(--eden-ink); }
+
+/* Site footer, shared by the inner pages. */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px 28px;
+  max-width: calc(1080px + 2 * clamp(24px, 7vw, 108px));
+  margin: 96px auto 0;
+  padding: 28px clamp(24px, 7vw, 108px) max(36px, env(safe-area-inset-bottom, 0px));
+  font: 500 13px/1.5 var(--eden-ui);
+  color: var(--eden-ink-muted);
+}
+.site-footer .eden-wordmark { font-size: 24px; view-transition-name: none; }
+.site-footer .eden-wordmark span { font-size: 18px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer nav a:hover { color: var(--eden-ink); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer .site-footer-mail { color: var(--eden-ink); font-weight: 700; }
+
+/* ---- phones and tablets ----
+   Phones (≤680px): the header sticks to the top on a frosted bar, tucks away while you
+   scroll down and slides back as soon as you scroll up (eden-ambient.js sets .nav-tucked).
+   Touch screens of any size get finger-sized targets and 16px inputs (no iOS zoom on focus). */
+@media (max-width: 680px), (max-height: 500px) and (pointer: coarse) {
+  .eden-nav,
+  .site-topbar,
+  .topbar.site-reader-bar {
+    position: sticky !important;
+    top: 0;
+    z-index: 45;
+    margin-bottom: 18px;
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .eden-nav::before,
+  .site-topbar::before,
+  .site-reader-bar::before {
+    inset: 0;
+    background: color-mix(in srgb, var(--eden-paper) 80%, transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--eden-paper) 80%, transparent), 0 1px 0 100vmax rgba(43, 34, 51, 0.06);
+    clip-path: inset(0 -100vmax -1px);
+  }
+  .nav-tucked .eden-nav,
+  .nav-tucked .site-topbar,
+  .nav-tucked .topbar.site-reader-bar { transform: translateY(calc(-100% - 2px)); }
+}
+@media (pointer: coarse) {
+  .eden-nav-links a { padding-top: 10px; padding-bottom: 10px; }
+  .site-footer nav a { padding: 8px 0; }
+  .site-footer { row-gap: 6px; }
+  input, textarea, select { font-size: max(16px, 1em) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eden-nav, .site-topbar, .topbar.site-reader-bar { transition: none; }
+}
+
+@media (max-width: 380px) {
+  .eden-nav-links { flex-wrap: nowrap; gap: 0; }
+  .eden-nav-links a { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+}
 @media print {
   .eden-site-gl,
   .eden-site-grain,
   .eden-site-flora,
-  .eden-nav {
+  .eden-nav,
+  .site-footer {
     display: none !important;
   }
 }

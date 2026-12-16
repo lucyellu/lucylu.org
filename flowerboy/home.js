@@ -129,6 +129,7 @@ function frame(now){
  const pastExperience=experience.getBoundingClientRect().bottom<H/2;
  bfEl.style.visibility=pastExperience?'hidden':'';
  nav.classList.toggle('past-experience',pastExperience);
+ document.documentElement.classList.toggle('home-past',pastExperience);
  if(pastExperience){lastY=scrollY;return}
  const reduced=motion.matches,t=reduced?0:now/1000,asp=W/H;
  const bounds=secs.map(section=>section.getBoundingClientRect());
@@ -360,4 +361,22 @@ $('#gv').onclick=e=>{grav=!grav;e.target.setAttribute('aria-pressed',grav);e.tar
 $('#sk').onclick=()=>objs.forEach(o=>{o.vx+=rnd(-700,700);o.vy-=rnd(300,1100);o.vr+=rnd(-4,4)});
 $('#cr').onclick=()=>{objs.length=0};
 new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<6;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),i%2?'flower':'globe');['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
+})();
+
+/* Header and hint on small screens: the hint fades once you've started scrolling; on phones
+   the header sits on a frosted bar once the page moves, tucks away while you scroll down and
+   comes back on any scroll up. */
+(()=>{
+ const root=document.documentElement,hint=document.getElementById('hint'),phone=matchMedia('(max-width: 680px), (max-height: 500px) and (pointer: coarse)');
+ let lastY=scrollY;
+ const onScroll=()=>{
+  const y=Math.max(0,scrollY);
+  root.classList.toggle('eden-scrolled',y>12);
+  if(hint&&y>innerHeight*.6)hint.style.opacity=0;
+  const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.topbar');
+  if(!phone.matches||y<120||busy){root.classList.remove('nav-tucked');lastY=y;return}
+  if(Math.abs(y-lastY)<8)return;
+  root.classList.toggle('nav-tucked',y>lastY);lastY=y;
+ };
+ addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();

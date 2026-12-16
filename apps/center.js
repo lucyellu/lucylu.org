@@ -290,6 +290,13 @@
       return '<span class="pill pill-off">' + escapeHtml(unavailableTag(app)) + '</span>';
     }
     const base = 'pill' + (extraClass ? ' ' + extraClass : '');
+    // On phones, rows show one button (the preferred one) so names have room.
+    if (loc && web && !extraClass && window.matchMedia('(max-width: 680px)').matches) {
+      const only = state.mode === 'public'
+        ? Object.assign({}, app, { url: '', launchId: '' })
+        : Object.assign({}, app, { publicUrl: '' });
+      if (state.mode !== 'public' || publicHref(only)) return openPill(only, extraClass);
+    }
     const both = Boolean(loc && web);
     const localCls = base + (both && state.mode === 'public' ? ' pill-secondary' : '');
     const webCls = base + (both && state.mode === 'local' ? ' pill-secondary' : '');
@@ -426,7 +433,7 @@
 
     let html = '<div class="title-block">' +
       '<div class="eyebrow">' + escapeHtml(todayLabel) + ' · A personal garden</div>' +
-      '<h1 class="view-title">Today</h1></div>' +
+      '<h2 class="view-title">Today</h2></div>' +
       '<div class="section">' + heroBlock + '</div>';
 
     if (recent.length) {
@@ -494,7 +501,7 @@
     const apps = sortApps(data.apps).filter(a => matchesQuery(a, q));
     let html = '<div class="title-block">' +
       '<div class="eyebrow">Search · ' + apps.length + (apps.length === 1 ? ' match' : ' matches') + '</div>' +
-      '<h1 class="view-title">Results</h1></div>';
+      '<h2 class="view-title">Results</h2></div>';
     if (!apps.length) {
       return html + '<div class="empty">No apps match “' + escapeHtml(state.query.trim()) + '”</div>';
     }
@@ -507,7 +514,7 @@
     const where = state.mode === 'public' ? 'on the web' : 'locally';
 
     let html = '<div class="title-block">' +
-      '<h1 class="view-title">Apps</h1>' +
+      '<h2 class="view-title">Apps</h2>' +
       '<div class="eyebrow" style="margin-top:10px;font-size:10px;">' +
         reachable + ' of ' + data.apps.length + ' open ' + where +
       '</div>';
@@ -530,7 +537,7 @@
   }
 
   function viewCategories() {
-    let html = '<div class="title-block"><h1 class="view-title">Categories</h1></div><div class="section"><div class="tiles">';
+    let html = '<div class="title-block"><h2 class="view-title">Categories</h2></div><div class="section"><div class="tiles">';
 
     data.categories.forEach(function (cat, i) {
       const apps = appsIn(cat.id);
@@ -559,7 +566,7 @@
   function viewPlay() {
     return '<div class="title-block">' +
       '<div class="eyebrow">Interactive · Flower Boy</div>' +
-      '<h1 class="view-title">Colour <em>playground</em></h1>' +
+      '<h2 class="view-title">Colour <em>playground</em></h2>' +
       '<p class="play-copy">Drag on empty space to pull out a globe, a flower (five kinds) or a bug; the further you drag, the bigger it grows. Bees visit flowers and carry colour from one to the next. Drag an object to throw it, click one to recolour it, and colliding objects trade colours.</p>' +
     '</div>' +
     '<div class="play-wrap">' +
@@ -823,6 +830,7 @@
     const searchBox = document.getElementById('global-search');
     if (searchBox) searchBox.hidden = Boolean(state.detail || state.tab === 'play');
     recentUse = readRecent();
+    document.body.classList.toggle('in-detail', Boolean(state.detail));
     if (state.detail) {
       const app = data.apps.find(a => a.id === state.detail);
       host.innerHTML = app ? viewDetail(app) : viewApps();
@@ -1582,7 +1590,8 @@
 
     const playTurnBtn = document.getElementById('play-turn');
     if (playTurnBtn) {
-      playTurnBtn.onclick = () => { if (edenEngine) edenEngine.turnLight(); };
+      if (!edenEngine) playTurnBtn.style.display = "none";
+      else playTurnBtn.onclick = () => edenEngine.turnLight();
     }
 
     if (!motionMQ.matches) {
@@ -2035,6 +2044,19 @@
     renderView();
     wireGlobalEvents();
     if (isLauncherMode()) buildAddButton();
+
+    // /apps/#<id> (linked from the home page) opens that app's details.
+    const openFromHash = function () {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id && data.apps.some(a => a.id === id) && state.detail !== id) openDetail(id);
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+
+    // Rotating a phone/tablet across the phone breakpoint changes how many buttons a row shows.
+    window.matchMedia('(max-width: 680px)').addEventListener('change', function () {
+      if (state.tab !== 'play' || state.detail) renderView();
+    });
   }
 
   if (document.readyState === 'loading') {

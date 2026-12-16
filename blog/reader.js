@@ -2,7 +2,7 @@
 (() => {
   if (!document.querySelector('script[src*="/eden-ambient.js"]')) {
     const s = document.createElement('script');
-    s.src = '/eden-ambient.js?v=night1';
+    s.src = '/eden-ambient.js?v=mobile5';
     s.defer = true;
     document.head.appendChild(s);
   }
@@ -24,26 +24,57 @@
   const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
 
-  // Keep consistent site-wide navigation inside individual blog posts so visitors never feel stranded
-  const topbarLeft = document.querySelector('.topbar-left');
-  if (topbarLeft && topbarLeft.querySelector('.back') && !topbarLeft.querySelector('.eden-wordmark')) {
+  // Every page on lucylu.org shares one header: wordmark on the left, the site nav on the right.
+  // Posts add their reading tools (text size, night, index) in a second pill beside the nav.
+  const NAV_LINKS =
+    '<a href="/">Home</a>' +
+    '<a href="/research/">Research</a>' +
+    '<a href="/blog/" aria-current="page">Blog</a>' +
+    '<a href="/apps/">Apps</a>' +
+    '<a href="/#contact">Contact</a>';
+  const topbar = document.querySelector('.topbar');
+  const topbarLeft = topbar?.querySelector('.topbar-left');
+  const topbarRight = topbar?.querySelector('.topbar-right');
+  if (topbar && topbarLeft && !topbar.classList.contains('site-reader-bar')) {
+    topbar.classList.add('site-reader-bar');
     const wordmark = document.createElement('a');
     wordmark.className = 'eden-wordmark reader-wordmark';
     wordmark.href = '/';
     wordmark.setAttribute('aria-label', 'Lucy Lu, home');
     wordmark.innerHTML = '<span aria-hidden="true">✿</span>Lucy Lu';
+    const back = topbarLeft.querySelector('.back, .eden-wordmark');
+    if (back) back.replaceWith(wordmark); else topbarLeft.prepend(wordmark);
+    topbarLeft.querySelector('.reader-site-nav')?.remove();
 
     const siteNav = document.createElement('nav');
     siteNav.className = 'eden-nav-links reader-site-nav';
     siteNav.setAttribute('aria-label', 'Main navigation');
-    siteNav.innerHTML =
-      '<a href="/">Home</a>' +
-      '<a href="/research/">Research</a>' +
-      '<a href="/blog/" aria-current="page">Blog</a>' +
-      '<a href="/apps/">Apps</a>' +
-      '<a href="/research/#contact">Contact</a>';
+    siteNav.innerHTML = NAV_LINKS;
+    if (topbarRight) {
+      const tools = document.createElement('div');
+      tools.className = 'reader-tools';
+      tools.setAttribute('role', 'group');
+      tools.setAttribute('aria-label', 'Reading tools');
+      tools.append(...topbarRight.childNodes);
+      topbarRight.append(siteNav, tools);
+    } else {
+      topbar.append(siteNav);
+    }
+  }
+  document.querySelectorAll('.eden-nav-links a[href="/research/#contact"]').forEach(a => a.setAttribute('href', '/#contact'));
 
-    topbarLeft.querySelector('.back').replaceWith(wordmark, siteNav);
+  // The site footer, as on the App Garden.
+  if (!document.querySelector('.site-footer')) {
+    const foot = document.createElement('footer');
+    foot.className = 'site-footer';
+    foot.innerHTML =
+      '<a class="eden-wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span>Lucy Lu</a>' +
+      '<a class="site-footer-mail" href="mailto:hello@lucylu.org">hello@lucylu.org</a>' +
+      '<nav aria-label="Elsewhere"><a href="/research/">Research</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a>' +
+      '<a href="/blog/feed.xml">RSS</a><a href="https://github.com/lucyellu">GitHub</a>' +
+      '<a href="https://www.youtube.com/@lucyxlu">YouTube</a><a href="https://x.com/laissez_fairie">X</a>' +
+      '<a href="https://instagram.com/lucyellu">Instagram</a></nav>';
+    (document.querySelector('main') || document.body).after(foot);
   }
 
   // Upgrade any legacy Paper/Sepia/Night .themes group into a single Night Mode toggle button

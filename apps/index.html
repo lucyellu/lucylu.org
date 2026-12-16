@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>App Garden</title>
+<title>App Garden — Lucy Lu</title>
+<meta name="description" content="Games, tools and toys by Lucy Lu: browser apps you can open now, and local apps you can run on your own machine.">
 <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml" sizes="any">
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180">
@@ -14,11 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="Garden">
 <link rel="preload" href="/fonts/google/InstrumentSerif-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/google/Manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="center.css?v=seamless2">
+<link rel="stylesheet" href="/eden-glass.css?v=caslon1">
+<link rel="stylesheet" href="center.css?v=mobile6">
 <script type="speculationrules">{"prerender":[{"urls":["/","/blog/","/research/"],"eagerness":"moderate"}],"prefetch":[{"urls":["/","/blog/","/research/","/search/"],"eagerness":"eager"}]}</script>
 </head>
 <body data-theme="eden">
@@ -31,25 +29,6 @@
       }
     } catch (e) {}
   </script>
-  <canvas id="eden-gl" class="eden-gl" aria-hidden="true"></canvas>
-  <div id="eden-flora" class="eden-flora" aria-hidden="true"></div>
-  <svg id="eden-bf" class="eden-bf" viewBox="-100 -100 200 200" aria-hidden="true">
-    <g fill="#6f86e0">
-      <g id="eden-wl">
-        <path d="M0 -4C-40 -70 -115 -50 -92 5C-80 40 -30 30 0 -4Z"/>
-        <path d="M0 4C-30 15 -75 60 -45 90C-18 105 0 50 0 4Z"/>
-      </g>
-      <g id="eden-wr">
-        <path d="M0 -4C40 -70 115 -50 92 5C80 40 30 30 0 -4Z"/>
-        <path d="M0 4C30 15 75 60 45 90C18 105 0 50 0 4Z"/>
-      </g>
-      <ellipse rx="5" ry="42" cy="2"/>
-    </g>
-  </svg>
-  <div class="page-aura"></div>
-  <nav id="eden-scenes" class="eden-scenes eden-only" aria-label="Light scenes"></nav>
-  <div id="eden-hint" class="eden-hint eden-only" aria-hidden="true">Scroll to drift · drag to hold the light · click to turn it</div>
-
   <header class="site-topbar">
     <a class="eden-wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span>Lucy Lu</a>
     <nav class="eden-nav-links" aria-label="Main navigation">
@@ -57,14 +36,16 @@
       <a href="/research/">Research</a>
       <a href="/blog/">Blog</a>
       <a href="/apps/" aria-current="page">Apps</a>
-      <a href="/research/#contact">Contact</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </header>
 
   <main class="shell">
     <header class="top">
       <div class="top-brand">
-        <div class="wordmark">App <em>Garden</em></div>
+        <p class="page-eyebrow">Apps · games, tools and toys</p>
+        <h1 class="page-title">App <i>Garden</i></h1>
+        <p class="page-dek">Things I’ve built that you can use or play with.</p>
       </div>
       <div class="top-controls">
         <div id="mode-toggle" class="mode-toggle"></div>
@@ -75,14 +56,6 @@
           <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
-          </svg>
-        </button>
-        <button type="button" id="eden-motion-btn" class="theme-btn eden-only" aria-label="Pause ambient light" title="Pause ambient light">
-          <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M9 6v12"></path><path d="M15 6v12"></path>
-          </svg>
-          <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
-            <polygon points="8,5 19,12 8,19"></polygon>
           </svg>
         </button>
         <div class="sort-wrap">
@@ -105,6 +78,8 @@
       </div>
     </header>
 
+    <div class="garden-bar">
+    <nav id="tabbar" class="tabbar" aria-label="Sections"></nav>
     <div class="search-wrap global-search" id="global-search">
       <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7.5"></circle><path d="M20 20l-3.8-3.8"></path>
@@ -112,11 +87,16 @@
       <input type="search" id="app-search" class="search-input" placeholder="Search apps…" aria-label="Search apps" autocomplete="off">
       <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>×</button>
     </div>
+    </div>
 
     <div id="view"><div class="empty">Loading…</div></div>
   </main>
+  <footer class="site-footer">
+    <a class="eden-wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span>Lucy Lu</a>
+    <a class="site-footer-mail" href="mailto:hello@lucylu.org">hello@lucylu.org</a>
+    <nav aria-label="Elsewhere"><a href="/research/">Research</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a><a href="https://github.com/lucyellu">GitHub</a><a href="https://www.youtube.com/@lucyxlu">YouTube</a><a href="https://x.com/laissez_fairie">X</a><a href="https://instagram.com/lucyellu">Instagram</a></nav>
+  </footer>
 
-  <nav id="tabbar" class="tabbar" aria-label="Sections"></nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--toast-ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -130,6 +110,7 @@
   </div>
 
   <script src="apps.js" defer></script>
-  <script src="center.js?v=sort2" defer></script>
+  <script src="center.js?v=mobile2" defer></script>
+  <script src="/eden-ambient.js?v=mobile5" defer></script>
 </body>
 </html>

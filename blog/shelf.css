@@ -195,3 +195,42 @@
   .entry-title .arrow, .lead-more .arrow { transition: none; }
 }
 .shelf-page .colophon-body { display: flex; justify-content: space-between; gap: 1rem; }
+
+/* ---- page title: the shared lucylu.org masthead (eden-glass.css .page-*) ---- */
+.shelf-page .masthead.page-head { display: block; padding: clamp(1.2rem, 4vh, 2.4rem) 0 0; margin-bottom: 0; }
+.shelf-page .page-head .page-title { font-size: clamp(3.4rem, 8vw, 6.2rem); }
+.page-eyebrow .shelf-count::before { content: ' · '; }
+.shelf-page .year .rail-inner { top: 96px; }
+@media (max-width: 680px) {
+  .shelf-page .masthead.page-head { padding-top: .4rem; }
+}
+
+/* ---- phones: controls on one swipeable row; touch: finger-sized pills ---- */
+@media (max-width: 680px) {
+  .shelf-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -1.25rem;
+    padding: 4px 1.25rem 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .shelf-controls::-webkit-scrollbar { display: none; }
+  .shelf-ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
+  .shelf-ctrl-label { display: none; }
+  .shelf-search-link { flex-shrink: 0; margin-left: 0; }
+  .lead { padding: 1.6rem 1.25rem 1.8rem; margin-top: 1rem; }
+  .entry { padding: 1.1rem 1.15rem; }
+}
+@media (pointer: coarse) {
+  .shelf-pill { padding: 10px 14px; }
+  .shelf-search-link { padding: 11px 15px; }
+}
+@media (hover: none) {
+  .entry:hover, .lead:hover { transform: none; }
+}
+
+/* ---- post titles: Libre Caslon Condensed (eden-glass.css --post-title-font) ---- */
+.lead-title, .entry-title, .source li a { font-family: var(--post-title-font); font-weight: 600; letter-spacing: 0; }
+.entry-title { font-size: 1.42em; line-height: 1.12; }
+@media (max-width: 640px) { .entry-title { font-size: 1.32em; } }

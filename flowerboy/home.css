@@ -15,6 +15,30 @@
   font-weight: 400 800;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-normal-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-normal-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/google/LibreCaslonCondensed-italic-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
 :root {
   color-scheme: light;
   --ink: #2b2233;
@@ -265,3 +289,49 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
  #qualm .copy { padding-block:1rem }
 }
 @media (min-aspect-ratio: 4/3) { #home .fw:last-child { top: min(73svh, 100svh - var(--inset)); } }
+
+/* ---- phones and touch screens ---- */
+@media (max-width: 680px), (max-height: 500px) and (pointer: coarse) {
+  .topbar { padding-bottom: 8px; transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
+  .topbar::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -14px;
+    pointer-events: none;
+    opacity: 0;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgba(43, 34, 51, .06);
+    transition: opacity .3s ease;
+  }
+  .eden-scrolled .topbar::before { opacity: 1; }
+  .nav-tucked .topbar { transform: translateY(calc(-100% - 2px)); }
+  /* the section dots sit on top of the text on a phone; scrolling does the same job */
+  .section-nav { display: none; }
+  #experience > section { padding-right: var(--gutter); }
+  #experience > .pl { padding-right: var(--gutter); }
+}
+@media (pointer: coarse) {
+  .topbar nav a { padding-top: 10px; padding-bottom: 10px; }
+  .intro-links a:not(.button), .more-links a, .social-links a, .footer a { display: inline-block; padding: 8px 0; }
+  .section-nav button { width: 36px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar { transition: none; }
+}
+/* nav text follows the scene's ink, so it stays readable over the dark scenes */
+.topbar nav a { color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.topbar nav a:hover, .topbar nav a[aria-current="page"] { color: var(--ink); }
+/* once the page is past the light scenes, the header takes the portfolio's paper and ink */
+.home-past .topbar { --ink: #2b2233; --bg: #fbf1eb; }
+.topbar nav a:hover, .topbar nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--bg) 58%, rgba(255, 255, 255, 0.3));
+}
+@media (max-width: 380px) {
+  .topbar nav { gap: 0; }
+  .topbar nav a { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+}
+/* blog post titles share the blog's title face (Libre Caslon Condensed) */
+.articles a { font-family: 'Libre Caslon Condensed', Georgia, serif; font-weight: 600; letter-spacing: 0; }

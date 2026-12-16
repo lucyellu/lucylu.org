@@ -67,6 +67,24 @@ The **Sound** button (on by default from the first tap, turning it off is rememb
 
 `audio/` holds trimmed, loudness-matched web copies of the originals in `Ambient_and_SFX/`, which is kept out of git.
 
+## Shared page chrome
+
+Research, the App Garden, the blog index and every blog post share one layer: `eden-glass.css` (fonts, colours, the header, the `.page-eyebrow` / `.page-title` / `.page-dek` masthead and the `.site-footer`) and `eden-ambient.js` (the soft background light, the margin charms, and the paper fade behind the header once the page scrolls). The home page draws the same header from `flowerboy/home.css`.
+
+- **Header:** wordmark on the left, the glass nav pill (Home · Research · Blog · Apps · Contact) on the right, in the same place on every page. Contact goes to the home page's `#contact`.
+- **Blog posts** are written by Blog Studio with their own small top bar; `blog/reader.js` turns it into the site header, puts the reading tools (text size, night, index) in a pill beside the nav, and adds the site footer. Nothing in a post needs to change.
+- **App Garden** uses the shared light only in its default Eden theme; Metal, Paper and Ash hide it.
+- **Blog type:** post titles (on each post, on the Blog list, and in "From the blog" on the home page) use Libre Caslon Condensed, the music page's title face; page titles stay in Instrument Serif. Inside a post the details are IM Fell English: italic section headings, small-caps section numbers, a coloured drop cap at the start of each section after the opening, and an ivy leaf (hedera) between sections. These rules sit at the end of `blog/reader.css`; `--post-title-font` in `eden-glass.css` sets the title face. `font-lab/blog-type.html` (not published) compares the options.
+- **`/music/` is deliberately its own thing:** a dark, self-contained page with inline styles that loads none of the shared files above. Keep it that way.
+
+### Phones and tablets
+
+- **Phones** (680px wide or less, or a phone turned sideways): the header sits on a frosted bar, tucks away while you scroll down and comes back on any scroll up (`.nav-tucked`, set by `eden-ambient.js` and, on the home page, `flowerboy/home.js`). At 380px or less the five nav links tighten so they still fit on one line.
+- **Touch screens** get finger-sized targets and 16px form fields, so iOS doesn't zoom in when you tap a field.
+- **Home:** the section dots are hidden on phones, and the "Swipe to scroll" hint fades once you start scrolling.
+- **App Garden:** pill tabs beside search from 700px up (iPad); a bottom tab bar on phones. On phones each app row shows one button (Web on lucylu.org) and an app's details open with a compact title. `/apps/#<id>` opens that app.
+- **Blog:** on phones the sort and section controls sit on one swipeable row, and a post's Index opens as a sheet at the bottom of the screen.
+
 ## App store (`apps/`)
 
 `apps/index.html` is a store page for the games, web apps and toys, at [lucylu.org/apps](https://lucylu.org/apps/). Everything on it comes from `apps/catalog.js`; each entry's `access` decides its button and its "How to get it" note:

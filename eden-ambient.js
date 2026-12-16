@@ -2,6 +2,28 @@
 (function () {
   if (document.querySelector('.eden-site-gl')) return;
 
+  /* Header state: .eden-scrolled once the page moves; on phones, .nav-tucked hides the
+     header while scrolling down and brings it back on any scroll up. */
+  const root = document.documentElement;
+  const phone = window.matchMedia('(max-width: 680px), (max-height: 500px) and (pointer: coarse)');
+  let lastY = window.scrollY;
+  const markScrolled = () => {
+    const y = Math.max(0, window.scrollY);
+    root.classList.toggle('eden-scrolled', y > 12);
+    const toc = document.getElementById('toc');
+    const busy = (toc && !toc.hidden) || document.activeElement?.closest?.('.eden-nav, .site-topbar, .topbar');
+    if (!phone.matches || y < 120 || busy) {
+      root.classList.remove('nav-tucked');
+    } else if (Math.abs(y - lastY) > 8) {
+      root.classList.toggle('nav-tucked', y > lastY);
+    } else {
+      return;
+    }
+    lastY = y;
+  };
+  window.addEventListener('scroll', markScrolled, { passive: true });
+  markScrolled();
+
   const cv = document.createElement('canvas');
   cv.className = 'eden-site-gl';
   cv.setAttribute('aria-hidden', 'true');
