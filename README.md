@@ -55,7 +55,15 @@ The homepage is built to open quickly on a slow phone connection and an older de
 - **Shaders** are compiled with `renderer.compileAsync` before the first frame, off the main thread where the browser supports `KHR_parallel_shader_compile`.
 - **Adaptive quality:** the scene draws at up to 1.5 device pixels per CSS pixel. When frames run below about 40 fps it steps down: resolution a quarter at a time (to 1, or 0.75 on 1x screens), then a 1024 shadow map, then the water reflection redrawn every other frame. It climbs back when there's room.
 - **Light mode** starts on those lower settings, with antialiasing off, for phones with 4 or fewer cores or 3 GB or less memory, devices with 2 cores or 2 GB, and browsers with Data Saver on. `?lite` forces it; `?hq` turns all of this off and draws at up to 2x, for screenshots.
-- **Repeat visits:** `sw.js` (a service worker) keeps three.js, the fonts, sounds and images on the device. The page itself is always fetched fresh first, so a new deploy shows up on the next visit, and the cached copy is used if the network is down or takes over 4 seconds. It only touches the homepage and its files; other pages go straight to the network.
+- **Repeat visits:** the browser's own cache keeps three.js (its file name carries a hash), the fonts, sounds and images. There is no service worker any more: `sw.js` is a retired one that deletes the copies the old 3D homepage's worker kept, removes itself and reloads the tab once, so devices that visited before Dec 14, 2026 stop seeing an old homepage. Keep it for a few months, then delete it.
+
+## Updates show up right away
+
+Every stylesheet and script the pages share is loaded with `?v=` and a fingerprint of the file's contents (for example `/eden-glass.css?v=f31f6c26`). When a file changes, its address changes, so browsers fetch the new one instead of reusing their copy.
+
+- **After changing any `.css` or `.js` file,** run `node tools/asset-versions.mjs` before committing. It rewrites the `?v=` values in every page, stylesheet and script that points at a changed file. Don't write `?v=` values by hand.
+- A GitHub Action (`.github/workflows/check-asset-versions.yml`) fails if any page still points at an old version.
+- GitHub Pages lets browsers reuse a page for up to 10 minutes, and that can't be changed on Pages. So a page can lag a deploy by up to 10 minutes; a reload after that shows the new version.
 
 ## Sound
 
