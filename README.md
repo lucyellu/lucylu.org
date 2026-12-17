@@ -39,6 +39,10 @@ A **Colour / Etching / Dither** switch in the header redraws the same scene in p
 
 At **Dusk** both printed styles take colour (the palette's `tint` weight): the etching gets a thin watercolour wash of the scene's own colours, like an old map, and the dither prints each colour channel in four levels. The interface keeps Colour's fonts, sizes and rounded shapes in every style, so nothing moves when the style changes; Etching only recolours it in ink on paper. The choice is remembered per device; `?skin=color|ink|dither` picks one from the URL (`map` still opens Etching).
 
+## Contact card and footer
+
+Every main page (home, Research, Blog and its posts, Apps, CV, Search) ends with the same Contact card and footer line, first made for `research/`: the email form, the GitHub / LinkedIn / YouTube / Instagram / X pills that open a preview in place, **Show all previews**, and the `lucylu.org · App Store · Plain version · Contact` line. It lives in `site-contact.js` and `site-contact.css`; a page includes the script and puts `<div id="site-contact"></div>` where the card goes (`data-heading="none"` leaves out the small "Contact" heading, as on the homepage, which has its own). Blog pages get it through `blog/reader.js`. Change the card there, never in a page.
+
 ## Blog metadata
 
 After Blog Studio writes a post it runs `python tools/blog-meta.py`, which fills in what search engines and link previews read for every post on the Blog list: a tidy description, a preview image (the post's cover, else its first wide photo, else a title card drawn into `blog/img/<slug>/card.png`), the published date, Twitter tags and schema.org data between `<!-- blog-meta -->` markers. It also writes the RSS feed `blog/feed.xml` and sets every `<lastmod>` in `sitemap.xml` to a real date. Running it again changes nothing, so it's safe to run by hand after editing a post.

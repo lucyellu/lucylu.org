@@ -31,7 +31,7 @@
     '<a href="/research/">Research</a>' +
     '<a href="/blog/" aria-current="page">Blog</a>' +
     '<a href="/apps/">Apps</a>' +
-    '<a href="/#contact">Contact</a>';
+    '<a href="#contact">Contact</a>';
   const topbar = document.querySelector('.topbar');
   const topbarLeft = topbar?.querySelector('.topbar-left');
   const topbarRight = topbar?.querySelector('.topbar-right');
@@ -61,20 +61,14 @@
       topbar.append(siteNav);
     }
   }
-  document.querySelectorAll('.eden-nav-links a[href="/research/#contact"]').forEach(a => a.setAttribute('href', '/#contact'));
+  document.querySelectorAll('.eden-nav-links a[href="/research/#contact"], .eden-nav-links a[href="/#contact"]').forEach(a => a.setAttribute('href', '#contact'));
 
-  // The site footer, as on the App Garden.
-  if (!document.querySelector('.site-footer')) {
-    const foot = document.createElement('footer');
-    foot.className = 'site-footer';
-    foot.innerHTML =
-      '<a class="eden-wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span>Lucy Lu</a>' +
-      '<a class="site-footer-mail" href="mailto:hello@lucylu.org">hello@lucylu.org</a>' +
-      '<nav aria-label="Elsewhere"><a href="/research/">Research</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a>' +
-      '<a href="/blog/feed.xml">RSS</a><a href="https://github.com/lucyellu">GitHub</a>' +
-      '<a href="https://www.youtube.com/@lucyxlu">YouTube</a><a href="https://x.com/laissez_fairie">X</a>' +
-      '<a href="https://instagram.com/lucyellu">Instagram</a></nav>';
-    (document.querySelector('main') || document.body).after(foot);
+  // The Contact card and footer line from /research/, as on every main page.
+  if (!document.querySelector('script[src*="/site-contact.js"]')) {
+    const s = document.createElement('script');
+    s.src = '/site-contact.js?v=7388faae';
+    s.defer = true;
+    document.head.appendChild(s);
   }
 
   // Upgrade any legacy Paper/Sepia/Night .themes group into a single Night Mode toggle button
