@@ -54,8 +54,23 @@
     return 'local';
   }
 
+  // Is this Lucy? Local buttons only make sense on her own machines: the launcher, a local or LAN copy of
+  // the site, or a browser she has marked once by opening /apps/?owner=1 (?owner=0 unmarks it). Everyone
+  // else gets "Get" (add to Home Screen) where Local would be, and never sees the LAN addresses.
+  const OWNER_KEY = 'appGarden.owner';
+  const OWNER = (function () {
+    try {
+      const flag = new URLSearchParams(window.location.search).get('owner');
+      if (flag === '1') localStorage.setItem(OWNER_KEY, '1');
+      if (flag === '0') localStorage.removeItem(OWNER_KEY);
+    } catch (e) { /* storage disabled */ }
+    if (window.APP_GARDEN_LAUNCHER === true) return true;
+    if (defaultMode() === 'local') return true;
+    try { return localStorage.getItem(OWNER_KEY) === '1'; } catch (e) { return false; }
+  })();
+
   const state = {
-    mode: readStored(MODE_KEY, MODES, defaultMode()),
+    mode: OWNER ? readStored(MODE_KEY, MODES, defaultMode()) : 'public',
     theme: readTheme(),
     tab: readStored(TAB_KEY, TABS.map(t => t.id), 'today'),
     sort: readSort(),
@@ -108,8 +123,9 @@
     return !PRIVATE_HOST.test(url.replace(/^https?:\/\//i, ''));
   }
 
-  // Local target: launcher route or a local/LAN url. Never falls back to web.
+  // Local target: launcher route or a local/LAN url. Never falls back to web. Only for Lucy (see OWNER).
   function localHref(app) {
+    if (!OWNER) return '';
     if (isLauncherMode() && app.launchId) {
       return '/launch/' + encodeURIComponent(app.launchId);
     }
@@ -123,6 +139,17 @@
     if (isPublicUrl(app.url)) return app.url;
     return '';
   }
+
+  // "Get" target for visitors: an app hosted here under /apps/<folder>/ has a manifest and Home Screen
+  // icon, and its page opens the add-to-Home-Screen sheet (install.js) when the address ends in ?install.
+  const HOSTED_APP = /^https:\/\/(?:www\.)?lucylu\.org\/apps\/([\w-]+)\/?/i;
+  function installHref(app) {
+    if (OWNER || app.status !== 'live') return '';
+    const m = HOSTED_APP.exec(publicHref(app));
+    return m ? '/apps/' + m[1] + '/?install' : '';
+  }
+
+  const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
   function isLive(app) {
     return app.status === 'live' && Boolean(localHref(app) || publicHref(app));
@@ -270,7 +297,7 @@
 
   function showToast(app, href) {
     const toast = document.getElementById('toast');
-    document.getElementById('toast-name').textContent = 'Opening ' + app.name;
+    document.getElementById('toast-name').textContent = (/\?install$/.test(href || '') ? 'Getting ' : 'Opening ') + app.name;
     document.getElementById('toast-url').textContent = href;
     toast.classList.add('is-open');
     clearTimeout(toastTimer);
@@ -290,6 +317,18 @@
       return '<span class="pill pill-off">' + escapeHtml(unavailableTag(app)) + '</span>';
     }
     const base = 'pill' + (extraClass ? ' ' + extraClass : '');
+    const get = installHref(app);
+    if (get) {
+      // Visitors: Get sits where Local would. On phones a row shows just Get; tap the row for Open.
+      const getPill = '<a class="' + base + (TOUCH ? '' : ' pill-secondary') + '" data-launch="' + escapeHtml(app.id) + '" ' +
+        'href="' + escapeHtml(get) + '" target="_blank" rel="noopener" ' +
+        'title="Add ' + escapeHtml(app.name) + ' to your Home Screen">Get</a>';
+      if (!extraClass && window.matchMedia('(max-width: 680px)').matches) return '<div class="pill-group">' + getPill + '</div>';
+      return '<div class="pill-group">' + getPill +
+        '<a class="' + base + (TOUCH ? ' pill-secondary' : '') + '" data-launch="' + escapeHtml(app.id) + '" ' +
+        'href="' + escapeHtml(web) + '" target="_blank" rel="noopener" ' +
+        'title="Open ' + escapeHtml(app.name) + ' in the browser">Open</a></div>';
+    }
     // On phones, rows show one button (the preferred one) so names have room.
     if (loc && web && !extraClass && window.matchMedia('(max-width: 680px)').matches) {
       const only = state.mode === 'public'
@@ -623,7 +662,15 @@
         '</div>' +
       '</div>';
 
-    if (loc || web) {
+    const get = installHref(app);
+    if (get) {
+      html += '<div class="open-wide-group">' +
+        '<a class="pill open-wide' + (TOUCH ? '' : ' pill-secondary') + '" data-launch="' + escapeHtml(app.id) +
+          '" href="' + escapeHtml(get) + '" target="_blank" rel="noopener">' + (TOUCH ? 'Add to Home Screen' : 'Install') + '</a>' +
+        '<a class="pill open-wide' + (TOUCH ? ' pill-secondary' : '') + '" data-launch="' + escapeHtml(app.id) +
+          '" href="' + escapeHtml(web) + '" target="_blank" rel="noopener">Open</a>' +
+        '</div>';
+    } else if (loc || web) {
       html += '<div class="open-wide-group">';
       if (loc) {
         html += '<a class="pill open-wide' + (both && isPub ? ' pill-secondary' : '') + '" data-launch="' + escapeHtml(app.id) +
@@ -641,11 +688,11 @@
 
     const localRaw = app.url && app.url !== '#' && !isPublicUrl(app.url) ? app.url : '';
     html += '<div class="section"><div class="section-head"><div class="eyebrow">Where it runs</div></div><div class="routes">';
-    if (app.launchId) {
+    if (OWNER && app.launchId) {
       const lHref = isLauncherMode() ? '/launch/' + encodeURIComponent(app.launchId) : '';
       html += routeRow('Launcher', '/launch/' + app.launchId, !isPub && isLauncherMode(), app.id, lHref);
     }
-    html += routeRow('Local', localRaw, !isPub && Boolean(localRaw), app.id, localRaw);
+    if (OWNER) html += routeRow('Local', localRaw, !isPub && Boolean(localRaw), app.id, localRaw);
     html += routeRow('Web', web, isPub && Boolean(web), app.id, web);
     if (app.altPublicUrl) {
       html += routeRow('Alt Web', app.altPublicUrl, false, app.id, app.altPublicUrl);
@@ -673,6 +720,7 @@
     host.innerHTML = '';
     host.setAttribute('role', 'group');
     host.setAttribute('aria-label', 'Launch mode');
+    if (!OWNER) { host.hidden = true; return; }
 
     MODES.forEach(function (key) {
       const btn = document.createElement('button');
@@ -2032,6 +2080,8 @@
       return;
     }
     data = window.APP_GARDEN;
+    // hidden: true keeps an app out of the store for visitors; Lucy still sees it (see OWNER).
+    if (!OWNER) data = Object.assign({}, data, { apps: data.apps.filter(a => !a.hidden) });
     catById = Object.fromEntries(data.categories.map(c => [c.id, c]));
     catIndex = Object.fromEntries(data.categories.map((c, i) => [c.id, i]));
 

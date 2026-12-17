@@ -1,7 +1,8 @@
 {
+  "id": "./",
   "name": "Session Keeper",
-  "short_name": "Session Keep",
-  "description": "Tab session manager & export dashboard",
+  "short_name": "Sessions",
+  "description": "Save and reopen your browser tabs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,6 +12,11 @@
     {
       "src": "home-icon-180.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {

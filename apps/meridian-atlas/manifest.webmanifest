@@ -1,6 +1,7 @@
 {
+  "id": "./",
   "name": "The Meridian Atlas",
-  "short_name": "The Meridian",
+  "short_name": "Meridian",
   "description": "Vesalian edition",
   "start_url": "./",
   "scope": "./",
@@ -11,6 +12,11 @@
     {
       "src": "home-icon-180.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {

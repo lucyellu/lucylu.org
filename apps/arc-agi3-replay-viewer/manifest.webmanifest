@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "ARC-AGI-3 Replay Viewer",
+  "short_name": "ARC-AGI-3 Replay Viewer",
+  "description": "Scrub through human and agent runs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    {
+      "src": "home-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
+  "id": "./",
   "name": "Minimal Watch",
-  "short_name": "Minimal Watc",
+  "short_name": "Minimal Watch",
   "description": "An analog face on an endless canvas",
   "start_url": "./",
   "scope": "./",
@@ -11,6 +12,11 @@
     {
       "src": "home-icon-180.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {

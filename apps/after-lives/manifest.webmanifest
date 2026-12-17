@@ -1,6 +1,7 @@
 {
+  "id": "./",
   "name": "Afterlife Census",
-  "short_name": "Afterlife Ce",
+  "short_name": "Afterlife",
   "description": "A census of every human who has ever lived",
   "start_url": "./",
   "scope": "./",
@@ -11,6 +12,11 @@
     {
       "src": "home-icon-180.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {

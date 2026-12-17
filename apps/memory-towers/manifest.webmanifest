@@ -1,6 +1,7 @@
 {
+  "id": "./",
   "name": "Memory Towers",
-  "short_name": "Memory Tower",
+  "short_name": "Memory Towers",
   "description": "Left or right, all the way up",
   "start_url": "./",
   "scope": "./",
@@ -11,6 +12,11 @@
     {
       "src": "home-icon-180.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "home-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {

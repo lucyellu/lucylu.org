@@ -134,7 +134,15 @@ button.pri{border-color:var(--accent);color:var(--accent);background:rgba(0,229,
 .ld-fill{height:100%;background:var(--accent);animation:ld 1.4s ease-in-out infinite;transform-origin:left;}
 @keyframes ld{0%{transform:scaleX(.05)}60%{transform:scaleX(.85)}100%{transform:scaleX(1)}}
 </style>
-</head>
+    <!-- home-screen:start -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <script src="/apps/install.js" defer></script>
+    <link rel="apple-touch-icon" href="home-icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ARC-AGI-3 Replay Viewer">
+    <!-- home-screen:end -->
+  </head>
 <body>
 <div id="loading">
   <div class="ld-txt" id="ld-txt">LOADING REPLAY...</div>
