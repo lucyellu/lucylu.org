@@ -1,0 +1,100 @@
+/* The Contact card, social previews and footer line from /research/, shared by the site's main pages.
+   site-contact.js builds the markup; this file styles it. Uses the Eden variables from eden-glass.css when the page has them. */
+.site-contact { position:relative; z-index:2; box-sizing:border-box; max-width:48rem; margin:0 auto; padding:0 clamp(16px, 4vw, 28px) 90px; font:16px/1.62 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink, #2b2233); text-align:left; }
+.site-contact *, dialog.contact-dlg * { box-sizing:border-box; }
+.site-contact p { margin:0; }
+.site-contact > h2 { font:700 11.5px/1.4 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); letter-spacing:.14em; text-transform:uppercase; color:var(--eden-ink-muted, rgba(43,34,51,.64)); margin:48px 0 16px; padding:0; }
+.site-contact.no-heading { padding-bottom:0; }
+.site-contact-footer { margin-top:56px; padding-top:16px; font:600 13px/1.6 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink-muted, rgba(43,34,51,.64)); display:flex; gap:14px; flex-wrap:wrap; justify-content:flex-start; border:0; background:none; }
+.site-contact-footer a { color:var(--eden-ink-muted, rgba(43,34,51,.64)); text-decoration:none; }
+.site-contact-footer a:hover { color:var(--eden-ink, #2b2233); }
+
+.site-contact .contact-card { padding:24px 26px; border-radius:26px; background:var(--eden-glass-bg, linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.08))); backdrop-filter:blur(24px) saturate(1.9); -webkit-backdrop-filter:blur(24px) saturate(1.9); box-shadow:var(--eden-glass-shadow, inset 0 1px 0 rgba(255,255,255,.7), 0 18px 40px -24px rgba(43,34,51,.3)); }
+.site-contact .contact-pills { display:flex; flex-wrap:wrap; gap:8px; }
+.site-contact .contact-pill { appearance:none; border:0; font:600 13px/1.4 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink, #2b2233); padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 4px 12px -6px rgba(43,34,51,.16); text-decoration:none; cursor:pointer; transition:background .18s ease, transform .15s ease; }
+.site-contact .contact-pill:hover { background:rgba(255,255,255,.52); transform:translateY(-1px); }
+.site-contact #show-all-profiles { background:rgba(255,255,255,.5); color:var(--eden-ink, #2b2233); }
+.site-contact #show-all-profiles:hover { background:rgba(255,255,255,.72); }
+
+.site-contact .inline-preview { display:grid; grid-template-rows:0fr; opacity:0; margin-top:0; transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1), opacity .22s ease, margin-top .34s cubic-bezier(.22,1,.36,1); }
+.site-contact .inline-preview.is-open { grid-template-rows:1fr; opacity:1; margin-top:14px; }
+.site-contact .inline-preview-inner { overflow:hidden; }
+.site-contact .inline-preview-card { background:rgba(255,255,255,.36); border:1px solid rgba(255,255,255,.58); border-radius:20px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 10px 24px -16px rgba(43,34,51,.18); }
+.site-contact .preview-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:rgba(255,255,255,.28); border-bottom:1px solid rgba(43,34,51,.08); }
+.site-contact .preview-meta { min-width:0; display:flex; flex-direction:column; }
+.site-contact .preview-title { font:400 18px/1.15 var(--eden-display, 'Instrument Serif', Georgia, serif); color:var(--eden-ink, #2b2233); }
+.site-contact .preview-host { font-size:11px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .preview-actions { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+.site-contact .preview-btn { appearance:none; font:600 11px var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); letter-spacing:.05em; text-transform:uppercase; padding:5px 11px; border-radius:999px; border:1px solid rgba(43,34,51,.14); background:rgba(255,255,255,.45); color:var(--eden-ink, #2b2233); cursor:pointer; text-decoration:none; white-space:nowrap; transition:background .15s ease, opacity .15s ease; }
+.site-contact .preview-btn:hover { background:rgba(255,255,255,.78); }
+.site-contact .preview-btn.is-primary { background:var(--eden-ink, #2b2233); color:var(--eden-paper, #fbf4ea); border-color:var(--eden-ink, #2b2233); }
+.site-contact .preview-btn.is-primary:hover { opacity:.88; }
+
+.site-contact .social-card { padding:16px 18px 18px; display:flex; flex-direction:column; gap:12px; }
+.site-contact .social-top { display:flex; align-items:center; gap:12px; }
+.site-contact .social-avatar { width:48px; height:48px; border-radius:14px; object-fit:cover; background:var(--eden-ink, #2b2233); color:var(--eden-paper, #fbf4ea); display:grid; place-items:center; flex-shrink:0; font:italic 700 20px var(--eden-display, 'Instrument Serif', Georgia, serif); border:1px solid rgba(255,255,255,.7); }
+.site-contact .social-name { font:400 21px/1.1 var(--eden-display, 'Instrument Serif', Georgia, serif); margin:0; color:var(--eden-ink, #2b2233); }
+.site-contact .social-handle { font-size:12px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); margin:2px 0 0; }
+.site-contact .social-bio { margin:0; font-size:13.5px; line-height:1.55; color:var(--eden-ink, #2b2233); }
+.site-contact .social-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.site-contact .social-chip { font:600 11.5px var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.42); border:1px solid rgba(43,34,51,.09); color:var(--eden-ink, #2b2233); text-decoration:none; }
+.site-contact .gh-repo-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.site-contact .gh-repo-item { display:block; padding:8px 11px; border-radius:12px; background:rgba(255,255,255,.38); border:1px solid rgba(43,34,51,.08); text-decoration:none; color:var(--eden-ink, #2b2233); transition:background .15s ease; }
+.site-contact .gh-repo-item:hover { background:rgba(255,255,255,.68); }
+.site-contact .gh-repo-name { font-size:12.5px; font-weight:700; display:flex; justify-content:space-between; gap:8px; }
+.site-contact .gh-repo-desc { font-size:12px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); margin:2px 0 0; line-height:1.4; }
+.site-contact .yt-embed-wrap { position:relative; aspect-ratio:16 / 9; border-radius:12px; overflow:hidden; background:#000; }
+.site-contact .yt-embed-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.site-contact .yt-thumb-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.site-contact .yt-thumb-btn { appearance:none; border:1px solid rgba(43,34,51,.1); background:rgba(255,255,255,.45); border-radius:10px; padding:0; overflow:hidden; cursor:pointer; text-align:left; color:var(--eden-ink, #2b2233); transition:transform .16s ease; }
+.site-contact .yt-thumb-btn:hover { transform:translateY(-1px); }
+.site-contact .yt-thumb-btn img { display:block; width:100%; aspect-ratio:16 / 9; object-fit:cover; }
+.site-contact .yt-thumb-cap { display:block; padding:5px 8px; font:600 11px var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.site-contact .x-embed-slot { display:flex; justify-content:center; min-height:60px; border-radius:12px; overflow:hidden; mix-blend-mode:multiply; opacity:.92; }
+.site-contact .x-embed-slot .twitter-tweet-rendered { margin:-2px !important; width:calc(100% + 4px) !important; max-width:none !important; }
+
+.site-contact .profiles-wall { display:grid; grid-template-rows:0fr; opacity:0; margin-top:0; transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1), opacity .24s ease, margin-top .36s cubic-bezier(.22,1,.36,1); }
+.site-contact .profiles-wall.is-open { grid-template-rows:1fr; opacity:1; margin-top:16px; }
+.site-contact .profiles-wall-inner { overflow:hidden; }
+.site-contact .profiles-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+@media (max-width: 640px) { .site-contact .profiles-grid { grid-template-columns:1fr; } }
+.site-contact .profiles-grid .inline-preview-card { height:100%; }
+
+/* Contact Form Popup (<dialog>) */
+dialog.contact-dlg { padding:0; border:1px solid rgba(255,255,255,.65); border-radius:26px; width:min(460px, 92vw); background:rgba(251,244,234,.92); backdrop-filter:blur(26px) saturate(1.8); -webkit-backdrop-filter:blur(26px) saturate(1.8); color:var(--eden-ink, #2b2233); box-shadow:0 28px 64px -18px rgba(43,34,51,.34); overflow:hidden; }
+dialog.contact-dlg::backdrop { background:rgba(43,34,51,.28); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.site-contact .dlg-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px 14px; border-bottom:1px solid rgba(43,34,51,.08); }
+.site-contact .dlg-head h3 { font:400 26px/1.1 var(--eden-display, 'Instrument Serif', Georgia, serif); margin:0; }
+.site-contact .dlg-close { appearance:none; border:0; background:rgba(43,34,51,.06); color:var(--eden-ink, #2b2233); width:32px; height:32px; border-radius:999px; font-size:16px; cursor:pointer; display:grid; place-items:center; }
+.site-contact .dlg-close:hover { background:rgba(43,34,51,.12); }
+.site-contact .contact-form { padding:18px 22px 22px; display:flex; flex-direction:column; gap:14px; }
+.site-contact .contact-form label { display:flex; flex-direction:column; gap:5px; font:600 12.5px var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink, #2b2233); }
+.site-contact .contact-form label span { display:flex; justify-content:space-between; align-items:baseline; }
+.site-contact .contact-form label i { font-style:normal; font-weight:500; font-size:11.5px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .contact-form input, .site-contact .contact-form textarea { font:14.5px/1.5 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink, #2b2233); background:rgba(255,255,255,.68); border:1px solid rgba(43,34,51,.16); border-radius:14px; padding:10px 13px; outline:none; transition:border-color .15s ease, background .15s ease; }
+.site-contact .contact-form input:focus, .site-contact .contact-form textarea:focus { border-color:var(--eden-accent, #555aad); background:#fff; }
+.site-contact .contact-form textarea { resize:vertical; min-height:96px; }
+.site-contact .contact-form .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; pointer-events:none; }
+.site-contact .contact-form-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px; }
+.site-contact .contact-send { appearance:none; border:0; border-radius:999px; padding:10px 22px; font:600 13.5px var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); background:var(--eden-ink, #2b2233); color:var(--eden-paper, #fbf4ea); cursor:pointer; transition:opacity .15s ease, transform .15s ease; }
+.site-contact .contact-send:hover { opacity:.88; transform:translateY(-1px); }
+.site-contact .contact-send:disabled { opacity:.55; cursor:default; transform:none; }
+.site-contact .contact-status { font-size:13px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); flex:1 1 180px; }
+
+/* Night mode (blog) */
+[data-theme="night"] .site-contact .contact-pill,
+[data-theme="night"] .site-contact .inline-preview-card,
+[data-theme="night"] .site-contact .preview-head,
+[data-theme="night"] .site-contact .gh-repo-item,
+[data-theme="night"] .site-contact .yt-thumb-btn,
+[data-theme="night"] .site-contact .social-chip,
+[data-theme="night"] .site-contact .preview-btn:not(.is-primary) { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.14); }
+[data-theme="night"] .site-contact .contact-pill:hover,
+[data-theme="night"] .site-contact #show-all-profiles { background:rgba(255,255,255,.16); }
+[data-theme="night"] .site-contact .x-embed-slot { mix-blend-mode:normal; }
+[data-theme="night"] dialog.contact-dlg { background:rgba(24,20,34,.94); border-color:rgba(255,255,255,.14); }
+[data-theme="night"] dialog.contact-dlg .contact-form input,
+[data-theme="night"] dialog.contact-dlg .contact-form textarea { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18); color:inherit; }
+
+/* Inside a page's own centred column (as on /research/) it takes the column's width and padding */
+main > .site-contact { max-width:none; padding:0; }
