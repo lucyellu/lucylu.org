@@ -285,9 +285,25 @@
     return escapeHtml((app.name || '?').trim().charAt(0).toUpperCase());
   }
 
+  // Icons: the borderless, full-bleed copy in icons/bleed/ (tools/make-bleed-icons.py) where there is one,
+  // so the tile's own rounded corners don't cut into an icon's old corners or outline; else the original.
+  function iconSrcAttrs(app) {
+    const m = /^icons\/([^/]+)\.(png|ico)$/i.exec(app.icon || '');
+    if (!m) return 'src="' + escapeHtml(app.icon || '') + '"';
+    return 'src="icons/bleed/' + escapeHtml(m[1]) + '.png" data-fallback="' + escapeHtml(app.icon) + '"';
+  }
+  document.addEventListener('error', function (e) {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.dataset.fallback) {
+      const src = img.dataset.fallback;
+      delete img.dataset.fallback;
+      img.src = src;
+    }
+  }, true);
+
   function iconMarkup(app, cls) {
     if (app.icon) {
-      return '<img class="' + cls + '" src="' + escapeHtml(app.icon) + '" alt="" />';
+      return '<img class="' + cls + '" ' + iconSrcAttrs(app) + ' alt="" />';
     }
     return '<div class="' + cls.replace('icon', 'mono').replace('row-icon', 'row-mono') +
       '" style="' + palVars(app) + '">' + initial(app) + '</div>';
@@ -357,7 +373,7 @@
   function rowMarkup(app) {
     const live = isLive(app);
     const icon = app.icon
-      ? '<img class="row-icon" src="' + escapeHtml(app.icon) + '" alt="" />'
+      ? '<img class="row-icon" ' + iconSrcAttrs(app) + ' alt="" />'
       : '<div class="row-mono" style="' + palVars(app) + '">' + initial(app) + '</div>';
     const sub = [app.tagline, rowMeta(app)].filter(Boolean).join(' · ');
     return '' +
@@ -430,7 +446,7 @@
           '<div class="hero-eyebrow">Featured' + (cat ? ' · ' + escapeHtml(cat.name) : '') + '</div>' +
           '<div class="hero-head">' +
             (app.icon
-              ? '<img class="hero-icon" src="' + escapeHtml(app.icon) + '" alt="" />'
+              ? '<img class="hero-icon" ' + iconSrcAttrs(app) + ' alt="" />'
               : '<div class="hero-mono" style="' + palVars(app) + '">' + initial(app) + '</div>') +
             '<div>' +
               '<div class="hero-name">' + escapeHtml(app.name) + '</div>' +
@@ -585,7 +601,7 @@
         '<div><div class="tile-name">' + escapeHtml(cat.name) + '</div>' +
         '<div class="tile-count">' + apps.length + (apps.length === 1 ? ' app' : ' apps') + '</div></div>' +
         '<div class="tile-icons">' +
-          withIcons.map(a => '<img src="' + escapeHtml(a.icon) + '" alt="" />').join('') +
+          withIcons.map(a => '<img ' + iconSrcAttrs(a) + ' alt="" />').join('') +
         '</div></div>';
     });
 
@@ -650,7 +666,7 @@
         'Back</button>' +
       '<div class="detail-head">' +
         (app.icon
-          ? '<img class="detail-icon" src="' + escapeHtml(app.icon) + '" alt="" />'
+          ? '<img class="detail-icon" ' + iconSrcAttrs(app) + ' alt="" />'
           : '<div class="detail-mono" style="' + palVars(app) + '">' + initial(app) + '</div>') +
         '<div style="min-width:0;">' +
           '<div class="detail-name">' + escapeHtml(app.name) + '</div>' +

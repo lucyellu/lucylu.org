@@ -5,8 +5,8 @@ manifest.webmanifest into its folder and adds the matching <link>/<meta> tags, p
 "Get" sheet that opens for <app>/?install), to its index.html (between marker comments, so re-running just
 refreshes them). The Home Screen label is the catalog's homeName if set, else the name; keep it to about 12
 characters, since phones cut longer labels off. The icon is the app's icon from the App Garden (apps.js,
-matched by its lucylu.org/apps/<folder>/ address; a catalog icon wins if set), trimmed of see-through edges
-and filled out to an opaque square, since iOS paints see-through corners black. Apps with no icon get a
+matched by its lucylu.org/apps/<folder>/ address; a catalog icon wins if set), using its borderless copy
+from make-bleed-icons.py (run that first) so the phone's rounded corners don't cut into the icon's own. Apps with no icon get a
 gradient tile from the catalog hue with the app's initial.
 
     python tools/make-home-screen.py            # all hosted apps
@@ -43,8 +43,9 @@ def icon_source(app):
         rel = next((f'icons/{n}{ext}' for n in (app['id'], folder) for ext in ('.png', '.ico')
                     if (ROOT / 'icons' / f'{n}{ext}').exists()), None)
     if not rel: return None
+    bled = ROOT / 'icons' / 'bleed' / (Path(rel).stem + '.png')   # borderless copy from make-bleed-icons.py
     png = (ROOT / rel).with_suffix('.png')          # icons/x.png is sharper than icons/x.ico where both exist
-    for p in (png, ROOT / rel):
+    for p in (bled, png, ROOT / rel):
         if p.exists(): return p
     return None
 
@@ -99,7 +100,8 @@ for a in catalog():
         'display': 'standalone', 'background_color': theme, 'theme_color': theme,
         'icons': [{'src': 'home-icon-180.png', 'sizes': '180x180', 'type': 'image/png'},
                   {'src': 'home-icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
-                  {'src': 'home-icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}, indent=2) + '\n')
+                  {'src': 'home-icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                  {'src': 'home-icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, indent=2) + '\n')
     name = label.replace('&', '&amp;').replace('"', '&quot;')
     block = (f'{START}\n    <link rel="manifest" href="manifest.webmanifest">\n    <script src="/apps/install.js" defer></script>\n    <link rel="apple-touch-icon" href="home-icon-180.png">\n'
              f'    <meta name="apple-mobile-web-app-capable" content="yes">\n    <meta name="mobile-web-app-capable" content="yes">\n'
