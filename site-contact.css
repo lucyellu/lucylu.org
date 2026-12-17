@@ -98,3 +98,12 @@ dialog.contact-dlg::backdrop { background:rgba(43,34,51,.28); backdrop-filter:bl
 
 /* Inside a page's own centred column (as on /research/) it takes the column's width and padding */
 main > .site-contact { max-width:none; padding:0; }
+
+/* Instagram preview: profile stats and the 3:4 post grid */
+.site-contact .ig-avatar { border-radius:999px; }
+.site-contact .ig-stats { display:flex; gap:18px; font-size:13px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .ig-stats b { color:var(--eden-ink, #2b2233); font-weight:700; }
+.site-contact .ig-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:3px; border-radius:12px; overflow:hidden; }
+.site-contact .ig-tile { display:block; aspect-ratio:3 / 4; overflow:hidden; background:rgba(43,34,51,.08); }
+.site-contact .ig-tile img { display:block; width:100%; height:100%; object-fit:cover; transition:opacity .15s ease; }
+.site-contact .ig-tile:hover img { opacity:.86; }

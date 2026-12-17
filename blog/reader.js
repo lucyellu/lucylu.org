@@ -66,7 +66,7 @@
   // The Contact card and footer line from /research/, as on every main page.
   if (!document.querySelector('script[src*="/site-contact.js"]')) {
     const s = document.createElement('script');
-    s.src = '/site-contact.js?v=7388faae';
+    s.src = '/site-contact.js?v=51e28df4';
     s.defer = true;
     document.head.appendChild(s);
   }

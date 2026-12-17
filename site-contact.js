@@ -9,7 +9,7 @@
   if (!document.querySelector('link[href*="/site-contact.css"]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/site-contact.css?v=9e81b665';
+    l.href = '/site-contact.css?v=c5f5b6ca';
     document.head.appendChild(l);
   }
 
@@ -254,12 +254,17 @@
     }
 
     if (host === 'instagram.com') {
+      // A still of the profile grid: the nine newest posts on @lucyellu, copied from the account's own export.
+      const caps = ['Meeting folks at Google DeepMind', 'Instagram post', 'Instagram post', 'Don’t forget to wear sunscreen', 'Sunsets', 'Instagram post', 'On my mood board', 'Cherry blossom season in Tokyo', 'For the spread'];
+      let tiles = '';
+      for (let i = 1; i <= 9; i++) tiles += '<a class="ig-tile" href="https://instagram.com/lucyellu" target="_blank" rel="noopener"><img src="/assets/images/instagram/post-' + i + '.jpg" alt="' + caps[i - 1] + '" loading="lazy" width="300" height="400"></a>';
       wrap.innerHTML =
         '<div class="social-top">' +
-          '<img class="social-avatar" src="/assets/images/ig-avatar.jpg" alt="Lucy Lu on Instagram">' +
-          '<div><p class="social-name">Lucy Lu</p><p class="social-handle">@lucyellu &middot; Instagram</p></div>' +
+          '<img class="social-avatar ig-avatar" src="/assets/images/instagram/avatar.jpg" alt="Lucy Lu on Instagram">' +
+          '<div><p class="social-name">lucyellu</p><p class="social-handle">Lucy Lu &middot; Instagram</p></div>' +
         '</div>' +
-        '<p class="social-bio">Visual experiments, 3D animation, shaders, and studio snapshots.</p>';
+        '<div class="ig-stats"><span><b>464</b> posts</span><span><b>3,319</b> followers</span><span><b>229</b> following</span></div>' +
+        '<div class="ig-grid">' + tiles + '</div>';
       return wrap;
     }
 
