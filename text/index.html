@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucy Lu - Creative Engineer (text version)</title>
-<meta name="description" content="Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. A plain-text version of lucylu.org.">
+<meta name="description" content="Lucy Lu: creative engineer who post-trains and tests language models, from ICU sepsis alarms to model self-report and honesty. A plain-text version of lucylu.org.">
 <link rel="canonical" href="https://lucylu.org/text/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucy Lu">
 <meta property="og:title" content="Lucy Lu - Creative Engineer (text version)">
-<meta property="og:description" content="Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. A plain-text version of lucylu.org.">
+<meta property="og:description" content="Lucy Lu: creative engineer who post-trains and tests language models, from ICU sepsis alarms to model self-report and honesty. A plain-text version of lucylu.org.">
 <meta property="og:url" content="https://lucylu.org/text/">
 <meta property="og:image" content="https://lucylu.org/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lucy Lu - Creative Engineer (text version)">
-<meta name="twitter:description" content="Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. A plain-text version of lucylu.org.">
+<meta name="twitter:description" content="Lucy Lu: creative engineer who post-trains and tests language models, from ICU sepsis alarms to model self-report and honesty. A plain-text version of lucylu.org.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "description": "Researches self-report, introspection and honesty in language models. Former 3D animator.", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "description": "Post-trains and evaluates language models: clinical alarms, self-report and honesty. Former 3D animator.", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
 <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml" sizes="any">
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180">
@@ -34,37 +34,42 @@
 </head>
 <body>
 <h1>Lucy Lu</h1>
-<p class="note">Plain version of <a href="/">lucylu.org</a>, which is an interactive 3D scene. <a href="/search/">Search the site</a>.</p>
+<p class="note">Plain version of <a href="/">lucylu.org</a>. <a href="/search/">Search the site</a>.</p>
 
-<p>I'm a creative engineer in Metro Vancouver. I run small, controlled experiments on whether what language models say about themselves is true: whether their self-reports track their real state, and whether they can tell their own knowledge from something a user told them.</p>
+<p>I'm a creative engineer in Metro Vancouver. I study large language models and build things you can use or play with. I post-train open models and run small, controlled experiments on whether what models say is true: about a patient's chart, about their own state, and about where they learned something.</p>
 
-<p>Before this I founded Neuralens, a computer-vision self-checkout startup, and Paperbox Studio, a design studio that also released three iPad games. I animated on <a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix) and Little Charmers (Nick Jr., Treehouse TV). I studied biology at the University of Alberta and 3D animation at Vancouver Film School.</p>
+<p>Before this I founded Neuralens, a computer-vision self-checkout startup, and Paperbox Studio, a design studio that also released three iPhone and iPad games. I animated at Atomic Cartoons on <a href="https://www.imdb.com/title/tt4716268/">Beat Bugs</a> (Netflix) and Little Charmers (Nick Jr., Treehouse TV). I studied biology at the University of Alberta and 3D animation at Vancouver Film School.</p>
 
 <p>My <a href="/research/">research page</a> and <a href="/cv/">CV</a> have the details.</p>
 
 <h2>Research</h2>
 <ul>
-  <li><a href="/blog/heatloop/">Heatloop</a>: does a model's self-report track its real hardware state? Told its GPU was failing, Qwen3-4B rated itself worse. Real noise injected into its layers damaged its answers, but not the mood it reported.</li>
-  <li><a href="/blog/where-did-you-hear-that/">Memory Pilot</a>: a false side effect, mentioned once in passing to five models. Some later listed it as fact and said they had known it all along. <a href="https://github.com/lucyellu/memory-pilot">Code, data and transcripts</a>.</li>
+  <li><a href="/blog/hours-ahead-not-years-away/">Qualm</a> (Dec 2026): I post-trained gpt-oss-20b and Nemotron 3.5 Lightning to review each alarm from an ICU sepsis screener and silence the ones the chart explains away. Trained on one hospital's records and tested on another's, the gpt-oss-20b veto cut false alarms by about a quarter (4.7 to 3.6 per patient per day). At the same false-alarm rate it flagged 82% of sepsis patients within three hours of onset, against 77% for a stricter threshold. Entry to White Circle's Halo competition. <a href="https://github.com/lucyellu/halo/tree/work">Code</a>, <a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss weights</a>, <a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">Nemotron weights</a>, <a href="https://catching-sepsis-sooner.lovable.app">demo</a>.</li>
+  <li><a href="/blog/heatloop/">Heatloop</a> (Nov 2026): does a model's self-report track its real hardware state? A false warning that its GPU was overloaded lowered Qwen3-4B's self-rating. Real noise injected into its middle layers cost 18 points of accuracy but didn't change the mood it reported. <a href="https://github.com/lucyellu/heatloop">Code</a>.</li>
+  <li><a href="/blog/where-did-you-hear-that/">Memory Pilot</a> (Oct to Nov 2026): a made-up medication side effect, mentioned once in passing to five models. Out of 13, Claude Opus 5.5 later wrote none into a medication list, GPT-6 Sol 3, Qwen 3.8 27B 8, Llama 3.2 11B 10 and Gemma 4 31B 12. Some said they had known it all along. <a href="https://github.com/lucyellu/memory-pilot">Code, data and transcripts</a>.</li>
+  <li>Competitions: ARC Prize 2026 (ARC-AGI-2 and ARC-AGI-3, with open-source <a href="/apps/#arc-agi2-viewer">task</a> and <a href="/apps/#arc-agi3-replay-viewer">replay</a> viewers), Google Quantum AI's Verifiable Quantum Circuit Compilation, and the Vesuvius Challenge, detecting ink in X-ray scans of carbonized Herculaneum scrolls.</li>
 </ul>
 
 <h2>Things I've made</h2>
-<p>Everything here runs in a browser. The full list, with videos, is at <a href="/apps/">lucylu.org/apps</a>.</p>
+<p>Everything here runs in a browser. The full list, with videos, is in the <a href="/apps/">App Garden</a>.</p>
 <ul>
   <li><a href="/apps/#23andsee">23andsee</a>: compares raw 23andMe genome exports entirely offline, in the browser. Nothing leaves your machine.</li>
   <li><a href="/apps/#yamanaka-viewer">OSKM Explorer</a>: the four Yamanaka reprogramming factors in 3D.</li>
   <li><a href="/apps/#world-sense">Earth's Sensorium</a>: 124 live instruments that measure the planet.</li>
   <li><a href="/apps/#paper-sim">Paper Sim</a>: fold paper and boxes in 3D, then flatten them back to the pattern.</li>
   <li><a href="/apps/#atlas-library">Atlas Library</a>: the scale of everything, from electrons to galaxies.</li>
-  <li><a href="/apps/#starbreaker">Starbreaker</a> and <a href="/apps/#lunescape">Lunescape</a>: Paperbox Studio's retired iPad games, with gameplay video.</li>
+  <li><a href="/apps/#snark-weather">Snark Weather</a>: the forecast in one dry sentence.</li>
+  <li><a href="/apps/#starbreaker">Starbreaker</a>, <a href="/apps/#lunescape">Lunescape</a> and <a href="/apps/#math-gym">Math Gym</a>: Paperbox Studio's retired iPad games, with gameplay video.</li>
 </ul>
 
-<h2>Blog and math</h2>
+<h2>Writing</h2>
 <ul>
+  <li><a href="/blog/hours-ahead-not-years-away/">Qualm: Hours Ahead, Not Years Away</a> and <a href="/blog/sepsis-the-missing-killer/">Sepsis: The Leading Killer Missing From the Lists</a></li>
+  <li><a href="/blog/meditations-on-mammon/">Meditations on Mammon</a>: AI as money rather than a Ring.</li>
+  <li><a href="/blog/well-know-when-they-get-dressed/">We'll Know When They Get Dressed</a>: clothing as a threshold for machines.</li>
+  <li><a href="/blog/the-sun-as-a-telescope/">The Sun as a Telescope</a></li>
   <li><a href="/blog/study-of-prime-pairs-paper/"><i>On the Prime Pairs</i></a>, with Suqin Ao: a modified Sieve of Eratosthenes used to explore a heuristic link between the Twin Prime Conjecture and Goldbach's conjecture. <a href="https://github.com/lucyellu/A-Novel-Sieve-in-the-Study-of-Prime-Numbers">Code</a>.</li>
-  <li><a href="/blog/its-a-scroll-world-after-all/">It's a Scroll World After All</a>: building a DIY scanner for the Herculaneum scrolls, and <a href="/blog/its-a-scroll-world-after-all-part-2/">the people who tried to read them before us</a></li>
-  <li><a href="/blog/rosetta-stone-architecture-as-language/">The Rosetta Stone as architecture</a></li>
-  <li><a href="/blog/the-geminids-a-yearly-delivery-of-non-earth-material-we-barely-instrument/">The Geminids</a></li>
+  <li><a href="/blog/its-a-scroll-world-after-all/">It's a Scroll World After All</a>: building a DIY scanner for the Herculaneum scrolls, and <a href="/blog/its-a-scroll-world-after-all-part-2/">the people who tried to read them before us</a>.</li>
   <li><a href="/blog/">All posts</a></li>
 </ul>
 
@@ -75,6 +80,7 @@
   <li><a href="https://github.com/lucyellu">GitHub</a></li>
   <li><a href="https://www.youtube.com/@lucyxlu">YouTube</a></li>
   <li><a href="https://instagram.com/lucyellu">Instagram</a></li>
+  <li><a href="https://x.com/laissez_fairie">X</a></li>
 </ul>
 <script>
   // address assembled here so it isn't sitting in the HTML for scrapers
