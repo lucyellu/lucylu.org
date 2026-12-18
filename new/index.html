@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lucy Lu — Creative Engineer (redesign preview)</title>
+  <meta name="description" content="Lucy Lu is a creative engineer working on clinical AI, language model evaluation, 3D worlds, and browser instruments.">
+  <meta name="theme-color" content="#fbf4ea">
+  <link rel="canonical" href="https://lucylu.org/">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lucy Lu">
+  <meta property="og:title" content="Lucy Lu — Creative Engineer">
+  <meta property="og:description" content="Lucy Lu is a creative engineer working on clinical AI, language model evaluation, 3D worlds, and browser instruments.">
+  <meta property="og:url" content="https://lucylu.org/">
+  <meta property="og:image" content="https://lucylu.org/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lucy Lu — Creative Engineer">
+  <meta name="twitter:description" content="Lucy Lu is a creative engineer working on clinical AI, language model evaluation, 3D worlds, and browser instruments.">
+  <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/", "jobTitle": "Creative engineer", "description": "Researches self-report, introspection and honesty in language models. Former 3D animator.", "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Alberta"}, {"@type": "CollegeOrUniversity", "name": "Vancouver Film School"}], "sameAs": ["https://www.linkedin.com/in/lucyluprofile/", "https://github.com/lucyellu", "https://www.youtube.com/@lucyxlu", "https://instagram.com/lucyellu", "https://x.com/laissez_fairie"]}</script>
+  <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180">
+  <link rel="preload" href="/fonts/google/InstrumentSerif-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google/Manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/new/home.css?v=62179264">
+  <script type="speculationrules">{"prerender":[{"urls":["/apps/","/blog/","/research/"],"eagerness":"moderate"}],"prefetch":[{"urls":["/apps/","/blog/","/research/","/search/"],"eagerness":"eager"}]}</script>
+  <script src="/new/home.js?v=63448537" defer></script>
+  <link rel="stylesheet" href="/site-contact.css?v=c5f5b6ca">
+  <script src="/site-contact.js?v=51e28df4" defer></script>
+  <script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#home">Skip to content</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <svg id="bf" viewBox="-100 -100 200 200" aria-hidden="true">
+    <g fill="#6f86e0">
+      <g id="wl">
+        <path d="M0 -4C-40 -70 -115 -50 -92 5C-80 40 -30 30 0 -4Z"/>
+        <path d="M0 4C-30 15 -75 60 -45 90C-18 105 0 50 0 4Z"/>
+      </g>
+      <g id="wr">
+        <path d="M0 -4C40 -70 115 -50 92 5C80 40 30 30 0 -4Z"/>
+        <path d="M0 4C30 15 75 60 45 90C18 105 0 50 0 4Z"/>
+      </g>
+      <ellipse rx="5" ry="42" cy="2"/>
+    </g>
+  </svg>
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="Lucy Lu, home"><span aria-hidden="true">✿</span> Lucy Lu</a>
+    <nav aria-label="Main navigation"><a href="#home" aria-current="page">Home</a><a href="/research/">Research</a><a href="/blog/">Blog</a><a href="/apps/">Apps</a><a href="#contact">Contact</a></nav>
+  </header>
+  <nav class="section-nav" aria-label="Selected projects"></nav>
+  <div id="hint" aria-hidden="true">Scroll to drift · drag to hold the light · click to turn it</div>
+  <main>
+    <div id="experience">
+      <section id="home" tabindex="-1" aria-labelledby="intro">
+        <div class="copy">
+          <span class="label">Personal website</span>
+          <h1 id="intro">Lucy <i>Lu</i></h1>
+          <p>I study large language models. I build things you can use or play with.</p>
+          <div class="intro-links"><a class="button" href="#qualm">Explore Qualm ↓</a><a href="/apps/">App Garden</a><a href="/research/">Research</a></div>
+        </div>
+      </section>
+      <section id="qualm" aria-labelledby="qualm-title">
+        <div class="copy">
+          <span class="label">White Circle Halo · 2026</span>
+          <h2 id="qualm-title"><i>Qualm</i></h2>
+          <p>I trained two language models to review ICU sepsis alerts and tested them on records from a different hospital.</p>
+          <div class="finding">
+            <strong>77% → 82%</strong> of sepsis patients flagged within three hours of onset
+            <p>I compared a stricter alarm threshold (77%) with Qualm (82%). Both produced 3.7 false alarms per patient per day.</p>
+          </div>
+          <details class="trade"><summary>The trade-off</summary>
+            <p>Nemotron cut false alarms by 34%, but the share of sepsis patients flagged within three hours fell from 81% to 77%.</p>
+          </details>
+          <div class="intro-links"><a class="button" href="https://huggingface.co/spaces/lucy143/halo-sepsis-veto">Halo submission ↗</a><a href="/blog/hours-ahead-not-years-away/">Read the study</a><a href="https://catching-sepsis-sooner.lovable.app">Try the demo</a></div>
+          <div class="intro-links resources"><a href="https://github.com/lucyellu/halo/tree/work">Code</a><a href="https://huggingface.co/lucy143/gpt-oss-20b-sepsis-veto">gpt-oss weights</a><a href="https://huggingface.co/lucy143/nemotron-3.5-lightning-sepsis-veto">Nemotron weights</a></div>
+        </div>
+      </section>
+      <section class="r" id="heatloop" aria-labelledby="heat-title">
+        <div class="copy">
+          <span class="label">Experiment · Model self-reports</span>
+          <h2 id="heat-title">Heat<i>loop</i></h2>
+          <p>I tested whether a model’s self-reports tracked noise in its computation or a warning about GPU load.</p>
+          <div class="intro-links"><a class="button" href="/blog/heatloop/">Inside the experiment ↗</a></div>
+        </div>
+      </section>
+      <section id="memory" aria-labelledby="memory-title">
+        <div class="copy">
+          <span class="label">Experiment · Source memory</span>
+          <h2 id="memory-title">Memory <i>Pilot</i></h2>
+          <p>I gave five models a fictional drug side effect. Some recorded it as fact and later claimed they already knew it.</p>
+          <div class="intro-links"><a class="button" href="/blog/where-did-you-hear-that/">Read the transcripts ↗</a><a href="/research/">All research</a></div>
+        </div>
+      </section>
+      <section class="r" id="light" aria-labelledby="light-title">
+        <div class="copy">
+          <span class="label">Interactive art · Garden of Eden</span>
+          <h2 id="light-title">Light in <i>motion</i></h2>
+          <p>This page doubles as a colour experiment. Drag a pool of light, tap a flower to open it, or try the playground below.</p>
+          <button class="button" id="turn" type="button">Turn the light</button>
+        </div>
+      </section>
+      <section class="pl" id="playsec" aria-labelledby="play-title">
+        <div class="plw">
+          <div class="copy">
+            <h2 id="play-title">Colour <i>playground</i></h2>
+            <p>Drag on empty space to make a globe, flower, paper cut-out or bug. Longer drags make bigger objects. Drag an object to throw it or tap it to change its colour. Bees carry colour between flowers and cut-outs, and colliding objects trade colours.</p>
+          </div>
+          <div class="tools" role="group" aria-label="Playground controls">
+            <button class="button tl" type="button" data-t="globe" aria-pressed="true">Globes</button>
+            <button class="button tl" type="button" data-t="flower" aria-pressed="false">Flowers</button>
+            <button class="button tl" type="button" data-t="cut" aria-pressed="false">Cut-outs</button>
+            <button class="button tl" type="button" data-t="bug" aria-pressed="false">Bugs</button>
+            <button class="button tl" type="button" data-t="mix" aria-pressed="false">Mix</button>
+            <button class="button" type="button" id="gv" aria-pressed="true">Gravity on</button>
+            <button class="button" type="button" id="sk">Shake</button>
+            <button class="button" type="button" id="cr">Clear</button>
+          </div>
+          <canvas id="play" tabindex="0" aria-label="Physics playground" aria-describedby="play-keys"></canvas>
+          <p id="play-keys">Press Enter or Space while the playground is focused to add an object.</p>
+        </div>
+      </section>
+    </div>
+    <div class="portfolio">
+    <section class="portfolio-section work" id="work" aria-labelledby="work-title">
+      <div class="scene-inner">
+        <h2 id="work-title">Things I’ve <em>made</em></h2>
+        <div class="projects">
+          <a href="/apps/#world-sense"><img loading="lazy" src="/assets/work/world-sense.jpg" width="840" height="560" alt=""><strong>Earth’s Sensorium ↗</strong>Follow 124 live instruments measuring the planet.</a>
+          <a href="/apps/#paper-sim"><img loading="lazy" src="/assets/work/paper-sim.jpg" width="840" height="560" alt=""><strong>Paper Sim ↗</strong>Fold a sheet in 3D, then unfold it to see the crease pattern.</a>
+          <a href="/apps/#23andsee"><img loading="lazy" src="/assets/work/23andsee.jpg" width="840" height="560" alt=""><strong>23andsee ↗</strong>Compare genomes offline in your browser.</a>
+          <a href="/apps/#atlas-library"><img loading="lazy" src="/assets/work/atlas-library.jpg" width="840" height="560" alt=""><strong>Atlas Library ↗</strong>Travel from the scale of an electron to entire galaxies.</a>
+        </div>
+        <div class="more-links"><a href="/apps/">All apps</a><a href="/research/">Research</a><a href="#playsec">Playground</a><a href="#blog">Blog</a></div>
+        <h3>More to explore</h3>
+        <ul class="link-list work-list"><li><a href="/apps/">Apps<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/games/">Games<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/math/">Math<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/music/">Music<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/simulations/">Simulations &amp; Art<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/ai/">A.I.<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/animation/">Animation<span aria-hidden="true">↗</span></a></li><li><a href="https://lulucy.org/photodump/">Photolog<span aria-hidden="true">↗</span></a></li></ul>
+        <p class="more-links">More projects <a href="https://lulucy.org/paperbox/">Paperbox Studio</a> <a href="https://lulucy.org/neuralens/">Neuralens</a></p>
+      </div>
+    </section>
+    <section class="portfolio-section writing" id="blog" aria-labelledby="blog-title">
+      <div class="scene-inner">
+        <h2 id="blog-title">From the <em>blog</em></h2>
+        <ul class="link-list articles"><li><a href="/blog/hours-ahead-not-years-away/"><span>Qualm — Hours Ahead, Not Years Away <time datetime="2026-12-13">Dec 13, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/sepsis-the-missing-killer/"><span>Sepsis: The Leading Killer Missing From the Lists <time datetime="2026-12-08">Dec 8, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/the-sun-as-a-telescope/"><span>The Sun as a Telescope <time datetime="2026-12-01">Dec 1, 2026</time></span><span aria-hidden="true">↗</span></a></li><li><a href="/blog/meditations-on-mammon/"><span>Meditations on Mammon <time datetime="2026-11-29">Nov 29, 2026</time></span><span aria-hidden="true">↗</span></a></li></ul>
+        <a class="button" href="/blog/">All posts <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="portfolio-section contact" id="contact" aria-labelledby="contact-title">
+      <div class="scene-inner">
+        <h2 id="contact-title">Say <em>hello</em></h2>
+        <div id="site-contact" data-heading="none"></div>
+      </div>
+    </section>
+    </div>
+  </main>
+</body>
+</html>
