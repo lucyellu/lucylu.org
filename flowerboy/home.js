@@ -68,18 +68,43 @@ if(gl){
 }
 cv.addEventListener('webglcontextlost',()=>{gl=null;cv.classList.remove('has-webgl')});
 
-/* ---------- flowers ---------- */
-function flower(n,col){let s='';const rx=n>7?15:21;for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="-46" rx="${rx}" ry="48" transform="rotate(${i*360/n})"/>`;
- return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt" fill="${col}" fill-opacity=".62">${s}</g><circle r="9" fill="#fff" fill-opacity=".75" style="pointer-events:none"/></svg>`}
-/* section, left%, top%, width vw, colour, petals, depth, blend, optional scale and minimum and maximum blur (vw) */
-const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply',1.4,0,.32],[0,4,56,30,'#ff9a62',7,.6,'multiply',1,1.25],
-[1,43,6,40,'#ff3b5c',8,.8,'multiply'],[1,58,52,46,'#ff7a4d',6,1.1,'multiply'],
-[2,8,8,38,'#ffd1e6',9,1,'screen'],[2,30,54,28,'#9ad8ff',6,.7,'screen'],
-[3,55,42,42,'#ffffff',5,1,'normal'],[3,5,8,28,'#e6738f',7,.7,'multiply'],
-[4,34,14,46,'#6f86e0',6,1,'multiply'],[4,66,56,32,'#ff7a9a',8,.8,'multiply']];
+/* ---------- shapes: paper cut-outs that drift behind each section ----------
+   Each shape is drawn in a 200 x 200 box centred on 0,0. The same path strings feed the
+   playground's canvas (through Path2D), so a shape looks the same in both places. */
+const TAPE='M-16,-78 L-9,-83 L-1,-78 L8,-83 L15,-78 L18,-81 L19,0 L16,78 L8,83 L0,78 L-8,83 L-15,78 L-18,81 L-19,0 Z';
+const BLOOM='M-16,-30 C-36,-76 -6,-92 14,-82 C28,-74 20,-42 18,-26 C56,-56 88,-34 80,-6 C72,18 42,10 26,12 C62,40 48,80 18,78 C-4,76 -6,42 -12,26 C-34,68 -74,62 -76,30 C-78,4 -42,0 -28,-8 C-74,-18 -82,-54 -52,-68 C-30,-78 -22,-46 -16,-30 Z';
+const FROND='M0,82 C-16,66 -22,52 -54,48 C-48,26 -30,22 -32,8 C-60,-2 -64,-22 -30,-26 C-48,-46 -42,-66 -14,-58 C-10,-78 0,-90 0,-90 C0,-90 10,-78 14,-58 C42,-66 48,-46 30,-26 C64,-22 60,-2 32,8 C30,22 48,26 54,48 C22,52 16,66 0,82 Z';
+const TULIP='M0,54 C-46,42 -64,-12 -46,-54 C-28,-58 -16,-24 -12,-14 C-10,-46 -4,-74 0,-80 C4,-74 10,-46 12,-14 C16,-24 28,-58 46,-54 C64,-12 46,42 0,54 Z';
+const LEAF='M0,74 C-44,68 -76,30 -66,-6 C-46,24 -24,42 0,50 C24,42 46,24 66,-6 C76,30 44,68 0,74 Z';
+const LOOP='M-86,22 C-62,24 -38,-40 -54,-48 C-70,-56 -78,8 -40,14 C-8,20 -4,-40 -20,-48 C-36,-56 -42,8 -4,14 C28,20 32,-40 16,-48 C0,-56 -6,8 32,14 C58,18 72,2 86,-10';
+const ring=(n,f)=>Array.from({length:n},(_,i)=>f(i*6.2832/n));
+const fx=v=>v.toFixed(1);
+/* a sun with soft wavy rays */
+const SUN=(()=>{let d='';ring(14,a=>{const b=a+.2244,c=a+.4488;d+=(d?'L':'M')+fx(Math.sin(a)*52)+','+fx(-Math.cos(a)*52)+'Q'+fx(Math.sin(b)*104)+','+fx(-Math.cos(b)*104)+' '+fx(Math.sin(c)*52)+','+fx(-Math.cos(c)*52)});return d+'Z'})();
+/* a scalloped rosette, like pinking shears around a paper circle */
+const SCALLOP=(()=>{const n=11;let d='';ring(n,a=>{const b=a+3.1416/n,c=a+6.2832/n;d+=(d?'':'M'+fx(Math.sin(a)*72)+','+fx(-Math.cos(a)*72))+'Q'+fx(Math.sin(b)*104)+','+fx(-Math.cos(b)*104)+' '+fx(Math.sin(c)*72)+','+fx(-Math.cos(c)*72)});return d+'Z'})();
+const DOTS=ring(7,a=>[Math.sin(a)*44,-Math.cos(a)*44]);
+const svg=(body,eye)=>`<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt">${body}</g>${eye||''}</svg>`;
+const eye=(r,col='#fff',o=.75,cy=0)=>`<circle cy="${cy}" r="${r}" fill="${col}" fill-opacity="${o}" style="pointer-events:none"/>`;
+const SHAPE={
+ flower:(c,n=6)=>{const rx=n>7?15:21;return svg(ring(n,a=>`<ellipse cx="0" cy="-46" rx="${rx}" ry="48" fill="${c[0]}" fill-opacity=".62" transform="rotate(${fx(a*57.296)})"/>`).join(''),eye(9))},
+ tape:(c,n=3)=>svg(ring(n,a=>a).map((a,i)=>`<path d="${TAPE}" fill="${c[i%c.length]}" fill-opacity=".62" style="mix-blend-mode:multiply" transform="rotate(${fx(8+a*28.648)})"/>`).join(''),eye(13,'#fffcf6',.86)),
+ bloom:c=>svg(`<path d="${BLOOM}" fill="${c[0]}" fill-opacity=".62"/>`,eye(18,c[1]||'#fffcf6',.85)),
+ frond:c=>svg(`<path d="${FROND}" fill="${c[0]}" fill-opacity=".6"/>`),
+ tulip:c=>svg(`<path d="${LEAF}" fill="${c[1]||c[0]}" fill-opacity=".54"/><path d="${TULIP}" fill="${c[0]}" fill-opacity=".64"/>`,eye(13,'#f6be32',.82,8)),
+ sun:c=>svg(`<path d="${SUN}" fill="${c[0]}" fill-opacity=".62"/><circle r="40" fill="${c[1]||c[0]}" fill-opacity=".5"/>`),
+ scallop:c=>svg(`<path d="${SCALLOP}" fill="${c[0]}" fill-opacity=".62"/>`,DOTS.map(([x,y])=>`<circle cx="${fx(x)}" cy="${fx(y)}" r="7" fill="${c[1]||'#fffcf6'}" fill-opacity=".8" style="pointer-events:none"/>`).join('')+eye(16,c[1]||'#fffcf6',.8)),
+ loop:c=>svg(`<path d="${LOOP}" fill="none" stroke="${c[0]}" stroke-opacity=".7" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:stroke"/>`)
+};
+/* section, left%, top%, width vw, shape, colours, depth, blend, optional scale and minimum and maximum blur (vw) */
+const FL=[[0,60,8,44,'tape',['#6f86e0','#8a9ef0','#7e7ae0'],1,'multiply',1.4,0,.32],[0,4,56,30,'scallop',['#ff9a62','#fff3e6'],.6,'multiply',1,1.25],
+[1,43,6,40,'bloom',['#ff3b5c','#ffd2b0'],.8,'multiply'],[1,58,52,46,'sun',['#ff7a4d','#ffb08a'],1.1,'multiply'],
+[2,8,8,38,'tape',['#ffd1e6','#c7a8f0','#ff9ac0'],1,'screen'],[2,30,54,28,'loop',['#9ad8ff'],.7,'screen'],
+[3,55,42,42,'frond',['#ffffff'],1,'normal'],[3,5,8,28,'tulip',['#e6738f','#6f86e0'],.7,'multiply'],
+[4,34,14,46,'flower',['#6f86e0'],1,'multiply'],[4,66,56,32,'tape',['#ff7a9a','#ffa46c','#c9a0ff'],.8,'multiply']];
 const experience=$('#experience');
 const secs=[...experience.querySelectorAll(':scope > section')];
-const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(calc(${f[3]}vw * ${f[8]??1.1}), calc((100vmin - min(6vw, 10svh)) / (2 * var(--radius,.52))));mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
+const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(calc(${f[3]}vw * ${f[8]??1.1}), calc((100vmin - min(6vw, 10svh)) / (2 * var(--radius,.52))));mix-blend-mode:${f[7]}`;d.dataset.shape=f[4];d.innerHTML=SHAPE[f[4]](f[5]);secs[f[0]].appendChild(d);
  const o={el:d,svg:d.firstChild,depth:f[6],minBlur:f[9]??0,maxBlur:f[10]??1.8,b:0,bt:0,h:0,ht:0,base:Math.random()*60};
  d.querySelector('.pt').addEventListener('click',()=>{o.bt=o.bt?0:1;o.ht+=70});return o});
 
@@ -121,13 +146,16 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('#turn').addEventListener('click',e=>{e.stopPropagation();hueT+=.7;ct=performance.now();clk={x:0,y:0}});
 let clk={x:0,y:0};
 const bf={x:-200,y:-200,tx:innerWidth*.7,ty:innerHeight*.3,vx:0};
+/* Write a style only when its value changes. Setting even the same --ink on <html> every frame makes
+   the browser restyle the whole page, and a new blur value makes it repaint the shape. */
+const put=(el,k,v)=>{const c=el._s||(el._s={});if(c[k]!==v){c[k]=v;k[0]==='-'?el.style.setProperty(k,v):el.style[k]=v}};
 const wl=$('#wl'),wr=$('#wr'),bfEl=$('#bf'),copies=[...experience.querySelectorAll('.copy')];
 
 /* ---------- loop ---------- */
 function frame(now){
  requestAnimationFrame(frame);
  const pastExperience=experience.getBoundingClientRect().bottom<H/2;
- bfEl.style.visibility=pastExperience?'hidden':'';
+ put(bfEl,'visibility',pastExperience?'hidden':'');
  nav.classList.toggle('past-experience',pastExperience);
  document.documentElement.classList.toggle('home-past',pastExperience);
  if(pastExperience){lastY=scrollY;return}
@@ -141,8 +169,8 @@ function frame(now){
  const i=Math.min(N-2,Math.floor(sm)),f0=sm-i,f=f0*f0*(3-2*f0),A=S[i],B=S[i+1];
  const bg=lr(A.bg,B.bg,f),C=lr(A.c,B.c,f),P=lr(A.p,B.p,f),ink=lr(A.ink,B.ink,f),sp=A.sp+(B.sp-A.sp)*f;
  const rs=x=>Math.round(x*255);
- document.documentElement.style.setProperty('--ink',`rgb(${ink.map(rs)})`);
- document.documentElement.style.setProperty('--bg',`rgb(${bg.map(rs)})`);
+ put(document.documentElement,'--ink',`rgb(${ink.map(rs)})`);
+ put(document.documentElement,'--bg',`rgb(${bg.map(rs)})`);
  let ai=0,am=Infinity;
  bounds.forEach((rect,k)=>{
   const distance=k===N&&rect.top<=H*.35?0:Math.abs(center[k]);
@@ -181,24 +209,26 @@ function frame(now){
   if(r.bottom < -H*.5 || r.top > H*1.5)return;
   if(Math.abs(o.bt-o.b)>.001){
    o.b+=(o.bt-o.b)*.09;
-   o.el.style.setProperty('--radius',.52+o.b*.2);
+   put(o.el,'--radius',(.52+o.b*.2).toFixed(3));
   }o.h+=(o.ht-o.h)*.08;
-  const blur=Math.min(34,W*o.maxBlur/100,Math.max(W*o.minBlur/100,1.5+Math.pow(ad*2.4,1.6)*24*o.depth));
-  o.svg.style.transform=`translateY(${reduced?0:-d*70*o.depth}px) rotate(${o.base+(reduced?0:d*55)+o.b*50+t*2}deg) scale(${1+o.b*.4+(1-Math.min(1,ad))*.06})`;
-  o.svg.style.filter=`blur(${blur.toFixed(1)}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`;
-  o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
+  // Blur is rounded to half pixels so a slow drift doesn't repaint the shape on every frame.
+  const blur=Math.round(2*Math.min(34,W*o.maxBlur/100,Math.max(W*o.minBlur/100,1.5+Math.pow(ad*2.4,1.6)*24*o.depth)))/2;
+  put(o.svg,'transform',`translateY(${reduced?0:(-d*70*o.depth).toFixed(1)}px) rotate(${(o.base+(reduced?0:d*55)+o.b*50+t*2).toFixed(2)}deg) scale(${(1+o.b*.4+(1-Math.min(1,ad))*.06).toFixed(3)})`);
+  put(o.svg,'filter',`blur(${blur}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`);
+  put(o.svg,'opacity',cl(1.05-ad*.6,.25,1).toFixed(2));
  });
  copies.forEach(c=>{const r=c.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H;
-  c.style.opacity=reduced||c.closest('.pl, #qualm')?1:cl(1.15-Math.abs(d)*1.7,0,1);
-  c.style.transform=reduced||c.closest('.pl, #qualm')?'':`translateY(${d*-30}px)`});
+  const still=reduced||c.closest('.pl, #qualm');
+  put(c,'opacity',still?'1':cl(1.15-Math.abs(d)*1.7,0,1).toFixed(2));
+  put(c,'transform',still?'':`translateY(${(d*-30).toFixed(1)}px)`)});
  /* butterfly follows the pointer */
  const px=bf.tx+Math.cos(t*1.3)*40,py=bf.ty+Math.sin(t*1.7)*30-60;
  const ox=bf.x;bf.x+=(px-bf.x)*.035;bf.y+=(py-bf.y)*.035;
  bf.vx+=((bf.x-ox)-bf.vx)*.1;
  const flap=.3+.7*Math.abs(Math.sin(t*(9+Math.min(14,Math.abs(bf.vx)*4))));
- wl.setAttribute('transform',`scale(${flap},1)`);wr.setAttribute('transform',`scale(${flap},1)`);
+ const wing=`scale(${flap.toFixed(3)},1)`;wl.setAttribute('transform',wing);wr.setAttribute('transform',wing);
  bfEl.style.transform=`translate(${bf.x-42}px,${bf.y-42}px) rotate(${cl(bf.vx*4,-35,35)}deg)`;
- bfEl.style.filter=`hue-rotate(${(hue*57).toFixed(0)}deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))`;
+ put(bfEl,'filter',`hue-rotate(${(hue*57).toFixed(0)}deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))`);
 }
 requestAnimationFrame(frame);
 
@@ -219,21 +249,38 @@ function fit(){
 fit();addEventListener('resize',fit);
 const FT=['classic','daisy','poppy','tulip','star'],BR={bee:[14,30],ladybug:[12,26],ant:[9,20]},BUGS=Object.keys(BR);
 const R1=a=>a[Math.floor(Math.random()*a.length)];
+/* paper cut-outs share their outlines with the big shapes behind the page */
+const CUTS=['tape','bloom','frond','tulip','sun','scallop','loop'],PATH={};
+for(const[k,d]of Object.entries({tape:TAPE,bloom:BLOOM,frond:FROND,tulip:TULIP,leaf:LEAF,sun:SUN,scallop:SCALLOP,loop:LOOP}))PATH[k]=new Path2D(d);
+const dot=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+function cutout(o){
+ const h=o.h;cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);cx.scale(o.r/100,o.r/100);
+ switch(o.t){
+  case 'tape':cx.globalCompositeOperation='multiply';[h,h+28,h-28].forEach((q,i)=>{cx.save();cx.rotate(.14+i*1.0472);cx.fillStyle=hs(q,85,66,.7);cx.fill(PATH.tape);cx.restore()});cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(255,252,246,.85)';dot(0,0,13);break;
+  case 'bloom':cx.fillStyle=hs(h,85,60,.88);cx.fill(PATH.bloom);cx.fillStyle=hs(46,100,62,.9);dot(0,0,18);break;
+  case 'frond':cx.fillStyle=hs(h,70,52,.85);cx.fill(PATH.frond);break;
+  case 'tulip':cx.fillStyle=hs(h+150,50,48,.7);cx.fill(PATH.leaf);cx.fillStyle=hs(h,88,60,.88);cx.fill(PATH.tulip);cx.fillStyle=hs(44,95,58,.85);dot(0,8,13);break;
+  case 'sun':cx.fillStyle=hs(h,95,62,.85);cx.fill(PATH.sun);cx.fillStyle=hs(h+30,100,72,.65);dot(0,0,40);break;
+  case 'scallop':cx.fillStyle=hs(h,85,64,.88);cx.fill(PATH.scallop);cx.fillStyle='rgba(255,252,246,.8)';DOTS.forEach(([x,y])=>dot(x,y,7));dot(0,0,16);break;
+  default:cx.strokeStyle=hs(h,85,58,.85);cx.lineWidth=17;cx.lineCap=cx.lineJoin='round';cx.stroke(PATH.loop);
+ }
+ cx.restore();
+}
 function make(x,y,r,k,hh,t){hh=hh??HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12);
  r=Math.min(r,Math.min(w,h)/2-2);x=cl(x,r,w-r);y=cl(y,r,h-r);
- const bug=k in BR,o={x,y,vx:rnd(-60,60),vy:0,r,m:r*r,k,t:t||R1(FT),bug,h:hh,ht:hh,rot:bug?0:rnd(0,6.28),vr:bug?0:rnd(-.8,.8),n:5+Math.floor(Math.random()*4),hit:0,dir:Math.random()<.5?-1:1,ph:rnd(0,6),tm:0,car:null,f:null};
+ const bug=k in BR,o={x,y,vx:rnd(-60,60),vy:0,r,m:r*r,k,t:t||(k==='cut'?R1(CUTS):R1(FT)),bug,h:hh,ht:hh,rot:bug?0:rnd(0,6.28),vr:bug?0:rnd(-.8,.8),n:5+Math.floor(Math.random()*4),hit:0,dir:Math.random()<.5?-1:1,ph:rnd(0,6),tm:0,car:null,f:null};
  objs.push(o);if(objs.length>70)objs.shift();return o}
-const pick=()=>{const t=tool==='mix'?R1(['globe','flower','bug']):tool;return t==='bug'?R1(BUGS):t};
+const pick=()=>{const t=tool==='mix'?R1(['globe','flower','cut','bug']):tool;return t==='bug'?R1(BUGS):t};
 const bugR=(k,d)=>{const[a,b]=BR[k];return d<8?rnd(a,a+(b-a)*.4):cl(a+d*.2,a,b)};
 const objectRadius=(kind,distance)=>kind in BR?bugR(kind,distance):cl(distance,18,Math.min(160,Math.min(w,h)/2-2));
 function bugAI(o,dt,G,now){
  o.ph+=dt*(o.k==='bee'?45:o.k==='ant'?22:12);o.tm-=dt;
  let tgt=o.dir*1.5708;
  if(o.k==='bee'){
-  if(!o.f||!objs.includes(o.f)){const fs=objs.filter(q=>q.k==='flower');o.f=fs.length?R1(fs):null}
+  if(!o.f||!objs.includes(o.f)){const fs=objs.filter(q=>q.k==='flower'||q.k==='cut');o.f=fs.length?R1(fs):null}
   const f=o.f,tx=(f?f.x:w/2+Math.sin(now/1400+o.dir)*w*.35)+Math.cos(o.ph*.04)*o.r*1.4,ty=(f?f.y-f.r*.3:h*.3)+Math.sin(o.ph*.05)*o.r*1.2;
   o.vx+=(tx-o.x)*5*dt;o.vy+=(ty-o.y)*5*dt;o.vx*=.985;o.vy*=.985;
-  if(f&&o.tm<=0&&Math.hypot(f.x-o.x,f.y-o.y)<f.r+o.r){o.tm=1.8;const c=o.car;o.car=f.h;f.ht=c==null?f.ht+35:c;const fs=objs.filter(q=>q.k==='flower'&&q!==f);o.f=fs.length?R1(fs):f}
+  if(f&&o.tm<=0&&Math.hypot(f.x-o.x,f.y-o.y)<f.r+o.r){o.tm=1.8;const c=o.car;o.car=f.h;f.ht=c==null?f.ht+35:c;const fs=objs.filter(q=>(q.k==='flower'||q.k==='cut')&&q!==f);o.f=fs.length?R1(fs):f}
   tgt=Math.atan2(o.vy,o.vx)+1.5708;
  }else if(G){
   const sp=o.k==='ant'?120:55;
@@ -305,6 +352,7 @@ function step(dt,now){
 function draw(o){
  o.h+=(o.ht-o.h)*.12;
  if(o.bug){drawBug(o);return}
+ if(o.k==='cut'){cutout(o);return}
  if(o.k==='globe'){
   const g=cx.createRadialGradient(o.x-o.r*.18,o.y-o.r*.18,0,o.x,o.y,o.r);
   g.addColorStop(0,hs(o.h+38,100,66,1));g.addColorStop(.5,hs(o.h,92,60,.92));g.addColorStop(1,hs(o.h-28,90,62,0));
@@ -335,7 +383,7 @@ cv.addEventListener('pointerdown',e=>{
  if(hit){objs.push(objs.splice(objs.indexOf(hit),1)[0]);drag={o:hit,px:p.x,py:p.y,x0:p.x,y0:p.y,moved:0}}
  else{
   const k=pick();
-  mk={x:p.x,y:p.y,px:p.x,py:p.y,k,t:R1(FT),h:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12),initialRadius:objectRadius(k,32)};
+  mk={x:p.x,y:p.y,px:p.x,py:p.y,k,t:k==='cut'?R1(CUTS):R1(FT),h:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12),initialRadius:objectRadius(k,32)};
  }
 });
 cv.addEventListener('pointermove',e=>{
@@ -360,7 +408,7 @@ document.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{tool=b.dataset.t;docu
 $('#gv').onclick=e=>{grav=!grav;e.target.setAttribute('aria-pressed',grav);e.target.textContent=grav?'Gravity on':'Gravity off'};
 $('#sk').onclick=()=>objs.forEach(o=>{o.vx+=rnd(-700,700);o.vy-=rnd(300,1100);o.vr+=rnd(-4,4)});
 $('#cr').onclick=()=>{objs.length=0};
-new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<6;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),i%2?'flower':'globe');['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<7;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),['globe','flower','cut'][i%3]);['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
 })();
 
 /* Header and hint on small screens: the hint fades once you've started scrolling; on phones
