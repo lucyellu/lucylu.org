@@ -8,7 +8,8 @@
 //
 // What it stamps: references in .html, .css and .js files to a local .css or .js file that either start
 // with "/" (site-wide files) or already carry ?v=. Left alone: other sites, /vendor/ (already hashed),
-// build output with a hash in its name, and the self-contained apps in apps/<name>/.
+// build output with a hash in its name, the self-contained apps in apps/<name>/, and groupchat/ (a build
+// from the groupchat repo that versions its own files).
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
@@ -26,6 +27,7 @@ function walk(dir, out = []) {
       if (SKIP_DIRS.has(name) || name.startsWith('.')) continue;
       if (/^apps\/[^/]+$/.test(rel)) continue;        // self-contained apps keep their own references
       if (/^tools\/[^/]+$/.test(rel)) continue;       // local tools, not part of the site
+      if (rel === 'groupchat') continue;             // built by the groupchat repo, which stamps its own ?v= build hash
       walk(p, out);
     } else if (/\.(html|css|js)$/.test(name)) out.push(p);
   }

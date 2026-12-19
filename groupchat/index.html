@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+  <title>groupchat</title>
+  <meta name="gc-api" content="https://definitely-not-discussing-you.netlify.app" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css?v=8525c994" />
+</head>
+<body data-theme="discord">
+  <!-- Discord: server rail -->
+  <nav class="rail" aria-label="servers">
+    <div class="rail-icon home" title="Direct Messages"><svg viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2h9A3.5 3.5 0 0 1 20 5.5v7a3.5 3.5 0 0 1-3.5 3.5H11l-4.6 3.7c-.6.5-1.4 0-1.4-.7V16A3.5 3.5 0 0 1 4 12.5z"/></svg></div>
+    <div class="rail-sep"></div>
+    <div class="rail-icon server active" title="groupchat"><span>gc</span></div>
+    <div class="rail-icon add" title="New chat about a topic">+</div>
+  </nav>
+
+  <aside class="sidebar">
+    <div class="server-head"><span id="server-name">groupchat</span><svg viewBox="0 0 24 24" class="chev"><path d="M7 10l5 5 5-5"/></svg></div>
+    <div class="im-toolbar"><div class="im-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input placeholder="Search" disabled /></div></div>
+    <div id="chatlist"></div>
+    <button id="settings" class="settings" hidden>⚙ settings</button>
+    <div class="userpanel">
+      <div class="up-avatar" id="up-avatar"><i class="status"></i></div>
+      <div class="up-name"><b id="up-name">you</b><span id="up-status">Online</span></div>
+      <div class="up-icons">
+        <svg viewBox="0 0 24 24" title="mic"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <svg viewBox="0 0 24 24" title="headphones"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"/></svg>
+        <svg viewBox="0 0 24 24" class="help" title="/help for commands"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Chats" aria-controls="chatlist" aria-expanded="false" title="chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="im-avatars" id="im-avatars"></div>
+      <span class="hash" id="chat-glyph">#</span>
+      <span id="channel-name">general</span>
+      <span class="im-chev">›</span>
+      <span id="topic" class="topic"></span>
+      <span id="badges"></span>
+      <div class="header-icons">
+        <svg viewBox="0 0 24 24" title="notifications"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>
+        <svg viewBox="0 0 24 24" title="pinned"><path d="M15 3l6 6-4 1-4 4 1 5-2 2-4-5-5 5M10 14l-5-5 2-2 5 1 4-4z"/></svg>
+        <svg viewBox="0 0 24 24" id="toggle-members" title="member list"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+        <div class="dc-search">Search<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div>
+      </div>
+      <div class="pause-controls" id="pause-controls">
+        <button type="button" id="pause" title="pause this chat: nobody talks here unless you do">⏸ pause</button>
+        <button type="button" id="pause-all" title="pause all chats: nobody talks anywhere unless you do">⏸ all</button>
+      </div>
+      <select id="chat-select" title="chat"></select>
+      <select id="theme" title="skin">
+        <option value="discord">Discord</option>
+        <option value="slack">Slack</option>
+        <option value="imessage">iMessage</option>
+        <option value="msn">MSN Messenger</option>
+        <option value="courtroom">Courtroom transcript</option>
+        <option value="comic">Comic book</option>
+        <option value="manga">Manga (black &amp; white)</option>
+      </select>
+      <button type="button" id="header-settings" class="header-settings" hidden aria-label="Settings" title="Settings (API keys, budget, day mode, profile)">⚙</button>
+    </header>
+    <div class="msn-toolbar" aria-hidden="true"><span><i>👥</i>Invite</span><span><i>📁</i>Send Files</span><span><i>📷</i>Webcam</span><span><i>🎙️</i>Call</span><span><i>🎲</i>Activities</span><span><i>🃏</i>Games</span><span class="msn-block"><i>🚫</i>Block</span></div>
+    <div class="content">
+      <div class="chatcol">
+        <div id="hosted-chat-actions" hidden>
+          <button type="button" id="start-conversation">Start conversation</button>
+          <button type="button" id="add-model">＋ Add model</button>
+        </div>
+        <section id="log" aria-label="Conversation log"></section>
+        <div id="typing"></div>
+        <div id="subjects" title="subjects for the group to discuss: they bring each one up, and come back to it later">
+          <span class="subj-label">📌 subjects</span>
+          <span id="subject-chips"></span>
+          <input id="subject-input" autocomplete="off" placeholder="add a subject to discuss, e.g. ongoing cyber attacks" />
+        </div>
+        <form id="composer">
+          <span class="composer-plus" title="attach">+</span>
+          <input id="input" autocomplete="off" placeholder="Message" autofocus />
+          <span class="composer-icons">
+            <svg viewBox="0 0 24 24" title="GIF (models post them with [gif: …])"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8.5a1.5 1.5 0 0 0 0 3H10v-1.5M13 10v4M16.5 14v-4h2M16.5 12h1.5"/></svg>
+            <svg viewBox="0 0 24 24" title="emoji"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>
+          </span>
+          <span class="poke" title="poke the room: each member has this % chance to chime in">
+            <button type="button" id="poke">poke 👉</button><input id="poke-pct" type="number" min="0" max="100" step="10" value="50" aria-label="chance each member answers" /><span>%</span>
+          </span>
+          <button type="button" id="spin" title="spin the wheel: one random member starts a new conversation">🎰 spin</button>
+          <button type="submit" id="send">Send</button>
+          <button type="button" id="go" title="let them talk for a bit">let them talk ▶</button>
+        </form>
+      </div>
+      <aside class="memberlist" id="memberlist"></aside>
+    </div>
+  </main>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <dialog id="newchat">
+    <form method="dialog">
+      <h2>New chat</h2>
+      <label class="nc-kind"><input type="radio" name="kind" value="topic" checked> 💬 A topic: the group digs into it, with news</label>
+      <input name="topic" autocomplete="off" placeholder="what about? e.g. whether AI can do original math" />
+      <label class="nc-kind"><input type="radio" name="kind" value="portraits"> 🖼️ Portrait gallery: they hang on the wall, follow their own curiosity and give advice nobody asked for</label>
+      <div class="nc-buttons"><button value="create" class="primary">Create</button><button value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="avatar-dlg">
+    <form method="dialog">
+      <h2>Profile picture</h2>
+      <p id="av-who"></p>
+      <div class="av-top">
+        <div class="av-preview" id="av-preview"></div>
+        <div class="av-actions">
+          <button type="button" id="av-upload">📁 Upload a picture…</button>
+          <button type="button" id="av-clear">Remove picture</button>
+        </div>
+      </div>
+      <div class="av-logos-head">
+        <label>Model &amp; lab logos</label>
+        <button type="button" id="av-apply-logos" title="Set each model's matching lab logo as its profile picture">✨ Use lab logos for all</button>
+      </div>
+      <div id="av-logos" class="av-logos"></div>
+      <label>Look up a character (Wikipedia)</label>
+      <div class="av-search"><input id="av-q" autocomplete="off" placeholder="e.g. Rachel Green Friends" /><button type="button" id="av-find">🔍 Find</button></div>
+      <div id="av-results" class="av-results"></div>
+      <label>Or paste an image link</label>
+      <input id="av-url" autocomplete="off" placeholder="https://… then press Enter" />
+      <div class="row"><button value="done" class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <div id="wheel" hidden><div class="wheel-card"><div class="wheel-label">🎰 who starts?</div><div class="wheel-slot" id="wheel-slot"></div></div></div>
+
+  <script type="module" src="web.js?v=8525c994"></script>
+</body>
+</html>
