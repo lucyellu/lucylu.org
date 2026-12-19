@@ -261,20 +261,6 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
 }
 
 .label { display:block; font:600 .75rem/1.5 var(--ui); letter-spacing:.11em; text-transform:uppercase; margin-bottom:1rem }
-/* Each section's small label is a strip of washi tape, torn at both ends, to match the tape flowers. */
-#experience .label {
-  width: fit-content;
-  padding: .32rem 1.1rem .28rem;
-  background: color-mix(in srgb, var(--tape, #8a9ef0) 58%, transparent);
-  clip-path: polygon(0 0, 4% 14%, 0 28%, 4% 43%, 0 57%, 4% 71%, 0 86%, 4% 100%, 96% 100%, 100% 86%, 96% 71%, 100% 57%, 96% 43%, 100% 28%, 96% 14%, 100% 0);
-  transform: rotate(-1.6deg);
-  transform-origin: left center;
-}
-#experience .r .label { margin-left: auto; transform: rotate(1.4deg); transform-origin: right center; }
-#qualm { --tape: #ffb3a1; }
-#heatloop { --tape: #a23cff; }
-#memory { --tape: #ffd36b; }
-#light { --tape: #ffa3bd; }
 #experience > section:not(.pl) { padding-block: max(88px, 10svh); min-height: max(102svh, 74vw) }
 #experience h2 { font-size:clamp(2.8rem,8vw,6rem); overflow-wrap:anywhere }
 .r .intro-links { justify-content:flex-end }
