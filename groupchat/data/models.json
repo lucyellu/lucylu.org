@@ -1,0 +1,88 @@
+{
+  "_note": "Model slugs are OpenRouter IDs — check https://openrouter.ai/models and update when one is retired (the local server warns at startup; the chat shows a ⚠️ line). Set \"web\": true to give a model web search (OpenRouter ':online', costs a bit extra). Optional \"reasoning\": \"none\" | \"minimal\" | \"low\" | \"medium\" per member (default low). Optional \"directModel\": the provider's own model ID, if it differs from the OpenRouter slug (used only with a direct key). Optional \"avatar\": an image path like \"avatars/claude.png\" (put files in public/avatars/) or a URL. \"directModel\" may be a list of free fallbacks, tried in order on every key before OpenRouter (paid). \"directorDirectModel\" does the same for the director.",
+  "director": "google/gemini-3.8-flash",
+  "directorDirectModel": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest"
+  ],
+  "members": [
+    {
+      "id": "claude",
+      "name": "Claude",
+      "model": "anthropic/claude-sonnet-5.5",
+      "color": "#d97757",
+      "web": false,
+      "vision": true
+    },
+    {
+      "id": "gpt",
+      "name": "ChatGPT",
+      "model": "openai/gpt-6.2-sol",
+      "color": "#10a37f",
+      "web": false,
+      "vision": true
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "model": "google/gemini-4-neon",
+      "color": "#4c8df6",
+      "web": false,
+      "directModel": [
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-flash-lite-latest"
+      ],
+      "vision": true
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "model": "deepseek/deepseek-v4-pro",
+      "color": "#7b61ff",
+      "web": false
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "model": "x-ai/grok-4.7",
+      "color": "#e8e8e8",
+      "web": false,
+      "vision": true
+    }
+  ],
+  "chats": [
+    {
+      "id": "general",
+      "name": "general",
+      "kind": "channel",
+      "lore": true,
+      "openers": [
+        "news",
+        "user",
+        "thread",
+        "watercooler"
+      ]
+    },
+    {
+      "id": "rsa",
+      "name": "is-rsa-broken",
+      "kind": "channel",
+      "lore": false,
+      "topic": "post-quantum, AI cryptanalysis rumours, Q-Day. drop links",
+      "openers": [
+        "news",
+        "thread"
+      ],
+      "premise": "#is-rsa-broken is the group's war room for one question {user} keeps asking: is RSA (and the rest of public-key crypto) actually broken, or about to be, and are we heading into a post-secret world? Everyone drops relevant news and links as they see them (only real links from the headlines you're given, or ones you genuinely know) and argues about what's real versus hype: quantum progress, rumoured AI cryptanalysis breakthroughs, NIST post-quantum standards, harvest-now-decrypt-later, who's migrating and who isn't. Doom-posting, 'this is fine' gallows humour and skeptics are all welcome, but get it right when it counts."
+    }
+  ]
+}

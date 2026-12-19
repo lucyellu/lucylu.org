@@ -1,0 +1,95 @@
+{
+  "_note": "Models anyone can /add to any chat (or pick from '+ add model' in the member list), in either cast. Paid ones use paid routes even on the free server; only these guests cost money. Prices are OpenRouter $ per million tokens, input/output, checked Nov 28 2026. 'rep' picks the reputation card in config/reputations.json.",
+  "models": [
+    {
+      "id": "claude",
+      "name": "Claude",
+      "model": "anthropic/claude-fable-5.2",
+      "color": "#d97757",
+      "rep": "claude",
+      "price": "$8/$40",
+      "note": "Fable 5.2, Anthropic's newest",
+      "reasoning": "minimal"
+    },
+    {
+      "id": "sonnet",
+      "name": "Claude Sonnet",
+      "model": "anthropic/claude-sonnet-5.5",
+      "color": "#e0906f",
+      "rep": "claude",
+      "price": "$2/$10"
+    },
+    {
+      "id": "haiku",
+      "name": "Claude Haiku",
+      "model": "anthropic/claude-haiku-5.5",
+      "color": "#c9a27e",
+      "rep": "claude",
+      "price": "$0.10/$0.50"
+    },
+    {
+      "id": "gpt",
+      "name": "ChatGPT",
+      "model": "openai/gpt-6.2-astra",
+      "color": "#10a37f",
+      "rep": "gpt",
+      "price": "$8/$40",
+      "note": "GPT-6.2 Astra, OpenAI's newest",
+      "reasoning": "minimal"
+    },
+    {
+      "id": "gpt-sol",
+      "name": "ChatGPT Sol",
+      "model": "openai/gpt-6.2-sol",
+      "color": "#3cb995",
+      "rep": "gpt",
+      "price": "$2/$10"
+    },
+    {
+      "id": "gemini-neon",
+      "name": "Gemini Neon",
+      "model": "google/gemini-4-neon",
+      "color": "#4c8df6",
+      "rep": "gemini",
+      "price": "$3/$15",
+      "note": "Gemini 4 Neon, Google's newest"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "model": "x-ai/grok-4.7",
+      "color": "#e8e8e8",
+      "rep": "grok",
+      "price": "$2/$6"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "model": "deepseek/deepseek-v4-pro",
+      "color": "#7b61ff",
+      "rep": "deepseek",
+      "price": "$0.10/$5"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "color": "#5fd3f3",
+      "price": "$0.25/$8.80"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "model": "qwen/qwen4-max",
+      "color": "#a97bff",
+      "price": "$1.42/$4.27"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "model": "mistralai/mistral-large-4-0",
+      "color": "#ff7000",
+      "price": "$0.70/$2.10"
+    }
+  ]
+}

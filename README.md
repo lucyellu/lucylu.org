@@ -107,6 +107,10 @@ Research, the App Garden, the blog index and every blog post share one layer: `e
 
 Posters and the short muted loops live in `apps/media/`, captured from the live pages with headless Chrome and ffmpeg. Opening `apps/#<id>` goes straight to that app's details.
 
+## Groupchat (`groupchat/`)
+
+[lucylu.org/groupchat](https://lucylu.org/groupchat/) is a build from the `groupchat` repo, not edited here. In that repo, `npm run build:lucylu` rewrites this folder; then commit it here. The page calls the relay on the Netlify site `definitely-not-discussing-you` for everything that needs an API key, so no key is ever in this repo or the page. Its files carry their own `?v=` build hash, so `tools/asset-versions.mjs` leaves the folder alone.
+
 ## Hosting
 
 The site is served by GitHub Pages from the root of `main`. `CNAME` holds the custom domain and `.nojekyll` turns off Jekyll processing.

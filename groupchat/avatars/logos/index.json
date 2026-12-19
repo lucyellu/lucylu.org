@@ -1,0 +1,192 @@
+[
+  {
+    "id": "claude",
+    "name": "Claude",
+    "lab": "Anthropic",
+    "src": "avatars/logos/claude.svg",
+    "match": [
+      "claude",
+      "sonnet",
+      "haiku",
+      "anthropic/"
+    ]
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "lab": "Anthropic",
+    "src": "avatars/logos/anthropic.svg",
+    "match": []
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "lab": "OpenAI",
+    "src": "avatars/logos/openai.svg",
+    "match": [
+      "gpt",
+      "gpt-sol",
+      "chatgpt",
+      "openai/"
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "lab": "Google",
+    "src": "avatars/logos/gemini.svg",
+    "match": [
+      "gemini",
+      "gemini-neon",
+      "google/gemini"
+    ]
+  },
+  {
+    "id": "gemma",
+    "name": "Gemma",
+    "lab": "Google",
+    "src": "avatars/logos/gemma.svg",
+    "match": [
+      "gemma",
+      "google/gemma"
+    ]
+  },
+  {
+    "id": "google",
+    "name": "Google",
+    "lab": "Google",
+    "src": "avatars/logos/google.svg",
+    "match": [
+      "google/"
+    ]
+  },
+  {
+    "id": "deepmind",
+    "name": "DeepMind",
+    "lab": "Google",
+    "src": "avatars/logos/deepmind.svg",
+    "match": [
+      "deepmind"
+    ]
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "lab": "DeepSeek",
+    "src": "avatars/logos/deepseek.svg",
+    "match": [
+      "deepseek",
+      "deepseek/"
+    ]
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "lab": "xAI",
+    "src": "avatars/logos/grok.svg",
+    "match": [
+      "grok",
+      "x-ai/"
+    ]
+  },
+  {
+    "id": "xai",
+    "name": "xAI",
+    "lab": "xAI",
+    "src": "avatars/logos/xai.svg",
+    "match": []
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "lab": "NVIDIA",
+    "src": "avatars/logos/nvidia.svg",
+    "match": [
+      "nemotron",
+      "nvidia",
+      "nvidia/"
+    ]
+  },
+  {
+    "id": "ernie",
+    "name": "ERNIE",
+    "lab": "Baidu",
+    "src": "avatars/logos/ernie.svg",
+    "match": [
+      "ernie",
+      "wenxin",
+      "baidu/"
+    ]
+  },
+  {
+    "id": "baidu",
+    "name": "Baidu",
+    "lab": "Baidu",
+    "src": "avatars/logos/baidu.svg",
+    "match": []
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "lab": "Moonshot",
+    "src": "avatars/logos/kimi.svg",
+    "match": [
+      "kimi",
+      "moonshotai/"
+    ]
+  },
+  {
+    "id": "moonshot",
+    "name": "Moonshot AI",
+    "lab": "Moonshot",
+    "src": "avatars/logos/moonshot.svg",
+    "match": []
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "lab": "Alibaba",
+    "src": "avatars/logos/qwen.svg",
+    "match": [
+      "qwen",
+      "qwen/"
+    ]
+  },
+  {
+    "id": "alibaba",
+    "name": "Alibaba",
+    "lab": "Alibaba",
+    "src": "avatars/logos/alibaba.svg",
+    "match": []
+  },
+  {
+    "id": "mistral",
+    "name": "Mistral",
+    "lab": "Mistral",
+    "src": "avatars/logos/mistral.svg",
+    "match": [
+      "mistral",
+      "mistralai/"
+    ]
+  },
+  {
+    "id": "meta",
+    "name": "Meta",
+    "lab": "Meta",
+    "src": "avatars/logos/meta.svg",
+    "match": [
+      "llama",
+      "meta",
+      "meta-llama/"
+    ]
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "lab": "Ollama",
+    "src": "avatars/logos/ollama.svg",
+    "match": [
+      "ollama"
+    ]
+  }
+]

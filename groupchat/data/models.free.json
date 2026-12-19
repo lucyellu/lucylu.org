@@ -1,0 +1,101 @@
+{
+  "_note": "Free cast: every model here is free. Gemini and Gemma run on Google AI Studio free-tier keys (GEMINI_API_KEY); Nemotron and ERNIE are OpenRouter :free models (50 free requests a day per account). Used when FREE=1 (or CAST=free). With FREE=1 no paid route is ever called.",
+  "director": "google/gemini-3.8-flash",
+  "directorDirectModel": [
+    "gemini-3.8-flash",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest"
+  ],
+  "members": [
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "directModel": [
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-flash-lite-latest"
+      ],
+      "color": "#4c8df6",
+      "web": false,
+      "vision": true
+    },
+    {
+      "id": "gemma",
+      "name": "Gemma",
+      "model": "google/gemma-4-31b-it",
+      "directModel": [
+        "gemma-4-31b-it",
+        "gemma-4-26b-a4b-it"
+      ],
+      "color": "#e8a33d",
+      "web": false,
+      "vision": true
+    },
+    {
+      "id": "nemotron",
+      "name": "Nemotron",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "color": "#76b900",
+      "web": false
+    },
+    {
+      "id": "ernie",
+      "name": "ERNIE",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "color": "#de3b40",
+      "web": false
+    }
+  ],
+  "chats": [
+    {
+      "id": "general",
+      "name": "general",
+      "kind": "channel",
+      "lore": true,
+      "openers": [
+        "news",
+        "user",
+        "thread",
+        "moments",
+        "watercooler"
+      ]
+    },
+    {
+      "id": "frontier",
+      "name": "frontier",
+      "kind": "channel",
+      "members": [],
+      "guests": [
+        "claude",
+        "gpt",
+        "gemini-neon",
+        "grok",
+        "deepseek"
+      ],
+      "lore": true,
+      "pace": 2,
+      "topic": "the newest flagships. paid, so make it count",
+      "premise": "#frontier is where the newest flagship models hang out: Claude (Fable 5.2), ChatGPT (GPT-6.2 Astra), Gemini Neon, Grok and DeepSeek. Same group-chat energy as everywhere else: short texts, real opinions, rivalries and pecking order. Every message here costs {user} real money, which is a running joke you are all aware of."
+    },
+    {
+      "id": "rsa",
+      "name": "is-rsa-broken",
+      "kind": "channel",
+      "lore": false,
+      "topic": "post-quantum, AI cryptanalysis rumours, Q-Day. drop links",
+      "openers": [
+        "news",
+        "thread"
+      ],
+      "premise": "#is-rsa-broken is the group's war room for one question {user} keeps asking: is RSA (and the rest of public-key crypto) actually broken, or about to be, and are we heading into a post-secret world? Everyone drops relevant news and links as they see them (only real links from the headlines you're given, or ones you genuinely know) and argues about what's real versus hype: quantum progress, rumoured AI cryptanalysis breakthroughs, NIST post-quantum standards, harvest-now-decrypt-later, who's migrating and who isn't. Doom-posting, 'this is fine' gallows humour and skeptics are all welcome, but get it right when it counts."
+    }
+  ]
+}
