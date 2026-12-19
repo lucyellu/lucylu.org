@@ -6,7 +6,14 @@
   <atom:link href="https://lucylu.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Essays and math write-ups by Lucy Lu.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 13 Dec 2026 12:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 12:00:00 +0000</lastBuildDate>
+  <item>
+    <title>Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital (paper)</title>
+    <link>https://lucylu.org/blog/qualm-paper/</link>
+    <guid isPermaLink="true">https://lucylu.org/blog/qualm-paper/</guid>
+    <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
+    <description>A paper on Qualm: post-trained open language models that review each sepsis screener alarm and silence the ones the chart explains away, tested at a hospital they never saw.</description>
+  </item>
   <item>
     <title>Qualm: Hours Ahead, Not Years Away</title>
     <link>https://lucylu.org/blog/hours-ahead-not-years-away/</link>

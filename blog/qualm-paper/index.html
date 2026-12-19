@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital - Lucy Lu</title>
+<meta name="description" content="A paper on Qualm: post-trained open language models that review each sepsis screener alarm and silence the ones the chart explains away, tested at a hospital they never saw.">
+<link rel="canonical" href="https://lucylu.org/blog/qualm-paper/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Lucy Lu">
+<meta property="og:title" content="Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital">
+<meta property="og:description" content="A paper on Qualm: post-trained open language models that review each sepsis screener alarm and silence the ones the chart explains away, tested at a hospital they never saw.">
+<meta property="og:url" content="https://lucylu.org/blog/qualm-paper/">
+<!-- blog-meta: written by tools/blog-meta.py -->
+<meta property="article:published_time" content="2026-12-19">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital (paper)">
+<meta name="twitter:description" content="A paper on Qualm: post-trained open language models that review each sepsis screener alarm and silence the ones the chart explains away, tested at a hospital they never saw.">
+<meta name="twitter:image" content="https://lucylu.org/blog/img/qualm-paper/card.png">
+<link rel="alternate" type="application/rss+xml" title="Lucy Lu - Blog" href="/blog/feed.xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital (paper)", "description": "A paper on Qualm: post-trained open language models that review each sepsis screener alarm and silence the ones the chart explains away, tested at a hospital they never saw.", "datePublished": "2026-12-19", "url": "https://lucylu.org/blog/qualm-paper/", "mainEntityOfPage": "https://lucylu.org/blog/qualm-paper/", "image": "https://lucylu.org/blog/img/qualm-paper/card.png", "author": {"@type": "Person", "name": "Lucy Lu", "url": "https://lucylu.org/"}}</script>
+<!-- /blog-meta -->
+<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="stylesheet" href="/fonts/google/blog.css?v=a697fdeb">
+<link rel="stylesheet" href="/blog/reader.css?v=39e517cb">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('reader-theme'),s=localStorage.getItem('reader-size');d.dataset.theme=(t==='night'?'night':'paper');if(s)d.dataset.size=s}catch(e){}})();</script>
+<script src="/blog/reader.js?v=9fd61001" defer></script>
+<script data-goatcounter="https://lucylu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/blog/">&larr; Blog</a><span class="current">Qualm paper</span></div>
+<div class="topbar-right">
+<div class="sizes" role="group" aria-label="Text size"><button type="button" data-size-btn="s" aria-label="Smaller text">A&minus;</button><button type="button" data-size-btn="m" aria-label="Normal text">A</button><button type="button" data-size-btn="l" aria-label="Larger text">A+</button></div>
+<button type="button" class="night-toggle" data-night-toggle aria-pressed="false" aria-label="Switch to dark Flowerboy night mode">Night</button>
+
+</div>
+</header>
+<main class="reader pdf-lines">
+<header class="masthead">
+<div class="masthead-meta">
+  <p class="kicker">Blog</p>
+  <p>Lucy Lu</p>
+  <p><time datetime="2026-12-19">19 December 2026</time></p>
+  <p>2 min read</p>
+</div>
+<div class="masthead-title">
+  <h1>Qualm: Post-Training Open Language Models to Veto False Sepsis Alarms at an Unseen Hospital</h1>
+</div>
+</header>
+<section class="chapter" id="s1" data-label="Abstract">
+<aside class="rail"><div class="rail-inner"></div></aside>
+<div class="body">
+<p>Abstract</p>
+<p>Sepsis is associated with about one in five deaths worldwide, and each hour of delay to treatment is associated with higher mortality. Hospitals screen for it continuously, but most of the alarms raised are false, and care teams learn to discount them. We ask whether a post-trained open language model can sit behind an existing sepsis screener and silence the alarms that the chart explains away, while citing the chart value it relied on. We present <i>Qualm</i>, a two-stage design in which a gradient-boosted screener raises alarms and a language model reviews each one, answering <i>keep</i> or <i>hold</i> with a one-sentence reason. The model can remove alarms but never add them. We post-trained two open models, gpt-oss-20b and Nemotron 3.5 Lightning, with supervised fine-tuning followed by offline group-relative policy optimization, using a reward that scores the clinical timing of each decision and adds policy checks on the written reason. We trained only on hospital A of the public PhysioNet/Computing in Cardiology Challenge 2019 data and report only on hospital B, which the models never saw. On hospital B, the gpt-oss-20b veto cut false alarms by 23.6% (4.70 to 3.60 per non-septic patient-day, three draws of 3,000 patients), and 97% of the alarms it silenced were false. The cost is that the share of septic patients alerted by three hours after onset fell from 80.4% to 79.4%, about one patient in a hundred. The Nemotron veto cut false alarms by 34% at a larger cost (80.7% to 76.9%). Both improved the Challenge's normalized utility on every draw. At a matched false-alarm rate, the veto kept 5.0 percentage points more septic patients alerted in time than a stricter screener threshold. In a simulated high-prevalence surge the veto made things worse. These are retrospective replays, not a bedside evaluation. Weights, training data and evaluation code are public.</p>
+<p><a href="/blog/qualm-paper.pdf">Full paper (PDF)</a> · <a href="/blog/hours-ahead-not-years-away/">The write-up</a> · <a href="https://github.com/lucyellu/halo/tree/work">Code</a></p>
+</div>
+</section>
+<footer class="colophon"><div class="colophon-body">
+<a class="home" href="/blog/">&larr; All writing</a>
+</div></footer>
+</main>
+</body>
+</html>
