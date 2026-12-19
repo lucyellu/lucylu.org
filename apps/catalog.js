@@ -202,6 +202,11 @@ window.CATALOG = {
       body: 'Replay an ARC-AGI-3 game frame by frame: the 64×64 grid, the action log, per-level action counts and the action budget, with jumps between levels and a speed control. Built to study how people (and agents) learn a game’s rules from interaction alone.',
       made: 'Plain JavaScript, canvas · ARC Prize human-testing recordings', year: 2026 },
     // ── Toys & experiments ──────────────────────────────────
+    { id: 'marble-worlds', name: 'Marble Worlds', subtitle: 'Step inside four plushie rooms', kind: 'toy',
+      access: 'play', url: 'marble-worlds/', devices: ['desktop', 'phone', 'ipad'],
+      media: { poster: 'marble-worlds.jpg' }, icon: 'icons/marble-worlds.png', hue: ['#e27d6f', '#f6dccd'],
+      body: 'Four 360° plushie rooms made with World Labs Marble: drag to look around, scroll or pinch to zoom. Drop in the bear or bunny from Plush Rush and spin them in 3D, lit by the room they’re in.',
+      made: 'World Labs Marble, Three.js', year: 2026 },
     { id: 'glow', name: 'Glow', subtitle: 'Liquid gradient UI', kind: 'archive', access: 'play', url: 'glow/', devices: ['desktop'],
       media: { poster: 'glow.jpg', video: 'glow.mp4' }, hue: ['#7a2a8a', '#ff8a5c'],
       body: 'A set of widgets (health stats, a focus timer, a music player) made of slow liquid gradients and film grain.', made: 'Three.js', year: 2026 },
