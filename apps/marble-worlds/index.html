@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marble Worlds · Lucy Lu</title>
+<meta name="description" content="Step inside four plushie worlds made with World Labs Marble, and spin the Plush Rush bear and bunny in 3D.">
+<link rel="icon" href="../icons/marble-worlds.png">
+<style>
+  :root { --ink: #4a2e2a; --glass: rgba(255, 246, 240, .72); --edge: rgba(255, 255, 255, .7); --accent: #e27d6f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3d9cc; color: var(--ink);
+    font: 15px/1.35 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 22px;
+    backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 8px 30px rgba(120, 60, 40, .18); }
+
+  header { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 14px; padding: 10px 16px; max-width: min(420px, calc(100vw - 28px)); }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .2px; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .8; }
+  header a { color: inherit; }
+  #back { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; padding: 9px 14px; font-size: 13px; text-decoration: none; color: var(--ink); }
+
+  #dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 10px; display: flex; flex-direction: column; gap: 8px; width: min(640px, calc(100vw - 20px)); }
+  .row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  .row::-webkit-scrollbar { display: none; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; opacity: .6; padding: 0 4px 0 6px; flex: none; width: 58px; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; flex: none; }
+  .world { width: 104px; height: 52px; border-radius: 14px; background-size: cover; background-position: center;
+    position: relative; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .15s, transform .15s; }
+  .world span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+  .world[aria-pressed="true"] { outline-color: var(--accent); }
+  .world:hover { transform: translateY(-1px); }
+  .plush { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.55); }
+  .plush[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  #hint { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -50%); padding: 10px 16px; font-size: 14px;
+    pointer-events: none; transition: opacity .6s; }
+  #loading { position: fixed; right: 14px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 130px); padding: 6px 12px; font-size: 12px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #loading.on { opacity: 1; }
+  @media (max-width: 560px) {
+    header p { display: none; }
+    .label { width: auto; }
+    .world { width: 88px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Drag to look around the world"></canvas>
+
+<header class="glass">
+  <h1>Marble Worlds</h1>
+  <p>Plushie rooms made with World Labs Marble, and the bear and bunny from <em>Plush Rush</em>. Drag to look around; scroll or pinch to zoom.</p>
+</header>
+<a id="back" class="glass" href="../#marble-worlds">App Garden</a>
+
+<div id="hint" class="glass">Drag to look around</div>
+<div id="loading" class="glass">Loading…</div>
+
+<nav id="dock" class="glass" aria-label="Choose a world and a plushie">
+  <div class="row" id="worlds"><span class="label">World</span></div>
+  <div class="row" id="plushes"><span class="label">Plushie</span></div>
+</nav>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const WORLDS = [
+  { id: 'candy-room',      name: 'Candy Room' },
+  { id: 'candy-room-dusk', name: 'Candy Dusk' },
+  { id: 'bunny-room',      name: 'Bunny Room' },
+  { id: 'quiet-room',      name: 'Quiet Room' },
+];
+const PLUSHES = [
+  { id: null,    name: 'None' },
+  { id: 'bear',  name: 'Bear' },
+  { id: 'bunny', name: 'Bunny' },
+];
+
+// ── Scene ────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, 1, 0.01, 100);
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+
+const hint = document.getElementById('hint');
+const loading = document.getElementById('loading');
+let busy = 0;
+const setBusy = d => { busy += d; loading.classList.toggle('on', busy > 0); };
+
+// ── Worlds ───────────────────────────────────────────────
+const texLoader = new THREE.TextureLoader();
+const worldCache = new Map();
+let worldToken = 0;
+function loadWorld(id) {
+  if (worldCache.has(id)) return worldCache.get(id);
+  setBusy(1);
+  const p = texLoader.loadAsync(`worlds/${id}.jpg`).then(tex => {
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const env = pmrem.fromEquirectangular(tex).texture;
+    return { tex, env };
+  }).finally(() => setBusy(-1));
+  worldCache.set(id, p);
+  return p;
+}
+async function showWorld(id) {
+  const token = ++worldToken;
+  const { tex, env } = await loadWorld(id);
+  if (token !== worldToken) return;
+  scene.background = tex;
+  scene.environment = env;
+  for (const b of document.querySelectorAll('.world')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  history.replaceState(null, '', `#${id}${currentPlush ? '/' + currentPlush : ''}`);
+  currentWorld = id;
+}
+
+// ── Plushies ─────────────────────────────────────────────
+const gltf = new GLTFLoader();
+const plushCache = new Map();
+const turntable = new THREE.Group();
+scene.add(turntable);
+function loadPlush(id) {
+  if (plushCache.has(id)) return plushCache.get(id);
+  setBusy(1);
+  const p = gltf.loadAsync(`models/${id}.glb`).then(({ scene: root }) => {
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      // These exports carry no normals, so smooth them here.
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      const map = o.material.map;
+      if (map) map.colorSpace = THREE.SRGBColorSpace;
+      o.material = new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0, envMapIntensity: 1.1 });
+    });
+    // Centre the model and scale it to about 1.5 units tall.
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+    root.position.sub(centre);
+    const wrap = new THREE.Group();
+    wrap.add(root);
+    wrap.scale.setScalar(1.5 / Math.max(size.x, size.y, size.z));
+    wrap.rotation.y = -Math.PI / 2;   // the models face +Z; turn them to the camera on the -X side
+    return wrap;
+  }).finally(() => setBusy(-1));
+  plushCache.set(id, p);
+  return p;
+}
+
+let currentWorld = null, currentPlush = null, plushToken = 0;
+async function showPlush(id) {
+  const token = ++plushToken;
+  currentPlush = id;
+  for (const b of document.querySelectorAll('.plush')) b.setAttribute('aria-pressed', String(b.dataset.id) === String(id));
+  history.replaceState(null, '', `#${currentWorld}${id ? '/' + id : ''}`);
+  turntable.clear();
+  hint.textContent = id ? 'Drag to spin the plushie' : 'Drag to look around';
+  if (!id) { lookMode(); return; }
+  orbitMode();
+  const model = await loadPlush(id);
+  if (token !== plushToken) return;
+  turntable.add(model);
+}
+
+// Look-around: the camera sits at the centre of the world and turns in place.
+function lookMode() {
+  scene.backgroundBlurriness = 0;
+  controls.target.set(0, 0, 0);
+  // The middle of each panorama (where the plushies sit) maps to +X, so face that way.
+  camera.position.set(-0.01, 0, 0);
+  controls.enableZoom = false;
+  controls.rotateSpeed = -0.35;     // drag the world, not the camera
+  controls.minPolarAngle = 0.15; controls.maxPolarAngle = Math.PI - 0.15;
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+  camera.fov = 75; camera.updateProjectionMatrix();
+}
+// Plushie: orbit around the model with the world softened behind it.
+function orbitMode() {
+  scene.backgroundBlurriness = 0.04;
+  controls.target.set(0, -0.15, 0);   // sit the plushie a little above the dock
+  // Back off on tall, narrow screens so the plushie still fits across.
+  const d = 4.2 * Math.max(1, 0.85 / camera.aspect);
+  camera.position.set(-d, 0.3, 0);
+  controls.enableZoom = true; controls.minDistance = d * 0.5; controls.maxDistance = d * 1.7;
+  controls.rotateSpeed = 0.7;
+  controls.minPolarAngle = 0.2; controls.maxPolarAngle = Math.PI - 0.2;
+  controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+  camera.fov = 40; camera.updateProjectionMatrix();
+}
+
+// Zoom in look mode changes the field of view (the camera can't move).
+canvas.addEventListener('wheel', e => {
+  if (currentPlush) return;
+  e.preventDefault();
+  camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * 0.04, 30, 95);
+  camera.updateProjectionMatrix();
+}, { passive: false });
+const touches = new Map();
+let pinchStart = 0, fovStart = 75;
+canvas.addEventListener('pointerdown', e => {
+  touches.set(e.pointerId, e);
+  if (touches.size === 2) { const [a, b] = touches.values(); pinchStart = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); fovStart = camera.fov; }
+  controls.autoRotate = false;
+  hint.style.opacity = 0;
+});
+canvas.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, e);
+  if (touches.size === 2 && !currentPlush && pinchStart) {
+    const [a, b] = touches.values();
+    const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    camera.fov = THREE.MathUtils.clamp(fovStart * pinchStart / d, 30, 95);
+    camera.updateProjectionMatrix();
+  }
+});
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(t, e => { touches.delete(e.pointerId); if (touches.size < 2) pinchStart = 0; });
+
+// ── Dock ─────────────────────────────────────────────────
+const worldRow = document.getElementById('worlds');
+for (const w of WORLDS) {
+  const b = document.createElement('button');
+  b.className = 'world'; b.dataset.id = w.id;
+  b.style.backgroundImage = `url(worlds/thumbs/${w.id}.jpg)`;
+  b.innerHTML = `<span>${w.name}</span>`;
+  b.setAttribute('aria-label', w.name);
+  b.onclick = () => showWorld(w.id);
+  worldRow.append(b);
+}
+const plushRow = document.getElementById('plushes');
+for (const p of PLUSHES) {
+  const b = document.createElement('button');
+  b.className = 'plush'; b.dataset.id = p.id; b.textContent = p.name;
+  b.onclick = () => showPlush(p.id);
+  plushRow.append(b);
+}
+
+// ── Start ────────────────────────────────────────────────
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const [hashWorld, hashPlush] = location.hash.slice(1).split('/');
+currentWorld = WORLDS.some(w => w.id === hashWorld) ? hashWorld : WORLDS[0].id;
+const startPlush = PLUSHES.some(p => p.id === hashPlush) ? hashPlush : null;
+showWorld(currentWorld);
+showPlush(startPlush);
+setTimeout(() => (hint.style.opacity = 0), 4000);
+// Warm the rest of the worlds once the first is up.
+setTimeout(() => WORLDS.forEach(w => loadWorld(w.id)), 2500);
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
