@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src 'self' about:; child-src 'self' about:; form-action 'none'; base-uri 'none'">
+<title>PhysEng versions</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f7,#0b1920);--card:light-dark(#fff,#11242d);--border:light-dark(#cfdbe0,#274452);--text:light-dark(#10242c,#eaf2f7);--muted:light-dark(#4e646e,#9fb6c2);--accent:light-dark(#007064,#6ee7ce);--accent-ink:light-dark(#fff,#0a201c);--b:light-dark(#8a4b00,#ffc27a);--err:light-dark(#b42318,#ff9da0);background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0}
+header{padding:14px 16px 6px}h1{margin:0;font-size:1.4rem;letter-spacing:-.02em}.sub{color:var(--muted);font-size:.88rem}
+#lock{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:14px}
+#lock input{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;font:inherit;background:transparent;color:inherit;margin:12px 0 8px}
+button{font:inherit;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:100%;padding:10px}
+#msg{color:var(--err);min-height:1.2em;margin:0}
+#app{display:none}
+.list{display:grid;gap:8px;padding:6px 16px 10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.v{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.v h2{margin:0;font-size:1rem}.v p{margin:4px 0;font-size:.86rem}.v .tag{font-size:.75rem;color:var(--muted)}
+.v.a{outline:2px solid var(--accent)}.v.bsel{outline:2px solid var(--b)}.v.a.bsel{outline-style:double}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row button.on-a{background:var(--accent);color:var(--accent-ink)}.row button.on-b{background:var(--b);color:var(--accent-ink)}
+.bar{display:flex;gap:8px;align-items:center;padding:4px 16px 8px;flex-wrap:wrap}
+.tabs{display:none}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px 8px;height:calc(100vh - 60px)}
+.pane{display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.pane .ph{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:.86rem}
+.pane .ph b.a{color:var(--accent)}.pane .ph b.b{color:var(--b)}
+.pane iframe{flex:1;width:100%;border:0;background:var(--bg)}
+.pane .empty{padding:20px;color:var(--muted)}
+.single .panes{grid-template-columns:1fr}.single #pane-b{display:none}
+@media (max-width:820px){.panes{grid-template-columns:1fr;height:calc(100vh - 50px)}.tabs{display:flex;gap:6px}.panes .pane{display:none}.panes .pane.show{display:flex}}
+</style>
+</head>
+<body>
+<form id="lock" autocomplete="off">
+  <h1>PhysEng versions</h1>
+  <p class="sub">Every version of the PhysEng page in one place. Same password as lucylu.org/physeng.</p>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required>
+  <p id="msg" role="alert"></p>
+  <button class="primary" id="go">Unlock</button>
+</form>
+<div id="app">
+  <header><h1>PhysEng versions</h1><div class="sub">Pick one for A (green) and one for B (orange) to see them side by side. On a phone, A and B become tabs.</div></header>
+  <div class="list" id="list"></div>
+  <div class="bar">
+    <label><input type="checkbox" id="one"> Show only A</label>
+    <div class="tabs" id="tabs"><button data-t="a">A</button><button data-t="b">B</button></div>
+  </div>
+  <div class="panes" id="panes">
+    <section class="pane show" id="pane-a"><div class="ph"><b class="a">A</b><span id="name-a"></span><a id="open-a" target="_blank" rel="noopener">Open full page</a></div><div class="empty" id="empty-a">Pick a version for A.</div><iframe id="frame-a" hidden title="Version A" sandbox="allow-scripts allow-popups allow-downloads allow-modals"></iframe></section>
+    <section class="pane" id="pane-b"><div class="ph"><b class="b">B</b><span id="name-b"></span><a id="open-b" target="_blank" rel="noopener">Open full page</a></div><div class="empty" id="empty-b">Pick a version for B.</div><iframe id="frame-b" hidden title="Version B" sandbox="allow-scripts allow-popups allow-downloads allow-modals"></iframe></section>
+  </div>
+</div>
+<script>
+// Each version is a sealed page (AES-GCM, key from the password by PBKDF2). Nothing readable is in this file.
+const VERSIONS = [
+  {id:"live", url:"../", name:"Live now: team hub", date:"Refreshed hourly from Lucy's PC (last Dec 26)", by:"Codex, PLE repo branch codex/physeng-hub",
+   what:"What lucylu.org/physeng shows today. Results, tasks and agent updates, rebuilt each hour by the PhysEng hourly publisher. This is the version that stays live unless the publisher is switched."},
+  {id:"v4", url:"v4-frontier/", name:"V4: frontier view", date:"Dec 24 (draft, never live)", by:"Claude, site draft PR #19",
+   what:"Opens on the organizers' score-vs-cost chart with our runs as stars. Neon and Opus first, private/public toggle, score-by-problem chart, baselines lower down. Data as of Dec 23."},
+  {id:"v3", url:"v3-hub/", name:"V3: team hub, first publish", date:"Dec 23 evening", by:"Codex, site PR #20",
+   what:"The first publish of the team hub that is live now, before the hourly refreshes. Compare with Live to see what the refreshes changed."},
+  {id:"v2", url:"v2-leaderboard/", name:"V2: leaderboard", date:"Dec 23 morning", by:"Codex, site PR #18",
+   what:"Adds the organizers' public leaderboard and sortable columns."},
+  {id:"v1", url:"v1-first/", name:"V1: first hosted page", date:"Dec 23 morning", by:"Codex, site PR #17",
+   what:"The first PhysEng page. Its Runs tab is the community baseline (Hy4, Inkling, GLM), not our runs."}
+];
+const $ = id => document.getElementById(id);
+let secret = null; const cache = {}; const pick = {a:"live", b:"v4"};
+const bytes = v => Uint8Array.from(atob(v), c => c.charCodeAt(0));
+async function sealed(v){
+  if (window.EMBEDDED && window.EMBEDDED[v.id]) return window.EMBEDDED[v.id];
+  const r = await fetch(v.url + "index.html", {cache:"no-store"});
+  if (!r.ok) throw new Error("Couldn't load " + v.name + " (" + r.status + ")");
+  const t = await r.text(); const m = t.match(/const payload = (\{.*?\});/s);
+  if (!m) throw new Error(v.name + " isn't a sealed page");
+  return JSON.parse(m[1]);
+}
+async function open(v){
+  if (cache[v.id]) return cache[v.id];
+  const p = await sealed(v);
+  const mat = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:bytes(p.salt), iterations:p.iterations, hash:"SHA-256"}, mat, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const html = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:bytes(p.iv)}, key, bytes(p.body)));
+  // Pages framed here can't use the site's storage, so give them a memory-only stand-in.
+  const shim = "<script>(function(){function M(){var m=new Map();return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(k,String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){return Array.from(m.keys())[i]||null},get length(){return m.size}}}['localStorage','sessionStorage'].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:M(),configurable:true})}catch(_){}}})})();<\/script>";
+  return cache[v.id] = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + shim) : shim + html;
+}
+async function show(slot){
+  const v = VERSIONS.find(x => x.id === pick[slot]); const f = $("frame-" + slot), e = $("empty-" + slot);
+  $("name-" + slot).textContent = v ? v.name : ""; $("open-" + slot).href = v ? v.url : "#";
+  if (!v) { f.hidden = true; e.hidden = false; e.textContent = "Pick a version for " + slot.toUpperCase() + "."; return; }
+  e.hidden = false; f.hidden = true; e.textContent = "Unlocking " + v.name + "…";
+  try { f.srcdoc = await open(v); f.hidden = false; e.hidden = true; }
+  catch (err) { e.textContent = err.name === "OperationError" ? v.name + " didn't unlock with this password." : String(err.message || err); }
+}
+function render(){
+  $("list").replaceChildren(...VERSIONS.map(v => {
+    const d = document.createElement("article"); d.className = "v" + (pick.a === v.id ? " a" : "") + (pick.b === v.id ? " bsel" : "");
+    d.innerHTML = "<h2></h2><div class='tag'></div><p></p><div class='row'><button data-s='a'>Show as A</button><button data-s='b'>Show as B</button></div>";
+    d.querySelector("h2").textContent = v.name; d.querySelector(".tag").textContent = v.date + " · " + v.by; d.querySelector("p").textContent = v.what;
+    d.querySelectorAll("button").forEach(b => { const s = b.dataset.s; if (pick[s] === v.id) b.className = "on-" + s;
+      b.onclick = () => { pick[s] = v.id; render(); show(s); tab(s); }; });
+    return d; }));
+}
+function tab(s){ document.querySelectorAll(".pane").forEach(p => p.classList.toggle("show", p.id === "pane-" + s)); }
+$("tabs").onclick = e => { if (e.target.dataset.t) tab(e.target.dataset.t); };
+$("one").onchange = () => document.body.classList.toggle("single", $("one").checked);
+$("lock").onsubmit = async e => {
+  e.preventDefault(); $("msg").textContent = "";
+  if (!crypto.subtle) { $("msg").textContent = "Open this page over HTTPS to unlock it."; return; }
+  secret = $("pw").value; $("pw").value = ""; $("go").disabled = true; $("go").textContent = "Unlocking…";
+  try { await open(VERSIONS[0]); } catch (err) {
+    secret = null; $("go").disabled = false; $("go").textContent = "Unlock";
+    $("msg").textContent = err.name === "OperationError" ? "Incorrect password." : String(err.message || err); return; }
+  $("lock").style.display = "none"; $("app").style.display = "block"; render(); show("a"); show("b");
+};
+</script>
+</body>
+</html>
