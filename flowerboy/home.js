@@ -68,18 +68,51 @@ if(gl){
 }
 cv.addEventListener('webglcontextlost',()=>{gl=null;cv.classList.remove('has-webgl')});
 
-/* ---------- flowers ---------- */
-function flower(n,col){let s='';const rx=n>7?15:21;for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="-46" rx="${rx}" ry="48" transform="rotate(${i*360/n})"/>`;
- return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="pt" fill="${col}" fill-opacity=".62">${s}</g><circle r="9" fill="#fff" fill-opacity=".75" style="pointer-events:none"/></svg>`}
-/* section, left%, top%, width vw, colour, petals, depth, blend, optional scale and minimum and maximum blur (vw) */
-const FL=[[0,60,8,44,'#6f86e0',5,1,'multiply',1.4,0,.32],[0,4,56,30,'#ff9a62',7,.6,'multiply',1,1.25],
-[1,43,6,40,'#ff3b5c',8,.8,'multiply'],[1,58,52,46,'#ff7a4d',6,1.1,'multiply'],
-[2,8,8,38,'#ffd1e6',9,1,'screen'],[2,30,54,28,'#9ad8ff',6,.7,'screen'],
-[3,55,42,42,'#ffffff',5,1,'normal'],[3,5,8,28,'#e6738f',7,.7,'multiply'],
-[4,34,14,46,'#6f86e0',6,1,'multiply'],[4,66,56,32,'#ff7a9a',8,.8,'multiply']];
+/* ---------- charms: puffy marshmallow-style shapes that drift behind each section ----------
+   Each charm is a list of layers drawn in a 200 x 200 box centred on 0,0:
+   [path, 'f' fill or 's' stroke, colour, stroke width, rotation in degrees].
+   Colours are [hue, saturation, lightness]; a section or the playground shifts every hue by the
+   same amount, so a charm keeps its own colour scheme. The same layers draw the SVG behind the
+   page and the playground's canvas (through Path2D), so a charm looks the same in both. */
+const ring=(n,f)=>Array.from({length:n},(_,i)=>f(i*6.2832/n));
+const fx=v=>v.toFixed(1);
+const HEART='M0,0 C-6,-20 -44,-28 -44,-56 C-44,-78 -14,-84 0,-62 C14,-84 44,-78 44,-56 C44,-28 6,-20 0,0 Z';
+const CLOUD='M-66,34 C-96,34 -98,-6 -68,-10 C-66,-46 -20,-54 -6,-26 C8,-58 62,-50 58,-12 C92,-14 94,34 62,34 Z';
+const arc=r=>`M${-r},40 A${r},${r} 0 0 1 ${r},40`;
+const STAR=(()=>{let d='',i=0;ring(10,a=>{const r=i++%2?42:90;d+=(d?'L':'M')+fx(Math.sin(a)*r)+','+fx(-Math.cos(a)*r)});return d+'Z'})();
+const MOON='M26,-82 A84,84 0 1 0 26,82 A66,66 0 1 1 26,-82 Z';
+const CLIP='M-12,34 L-12,-46 A12,12 0 0 1 12,-46 L12,56 A25,25 0 0 1 -38,56 L-38,-60 A38,38 0 0 1 38,-60 L38,40';
+const PIN='M-78,20 A20,20 0 1 1 -78,-20 L74,-20 M-78,20 L70,-6';
+const CLASP='M50,-36 L88,-36 C108,-36 108,8 88,8 L50,8 Z';
+const HORSESHOE='M-46,70 L-58,0 A58,58 0 1 1 58,0 L46,70';
+const BALLOON='M0,62 C-56,40 -64,-20 -50,-48 C-34,-80 34,-80 50,-48 C64,-20 56,40 0,62 Z';
+const C={pink:[340,90,80],red:[355,85,68],orange:[25,95,70],yellow:[48,95,68],green:[135,55,62],blue:[205,85,72],purple:[270,70,78],white:[40,60,97],sky:[205,80,87],silver:[225,22,72],gold:[42,80,62]};
+const CHARM={
+ rainbow:[[arc(80),'s',C.red,17],[arc(62),'s',C.orange,17],[arc(44),'s',C.yellow,17],[arc(26),'s',C.green,17],
+  ['M-112,60 C-126,60 -126,40 -110,38 C-108,22 -88,20 -82,32 C-74,20 -52,26 -56,42 C-42,44 -44,60 -58,60 Z','f',C.sky],
+  ['M58,60 C44,60 44,40 60,38 C62,22 82,20 88,32 C96,20 118,26 114,42 C128,44 126,60 112,60 Z','f',C.sky]],
+ cloud:[[CLOUD,'f',C.sky]],
+ clover:[['M0,0 C10,30 18,58 36,84','s',C.green,9],...[45,135,225,315].map(r=>[HEART,'f',C.green,0,r])],
+ heart:[['M0,62 C-10,32 -82,10 -82,-30 C-82,-70 -30,-80 0,-44 C30,-80 82,-70 82,-30 C82,10 10,32 0,62 Z','f',C.pink]],
+ star:[[STAR,'f',C.yellow]],
+ moon:[[MOON,'f',C.yellow]],
+ balloon:[['M0,62 C-6,76 8,84 0,98','s',C.silver,4],[BALLOON,'f',C.blue],['M-28,-40 C-22,-52 -10,-56 0,-56','s',C.white,8]],
+ horseshoe:[[HORSESHOE,'s',C.purple,24]],
+ clip:[[CLIP,'s',C.silver,9,-28]],
+ pin:[[PIN,'s',C.silver,11,-28],[CLASP,'f',C.gold,0,-28]]
+};
+const hsl=([h,s,l],dh=0,a=1)=>`hsla(${Math.round(h+dh)},${s}%,${l}%,${a})`;
+const charmSvg=(name,dh,a)=>'<svg viewBox="-125 -125 250 250" aria-hidden="true"><g class="pt">'+CHARM[name].map(([d,m,c,w,r])=>
+ `<path d="${d}" ${m==='f'?`fill="${hsl(c,dh,a)}"`:`fill="none" stroke="${hsl(c,dh,a)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:stroke"`}${r?` transform="rotate(${r})"`:''}/>`).join('')+'</g></svg>';
+/* section, left%, top%, width vw, charm, hue shift, depth, blend, optional scale and minimum and maximum blur (vw) */
+const FL=[[0,60,8,44,'rainbow',0,1,'multiply',1.4,0,.32],[0,4,56,30,'cloud',0,.6,'normal',1,1.25],
+[1,43,6,40,'clover',0,.8,'multiply'],[1,58,52,46,'heart',0,1.1,'multiply'],
+[2,8,8,38,'moon',0,1,'screen'],[2,30,54,28,'star',0,.7,'screen'],
+[3,55,42,42,'clip',-15,1,'multiply'],[3,5,8,28,'balloon',0,.7,'multiply'],
+[4,6,24,40,'pin',0,1,'multiply'],[4,66,56,32,'horseshoe',0,.8,'multiply']];
 const experience=$('#experience');
 const secs=[...experience.querySelectorAll(':scope > section')];
-const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(calc(${f[3]}vw * ${f[8]??1.1}), calc((100vmin - min(6vw, 10svh)) / (2 * var(--radius,.52))));mix-blend-mode:${f[7]}`;d.innerHTML=flower(f[5],f[4]);secs[f[0]].appendChild(d);
+const fls=FL.map(f=>{const d=document.createElement('div');d.className='fw';d.style.cssText=`--x:${f[1]+f[3]/2}%;--y:calc(${f[2]}% + var(--size) / 2);--size:min(calc(${f[3]}vw * ${f[8]??1.1}), calc((100vmin - min(6vw, 10svh)) / (2 * var(--radius,.52))));mix-blend-mode:${f[7]}`;d.dataset.shape=f[4];d.innerHTML=charmSvg(f[4],f[5],.72);secs[f[0]].appendChild(d);
  const o={el:d,svg:d.firstChild,depth:f[6],minBlur:f[9]??0,maxBlur:f[10]??1.8,b:0,bt:0,h:0,ht:0,base:Math.random()*60};
  d.querySelector('.pt').addEventListener('click',()=>{o.bt=o.bt?0:1;o.ht+=70});return o});
 
@@ -121,13 +154,16 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('#turn').addEventListener('click',e=>{e.stopPropagation();hueT+=.7;ct=performance.now();clk={x:0,y:0}});
 let clk={x:0,y:0};
 const bf={x:-200,y:-200,tx:innerWidth*.7,ty:innerHeight*.3,vx:0};
+/* Write a style only when its value changes. Setting even the same --ink on <html> every frame makes
+   the browser restyle the whole page, and a new blur value makes it repaint the shape. */
+const put=(el,k,v)=>{const c=el._s||(el._s={});if(c[k]!==v){c[k]=v;k[0]==='-'?el.style.setProperty(k,v):el.style[k]=v}};
 const wl=$('#wl'),wr=$('#wr'),bfEl=$('#bf'),copies=[...experience.querySelectorAll('.copy')];
 
 /* ---------- loop ---------- */
 function frame(now){
  requestAnimationFrame(frame);
  const pastExperience=experience.getBoundingClientRect().bottom<H/2;
- bfEl.style.visibility=pastExperience?'hidden':'';
+ put(bfEl,'visibility',pastExperience?'hidden':'');
  nav.classList.toggle('past-experience',pastExperience);
  document.documentElement.classList.toggle('home-past',pastExperience);
  if(pastExperience){lastY=scrollY;return}
@@ -141,8 +177,8 @@ function frame(now){
  const i=Math.min(N-2,Math.floor(sm)),f0=sm-i,f=f0*f0*(3-2*f0),A=S[i],B=S[i+1];
  const bg=lr(A.bg,B.bg,f),C=lr(A.c,B.c,f),P=lr(A.p,B.p,f),ink=lr(A.ink,B.ink,f),sp=A.sp+(B.sp-A.sp)*f;
  const rs=x=>Math.round(x*255);
- document.documentElement.style.setProperty('--ink',`rgb(${ink.map(rs)})`);
- document.documentElement.style.setProperty('--bg',`rgb(${bg.map(rs)})`);
+ put(document.documentElement,'--ink',`rgb(${ink.map(rs)})`);
+ put(document.documentElement,'--bg',`rgb(${bg.map(rs)})`);
  let ai=0,am=Infinity;
  bounds.forEach((rect,k)=>{
   const distance=k===N&&rect.top<=H*.35?0:Math.abs(center[k]);
@@ -181,24 +217,26 @@ function frame(now){
   if(r.bottom < -H*.5 || r.top > H*1.5)return;
   if(Math.abs(o.bt-o.b)>.001){
    o.b+=(o.bt-o.b)*.09;
-   o.el.style.setProperty('--radius',.52+o.b*.2);
+   put(o.el,'--radius',(.52+o.b*.2).toFixed(3));
   }o.h+=(o.ht-o.h)*.08;
-  const blur=Math.min(34,W*o.maxBlur/100,Math.max(W*o.minBlur/100,1.5+Math.pow(ad*2.4,1.6)*24*o.depth));
-  o.svg.style.transform=`translateY(${reduced?0:-d*70*o.depth}px) rotate(${o.base+(reduced?0:d*55)+o.b*50+t*2}deg) scale(${1+o.b*.4+(1-Math.min(1,ad))*.06})`;
-  o.svg.style.filter=`blur(${blur.toFixed(1)}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`;
-  o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
+  // Blur is rounded to half pixels so a slow drift doesn't repaint the shape on every frame.
+  const blur=Math.round(2*Math.min(34,W*o.maxBlur/100,Math.max(W*o.minBlur/100,1.5+Math.pow(ad*2.4,1.6)*24*o.depth)))/2;
+  put(o.svg,'transform',`translateY(${reduced?0:(-d*70*o.depth).toFixed(1)}px) rotate(${(o.base+(reduced?0:d*55)+o.b*50+t*2).toFixed(2)}deg) scale(${(1+o.b*.4+(1-Math.min(1,ad))*.06).toFixed(3)})`);
+  put(o.svg,'filter',`blur(${blur}px) hue-rotate(${(o.h+hue*57).toFixed(0)}deg)`);
+  put(o.svg,'opacity',cl(1.05-ad*.6,.25,1).toFixed(2));
  });
  copies.forEach(c=>{const r=c.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H;
-  c.style.opacity=reduced||c.closest('.pl, #qualm')?1:cl(1.15-Math.abs(d)*1.7,0,1);
-  c.style.transform=reduced||c.closest('.pl, #qualm')?'':`translateY(${d*-30}px)`});
+  const still=reduced||c.closest('.pl, #qualm');
+  put(c,'opacity',still?'1':cl(1.15-Math.abs(d)*1.7,0,1).toFixed(2));
+  put(c,'transform',still?'':`translateY(${(d*-30).toFixed(1)}px)`)});
  /* butterfly follows the pointer */
  const px=bf.tx+Math.cos(t*1.3)*40,py=bf.ty+Math.sin(t*1.7)*30-60;
  const ox=bf.x;bf.x+=(px-bf.x)*.035;bf.y+=(py-bf.y)*.035;
  bf.vx+=((bf.x-ox)-bf.vx)*.1;
  const flap=.3+.7*Math.abs(Math.sin(t*(9+Math.min(14,Math.abs(bf.vx)*4))));
- wl.setAttribute('transform',`scale(${flap},1)`);wr.setAttribute('transform',`scale(${flap},1)`);
+ const wing=`scale(${flap.toFixed(3)},1)`;wl.setAttribute('transform',wing);wr.setAttribute('transform',wing);
  bfEl.style.transform=`translate(${bf.x-42}px,${bf.y-42}px) rotate(${cl(bf.vx*4,-35,35)}deg)`;
- bfEl.style.filter=`hue-rotate(${(hue*57).toFixed(0)}deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))`;
+ put(bfEl,'filter',`hue-rotate(${(hue*57).toFixed(0)}deg) drop-shadow(0 4px 10px rgba(80,100,220,.25))`);
 }
 requestAnimationFrame(frame);
 
@@ -219,21 +257,35 @@ function fit(){
 fit();addEventListener('resize',fit);
 const FT=['classic','daisy','poppy','tulip','star'],BR={bee:[14,30],ladybug:[12,26],ant:[9,20]},BUGS=Object.keys(BR);
 const R1=a=>a[Math.floor(Math.random()*a.length)];
-function make(x,y,r,k,hh,t){hh=hh??HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12);
+/* charms share their layers with the big shapes behind the page */
+const CUTS=Object.keys(CHARM),PATH={};
+const dot=(x,y,r)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+function cutout(o){
+ cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot);cx.scale(o.r/110,o.r/110);cx.lineCap=cx.lineJoin='round';
+ const dh=o.h-HUES[0];
+ for(const[d,m,c,w,r]of CHARM[o.t]){
+  const p=PATH[d]||(PATH[d]=new Path2D(d));
+  if(r){cx.save();cx.rotate(r*.017453)}
+  if(m==='f'){cx.fillStyle=hsl(c,dh,.92);cx.fill(p)}else{cx.strokeStyle=hsl(c,dh,.92);cx.lineWidth=w;cx.stroke(p)}
+  if(r)cx.restore();
+ }
+ cx.restore();
+}
+function make(x,y,r,k,hh,t){hh=hh??(k==='cut'?HUES[0]:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12));
  r=Math.min(r,Math.min(w,h)/2-2);x=cl(x,r,w-r);y=cl(y,r,h-r);
- const bug=k in BR,o={x,y,vx:rnd(-60,60),vy:0,r,m:r*r,k,t:t||R1(FT),bug,h:hh,ht:hh,rot:bug?0:rnd(0,6.28),vr:bug?0:rnd(-.8,.8),n:5+Math.floor(Math.random()*4),hit:0,dir:Math.random()<.5?-1:1,ph:rnd(0,6),tm:0,car:null,f:null};
+ const bug=k in BR,o={x,y,vx:rnd(-60,60),vy:0,r,m:r*r,k,t:t||(k==='cut'?R1(CUTS):R1(FT)),bug,h:hh,ht:hh,rot:bug?0:rnd(0,6.28),vr:bug?0:rnd(-.8,.8),n:5+Math.floor(Math.random()*4),hit:0,dir:Math.random()<.5?-1:1,ph:rnd(0,6),tm:0,car:null,f:null};
  objs.push(o);if(objs.length>70)objs.shift();return o}
-const pick=()=>{const t=tool==='mix'?R1(['globe','flower','bug']):tool;return t==='bug'?R1(BUGS):t};
+const pick=()=>{const t=tool==='mix'?R1(['globe','flower','cut','bug']):tool;return t==='bug'?R1(BUGS):t};
 const bugR=(k,d)=>{const[a,b]=BR[k];return d<8?rnd(a,a+(b-a)*.4):cl(a+d*.2,a,b)};
 const objectRadius=(kind,distance)=>kind in BR?bugR(kind,distance):cl(distance,18,Math.min(160,Math.min(w,h)/2-2));
 function bugAI(o,dt,G,now){
  o.ph+=dt*(o.k==='bee'?45:o.k==='ant'?22:12);o.tm-=dt;
  let tgt=o.dir*1.5708;
  if(o.k==='bee'){
-  if(!o.f||!objs.includes(o.f)){const fs=objs.filter(q=>q.k==='flower');o.f=fs.length?R1(fs):null}
+  if(!o.f||!objs.includes(o.f)){const fs=objs.filter(q=>q.k==='flower'||q.k==='cut');o.f=fs.length?R1(fs):null}
   const f=o.f,tx=(f?f.x:w/2+Math.sin(now/1400+o.dir)*w*.35)+Math.cos(o.ph*.04)*o.r*1.4,ty=(f?f.y-f.r*.3:h*.3)+Math.sin(o.ph*.05)*o.r*1.2;
   o.vx+=(tx-o.x)*5*dt;o.vy+=(ty-o.y)*5*dt;o.vx*=.985;o.vy*=.985;
-  if(f&&o.tm<=0&&Math.hypot(f.x-o.x,f.y-o.y)<f.r+o.r){o.tm=1.8;const c=o.car;o.car=f.h;f.ht=c==null?f.ht+35:c;const fs=objs.filter(q=>q.k==='flower'&&q!==f);o.f=fs.length?R1(fs):f}
+  if(f&&o.tm<=0&&Math.hypot(f.x-o.x,f.y-o.y)<f.r+o.r){o.tm=1.8;const c=o.car;o.car=f.h;f.ht=c==null?f.ht+35:c;const fs=objs.filter(q=>(q.k==='flower'||q.k==='cut')&&q!==f);o.f=fs.length?R1(fs):f}
   tgt=Math.atan2(o.vy,o.vx)+1.5708;
  }else if(G){
   const sp=o.k==='ant'?120:55;
@@ -305,6 +357,7 @@ function step(dt,now){
 function draw(o){
  o.h+=(o.ht-o.h)*.12;
  if(o.bug){drawBug(o);return}
+ if(o.k==='cut'){cutout(o);return}
  if(o.k==='globe'){
   const g=cx.createRadialGradient(o.x-o.r*.18,o.y-o.r*.18,0,o.x,o.y,o.r);
   g.addColorStop(0,hs(o.h+38,100,66,1));g.addColorStop(.5,hs(o.h,92,60,.92));g.addColorStop(1,hs(o.h-28,90,62,0));
@@ -335,7 +388,7 @@ cv.addEventListener('pointerdown',e=>{
  if(hit){objs.push(objs.splice(objs.indexOf(hit),1)[0]);drag={o:hit,px:p.x,py:p.y,x0:p.x,y0:p.y,moved:0}}
  else{
   const k=pick();
-  mk={x:p.x,y:p.y,px:p.x,py:p.y,k,t:R1(FT),h:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12),initialRadius:objectRadius(k,32)};
+  mk={x:p.x,y:p.y,px:p.x,py:p.y,k,t:k==='cut'?R1(CUTS):R1(FT),h:k==='cut'?HUES[0]:HUES[Math.floor(Math.random()*HUES.length)]+rnd(-12,12),initialRadius:objectRadius(k,32)};
  }
 });
 cv.addEventListener('pointermove',e=>{
@@ -360,7 +413,7 @@ document.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{tool=b.dataset.t;docu
 $('#gv').onclick=e=>{grav=!grav;e.target.setAttribute('aria-pressed',grav);e.target.textContent=grav?'Gravity on':'Gravity off'};
 $('#sk').onclick=()=>objs.forEach(o=>{o.vx+=rnd(-700,700);o.vy-=rnd(300,1100);o.vr+=rnd(-4,4)});
 $('#cr').onclick=()=>{objs.length=0};
-new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<6;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),i%2?'flower':'globe');['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!seeded){seeded=true;fit();if(motion.matches)return;for(let i=0;i<7;i++)make(rnd(.15,.85)*w,rnd(.05,.5)*h,rnd(28,64),['globe','flower','cut'][i%3]);['bee','bee','ladybug','ant','ant'].forEach(k=>make(rnd(.1,.9)*w,rnd(.1,.5)*h,bugR(k,0),k))}},{threshold:.1}).observe(cv);
 })();
 
 /* Header and hint on small screens: the hint fades once you've started scrolling; on phones
