@@ -286,8 +286,8 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
 .trade summary { cursor:pointer; font-weight:600 }
 .trade p { margin-top:.6rem }
 @media(max-width:650px){
- #qualm .fw { opacity:.55 }
- #qualm .copy { padding-block:1rem }
+ #peel .fw, #qualm .fw { opacity:.55 }
+ #peel .copy, #qualm .copy { padding-block:1rem }
 }
 @media (min-aspect-ratio: 4/3) { #home .fw:last-child { top: min(73svh, 100svh - var(--inset)); } }
 
