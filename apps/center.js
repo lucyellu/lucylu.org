@@ -13,12 +13,9 @@
     slate:  ['#28484c', '#5a7878']
   };
 
-  const THEMES = [
-    { id: 'eden',     name: 'Eden',     scheme: 'light', swatch: 'linear-gradient(135deg,#ffaf7b,#7b8fe6 55%,#ffb3c1)', color: '#fbf4ea' },
-    { id: 'metal',    name: 'Metal',    scheme: 'dark',  swatch: 'linear-gradient(135deg,#63646d,#2b2b2f)', color: '#131315' },
-    { id: 'paper',    name: 'Paper',    scheme: 'light', swatch: 'linear-gradient(135deg,#e8e3d9,#c8bfa8)', color: '#e8e3d9' },
-    { id: 'ash',      name: 'Warm ash', scheme: 'dark',  swatch: 'linear-gradient(135deg,#1a1612,#3a3128)', color: '#1a1612' }
-  ];
+  // One look, Eden. Day/night is the site-wide switch: 'reader-theme' in storage, html[data-theme="night"].
+  const DAY_COLOR = '#fbf4ea';
+  const NIGHT_COLOR = '#12101b';
 
   const TABS = [
     { id: 'today', name: 'Today', icon: '<path d="M12 21v-8"></path><path d="M12 13c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z"></path><path d="M12 13c0-2.8 2.2-5 5-5 0 2.8-2.2 5-5 5z"></path>' },
@@ -27,10 +24,8 @@
     { id: 'play', name: 'Play', icon: '<circle cx="12" cy="12" r="2.2"></circle><circle cx="12" cy="5.5" r="2.3"></circle><circle cx="18.2" cy="10" r="2.3"></circle><circle cx="15.8" cy="17.3" r="2.3"></circle><circle cx="8.2" cy="17.3" r="2.3"></circle><circle cx="5.8" cy="10" r="2.3"></circle>' }
   ];
 
-  const MODE_KEY = 'appGarden.mode';
   const THEME_KEY = 'appGarden.theme.v2';
   const TAB_KEY = 'appCenter.tab';
-  const MODES = ['local', 'public'];
 
   const SORT_KEY = 'appGarden.sort.v2';
   const SORTS = [
@@ -70,8 +65,8 @@
   })();
 
   const state = {
-    mode: OWNER ? readStored(MODE_KEY, MODES, defaultMode()) : 'public',
-    theme: readTheme(),
+    mode: OWNER ? defaultMode() : 'public',
+    theme: 'eden',
     tab: readStored(TAB_KEY, TABS.map(t => t.id), 'today'),
     sort: readSort(),
     detail: null,
@@ -79,17 +74,8 @@
     query: ''
   };
 
-  function readTheme() {
-    let saved = null;
-    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
-    if (saved === 'machined') saved = 'metal';
-    let id = THEMES.some(t => t.id === saved) ? saved : 'eden';
-    // Day/night is shared with the rest of the site ('reader-theme'): keep the palette, swap the scheme.
-    const site = readStored('reader-theme', ['night', 'paper'], null);
-    const dark = THEMES.find(t => t.id === id).scheme === 'dark';
-    if (site === 'night' && !dark) id = readStored('appGarden.lastDark', ['metal', 'ash'], 'metal');
-    if (site === 'paper' && dark) id = readStored('appGarden.lastLight', ['eden', 'paper'], 'eden');
-    return id;
+  function isNight() {
+    return document.documentElement.getAttribute('data-theme') === 'night';
   }
 
   let data = null;
@@ -737,89 +723,26 @@
 
   /* --------------------------------------------------------------- chrome */
 
-  function renderModeToggle() {
-    const host = document.getElementById('mode-toggle');
-    host.innerHTML = '';
-    host.setAttribute('role', 'group');
-    host.setAttribute('aria-label', 'Launch mode');
-    if (!OWNER) { host.hidden = true; return; }
-
-    MODES.forEach(function (key) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mode-btn' + (state.mode === key ? ' is-active' : '');
-      btn.textContent = key === 'local' ? 'Local' : 'Web';
-      btn.title = key === 'local'
-        ? 'Prefer Local buttons (this machine / LAN)'
-        : 'Prefer Web buttons (deployed online)';
-      btn.setAttribute('aria-pressed', String(state.mode === key));
-      btn.addEventListener('click', function () {
-        if (state.mode === key) return;
-        state.mode = key;
-        writeStored(MODE_KEY, key);
-        renderModeToggle();
-        renderView();
-      });
-      host.appendChild(btn);
-    });
-  }
-
-  let lastLightTheme = readStored('appGarden.lastLight', ['eden', 'paper'], 'eden');
-  let lastDarkTheme = readStored('appGarden.lastDark', ['metal', 'ash'], 'metal');
-
   function updateDarkToggleBtn() {
     const btn = document.getElementById('dark-toggle-btn');
     if (!btn) return;
-    const def = THEMES.find(t => t.id === state.theme);
-    const isDark = def && def.scheme === 'dark';
+    const night = isNight();
     const moon = btn.querySelector('.icon-moon');
     const sun = btn.querySelector('.icon-sun');
-    if (moon) moon.hidden = isDark;
-    if (sun) sun.hidden = !isDark;
-    const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    if (moon) moon.toggleAttribute('hidden', night); // SVG elements have no .hidden property
+    if (sun) sun.toggleAttribute('hidden', !night);
+    const label = night ? 'Switch to light mode' : 'Switch to dark mode';
     btn.setAttribute('aria-label', label);
     btn.title = label;
   }
 
-  function applyTheme(id) {
-    state.theme = id;
-    writeStored(THEME_KEY, id);
-    document.body.setAttribute('data-theme', id);
+  function applyNight(night) {
+    document.documentElement.setAttribute('data-theme', night ? 'night' : 'paper');
+    writeStored('reader-theme', night ? 'night' : 'paper');
+    writeStored(THEME_KEY, night ? 'metal' : 'eden');
     const meta = document.querySelector('meta[name="theme-color"]');
-    const def = THEMES.find(t => t.id === id);
-    if (def) {
-      if (def.scheme === 'dark') lastDarkTheme = id;
-      else lastLightTheme = id;
-      writeStored(def.scheme === 'dark' ? 'appGarden.lastDark' : 'appGarden.lastLight', id);
-      writeStored('reader-theme', def.scheme === 'dark' ? 'night' : 'paper');
-    }
-    if (meta && def && def.color) meta.setAttribute('content', def.color);
+    if (meta) meta.setAttribute('content', night ? NIGHT_COLOR : DAY_COLOR);
     updateDarkToggleBtn();
-    if (edenEngine) edenEngine.syncTheme();
-  }
-
-  function renderThemeMenu() {
-    const menu = document.getElementById('theme-menu');
-    menu.innerHTML = '';
-    THEMES.forEach(function (t) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'theme-opt' + (state.theme === t.id ? ' is-active' : '');
-      btn.setAttribute('role', 'menuitemradio');
-      btn.setAttribute('aria-checked', String(state.theme === t.id));
-      btn.innerHTML = '<span class="theme-swatch" style="background:' + t.swatch + '"></span>' + escapeHtml(t.name);
-      btn.addEventListener('click', function () {
-        applyTheme(t.id);
-        closeThemeMenu();
-        renderThemeMenu();
-      });
-      menu.appendChild(btn);
-    });
-  }
-
-  function closeThemeMenu() {
-    document.getElementById('theme-menu').classList.remove('is-open');
-    document.getElementById('theme-btn').setAttribute('aria-expanded', 'false');
   }
 
   function renderSortMenu() {
@@ -1083,7 +1006,6 @@
         return;
       }
 
-      if (!evt.target.closest('.theme-wrap')) closeThemeMenu();
       if (!evt.target.closest('.sort-wrap')) closeSortMenu();
     });
 
@@ -1098,26 +1020,13 @@
     const darkBtn = document.getElementById('dark-toggle-btn');
     if (darkBtn) {
       darkBtn.addEventListener('click', function () {
-        const def = THEMES.find(t => t.id === state.theme);
-        const next = (def && def.scheme === 'dark') ? lastLightTheme : lastDarkTheme;
-        applyTheme(next);
-        renderThemeMenu();
+        applyNight(!isNight());
       });
     }
-
-    const themeBtn = document.getElementById('theme-btn');
-    themeBtn.addEventListener('click', function (evt) {
-      evt.stopPropagation();
-      closeSortMenu();
-      const menu = document.getElementById('theme-menu');
-      const open = menu.classList.toggle('is-open');
-      themeBtn.setAttribute('aria-expanded', String(open));
-    });
 
     const sortBtn = document.getElementById('sort-btn');
     sortBtn.addEventListener('click', function (evt) {
       evt.stopPropagation();
-      closeThemeMenu();
       const menu = document.getElementById('sort-menu');
       const open = menu.classList.toggle('is-open');
       sortBtn.setAttribute('aria-expanded', String(open));
@@ -2110,9 +2019,7 @@
     catIndex = Object.fromEntries(data.categories.map((c, i) => [c.id, i]));
 
     edenEngine = initEdenEngine();
-    applyTheme(state.theme);
-    renderModeToggle();
-    renderThemeMenu();
+    applyNight(isNight());
     renderSortMenu();
     renderTabs();
     renderView();

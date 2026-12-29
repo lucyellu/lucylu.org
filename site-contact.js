@@ -9,7 +9,7 @@
   if (!document.querySelector('link[href*="/site-contact.css"]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/site-contact.css?v=c5f5b6ca';
+    l.href = '/site-contact.css?v=73c0ed3f';
     document.head.appendChild(l);
   }
 
@@ -37,7 +37,7 @@
     <a class="contact-pill" data-social="youtube" href="https://www.youtube.com/@lucyxlu" target="_blank" rel="noopener">YouTube</a>
     <a class="contact-pill" data-social="instagram" href="https://instagram.com/lucyellu" target="_blank" rel="noopener">Instagram</a>
     <a class="contact-pill" data-social="x" href="https://x.com/laissez_fairie" target="_blank" rel="noopener">X</a>
-    <button class="contact-pill" id="show-all-profiles" type="button" aria-expanded="false">Show all previews &#8597;</button>
+    <button class="contact-pill" id="show-all-profiles" type="button" aria-expanded="false" aria-controls="profiles-wall">Show all</button>
   </div>
   <div class="profiles-wall" id="profiles-wall" aria-hidden="true">
     <div class="profiles-wall-inner">
@@ -356,6 +356,6 @@
     profilesWall.classList.toggle('is-open', open);
     profilesWall.setAttribute('aria-hidden', String(!open));
     showAllBtn.setAttribute('aria-expanded', String(open));
-    showAllBtn.innerHTML = open ? 'Hide previews &#8597;' : 'Show all previews &#8597;';
+    showAllBtn.innerHTML = open ? 'Hide all' : 'Show all';
   });
 })();

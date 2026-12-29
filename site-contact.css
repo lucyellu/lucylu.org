@@ -13,8 +13,9 @@
 .site-contact .contact-pills { display:flex; flex-wrap:wrap; gap:8px; }
 .site-contact .contact-pill { appearance:none; border:0; font:600 13px/1.4 var(--eden-ui, Manrope, system-ui, -apple-system, sans-serif); color:var(--eden-ink, #2b2233); padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 4px 12px -6px rgba(43,34,51,.16); text-decoration:none; cursor:pointer; transition:background .18s ease, transform .15s ease; }
 .site-contact .contact-pill:hover { background:rgba(255,255,255,.52); transform:translateY(-1px); }
-.site-contact #show-all-profiles { background:rgba(255,255,255,.5); color:var(--eden-ink, #2b2233); }
-.site-contact #show-all-profiles:hover { background:rgba(255,255,255,.72); }
+/* Show all: the card's one action, so it sits at the end of the row in the accent colour */
+.site-contact #show-all-profiles { margin-left:auto; background:var(--eden-accent, #555aad); color:#fff; box-shadow:0 6px 16px -8px rgba(85,90,173,.6); }
+.site-contact #show-all-profiles:hover { background:var(--eden-accent, #555aad); filter:brightness(1.08); }
 
 .site-contact .inline-preview { display:grid; grid-template-rows:0fr; opacity:0; margin-top:0; transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1), opacity .22s ease, margin-top .34s cubic-bezier(.22,1,.36,1); }
 .site-contact .inline-preview.is-open { grid-template-rows:1fr; opacity:1; margin-top:14px; }
@@ -89,8 +90,8 @@ dialog.contact-dlg::backdrop { background:rgba(43,34,51,.28); backdrop-filter:bl
 [data-theme="night"] .site-contact .yt-thumb-btn,
 [data-theme="night"] .site-contact .social-chip,
 [data-theme="night"] .site-contact .preview-btn:not(.is-primary) { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.14); }
-[data-theme="night"] .site-contact .contact-pill:hover,
-[data-theme="night"] .site-contact #show-all-profiles { background:rgba(255,255,255,.16); }
+[data-theme="night"] .site-contact .contact-pill:hover { background:rgba(255,255,255,.16); }
+[data-theme="night"] .site-contact #show-all-profiles { background:var(--eden-accent, #9daeff); color:#12101b; border-color:transparent; box-shadow:none; }
 [data-theme="night"] .site-contact .x-embed-slot { mix-blend-mode:normal; }
 [data-theme="night"] dialog.contact-dlg { background:rgba(24,20,34,.94); border-color:rgba(255,255,255,.14); }
 [data-theme="night"] dialog.contact-dlg .contact-form input,
