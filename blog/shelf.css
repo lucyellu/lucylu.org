@@ -198,7 +198,7 @@
 
 /* ---- page title: the shared lucylu.org masthead (eden-glass.css .page-*) ---- */
 .shelf-page .masthead.page-head { display: block; padding: clamp(1.2rem, 4vh, 2.4rem) 0 0; margin-bottom: 0; }
-.shelf-page .page-head .page-title { font-size: clamp(3.4rem, 8vw, 6.2rem); }
+.shelf-page .page-head .page-title { font-size: clamp(3.4rem, 8vw, 6.2rem); line-height: 0.92; }
 .page-eyebrow .shelf-count::before { content: ' · '; }
 .shelf-page .year .rail-inner { top: 96px; }
 @media (max-width: 680px) {

@@ -83,7 +83,13 @@
     let saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
     if (saved === 'machined') saved = 'metal';
-    return THEMES.some(t => t.id === saved) ? saved : 'eden';
+    let id = THEMES.some(t => t.id === saved) ? saved : 'eden';
+    // Day/night is shared with the rest of the site ('reader-theme'): keep the palette, swap the scheme.
+    const site = readStored('reader-theme', ['night', 'paper'], null);
+    const dark = THEMES.find(t => t.id === id).scheme === 'dark';
+    if (site === 'night' && !dark) id = readStored('appGarden.lastDark', ['metal', 'ash'], 'metal');
+    if (site === 'paper' && dark) id = readStored('appGarden.lastLight', ['eden', 'paper'], 'eden');
+    return id;
   }
 
   let data = null;
@@ -758,8 +764,8 @@
     });
   }
 
-  let lastLightTheme = 'eden';
-  let lastDarkTheme = 'metal';
+  let lastLightTheme = readStored('appGarden.lastLight', ['eden', 'paper'], 'eden');
+  let lastDarkTheme = readStored('appGarden.lastDark', ['metal', 'ash'], 'metal');
 
   function updateDarkToggleBtn() {
     const btn = document.getElementById('dark-toggle-btn');
@@ -784,6 +790,8 @@
     if (def) {
       if (def.scheme === 'dark') lastDarkTheme = id;
       else lastLightTheme = id;
+      writeStored(def.scheme === 'dark' ? 'appGarden.lastDark' : 'appGarden.lastLight', id);
+      writeStored('reader-theme', def.scheme === 'dark' ? 'night' : 'paper');
     }
     if (meta && def && def.color) meta.setAttribute('content', def.color);
     updateDarkToggleBtn();

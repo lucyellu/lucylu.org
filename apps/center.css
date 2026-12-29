@@ -2259,7 +2259,6 @@ body:not([data-theme="eden"]) .eden-site-flora { display: none; }
 /* Masthead: same title pattern as the home page and the blog. */
 .top { align-items: flex-end; gap: 18px 24px; }
 .top-brand { display: block; flex: 1 1 26rem; min-width: 0; }
-.top-brand .page-title { font-size: clamp(3.2rem, 7vw, 5.6rem); }
 .top-controls { padding-bottom: 6px; }
 body:not([data-theme="eden"]) .page-title,
 body:not([data-theme="eden"]) .page-eyebrow,
@@ -2358,4 +2357,59 @@ body:not([data-theme="eden"]) .site-topbar::before { background: color-mix(in sr
 @media (max-width: 380px) {
   .eden-nav-links { flex-wrap: nowrap; gap: 0; }
   .eden-nav-links a { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+}
+
+/* ---------------------------------------------- header tools pill + page column
+   Same place as on every page (see eden-glass.css .site-tools): Local/Web, sort,
+   colour theme and day/night sit in a pill after the site nav, and the page uses
+   the blog's reading column so the title doesn't move as you click between pages. */
+.site-tools {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(43, 34, 51, 0.04), 0 14px 32px -20px rgba(43, 34, 51, 0.18);
+  font-family: Manrope, system-ui, -apple-system, sans-serif;
+}
+body:is([data-theme="ash"], [data-theme="metal"], [data-theme="machined"]) .site-tools {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px -20px rgba(0, 0, 0, 0.55);
+}
+body[data-theme] .site-tools .theme-btn {
+  width: auto;
+  min-width: 30px;
+  height: 30px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--muted);
+}
+body[data-theme] .site-tools .theme-btn:hover,
+body[data-theme] .site-tools .theme-btn[aria-expanded="true"] { color: var(--strong); transform: none; }
+body[data-theme] .site-tools .mode-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body[data-theme] .site-tools .mode-btn { padding: 6px 11px; }
+.site-tools .theme-menu { top: 40px; }
+body:not([data-theme="eden"]) .site-tools { color: var(--muted); }
+
+@media (min-width: 900px) {
+  .shell {
+    max-width: calc(838px + 2 * clamp(24px, 7vw, 108px));
+    padding-top: clamp(88px, 9vw, 108px);
+  }
+}
+@media (min-width: 700px) and (max-width: 899px) {
+  .shell { padding-top: clamp(88px, 9vw, 108px); }
+}
+@media (max-width: 680px) {
+  /* same height as the bar on the other pages, with the tools pill on the wordmark's row */
+  .site-topbar { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+  .shell { padding-top: 0; }
+  body[data-theme] .site-tools .mode-btn { padding: 6px 9px; }
+  body[data-theme] .site-tools .theme-btn { min-width: 28px; padding: 0 6px; }
 }

@@ -18,10 +18,11 @@
 <meta name="twitter:title" content="Lucy Lu - CV">
 <meta name="twitter:description" content="CV of Lucy Lu: creative engineer studying self-report, introspection and honesty in language models. Previously founder of a computer-vision startup and a 3D animator.">
 <meta name="twitter:image" content="https://lucylu.org/og-image.jpg">
-<link rel="icon" href="/apps/favicon.svg?v=washi2" type="image/svg+xml">
-<link rel="icon" href="/apps/app-garden.ico?v=washi2" sizes="any">
-<link rel="apple-touch-icon" href="/apps/apple-touch-icon.png?v=washi2">
-<link rel="stylesheet" href="/eden-glass.css?v=f31f6c26">
+<link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/favicon.ico?v=7" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180">
+<script src="/site-header.js?v=76dc843a"></script>
+<link rel="stylesheet" href="/eden-glass.css?v=68e36482">
 <script src="/eden-ambient.js?v=84bfbf61" defer></script>
 <link rel="stylesheet" href="/site-contact.css?v=c5f5b6ca">
 <script src="/site-contact.js?v=51e28df4" defer></script>
@@ -29,7 +30,7 @@
   :root { color-scheme: light; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--eden-paper); color:var(--eden-ink); font:15.5px/1.6 var(--eden-ui); -webkit-font-smoothing:antialiased; }
-  main { position:relative; z-index:2; max-width:760px; margin:0 auto; padding:32px clamp(16px, 4vw, 24px) 84px; }
+  main { position:relative; z-index:2; max-width:calc(838px + 2 * clamp(16px, 4vw, 28px)); margin:0 auto; padding:32px clamp(16px, 4vw, 28px) 84px; }
   h1 { font:400 clamp(42px, 8vw, 58px)/0.98 var(--eden-display); letter-spacing:-.02em; margin:0 0 6px; }
   h2 { font:700 11.5px/1.4 var(--eden-ui); letter-spacing:.14em; text-transform:uppercase; color:var(--eden-ink-muted); margin:36px 0 12px; }
   h3 { font:400 23px/1.18 var(--eden-display); margin:0; color:var(--eden-ink); }
@@ -46,6 +47,11 @@
   @media print {
     body { background:#fff; color:#111; font-size:12.5px; }
     main { padding:0; }
+    .page-head { padding-top:0; margin-bottom:12px; }
+    .page-eyebrow { display:none; }
+    .page-title { font-size:40px; color:#111; }
+    .page-title i { color:inherit; }
+    .page-dek { color:#333; }
     .cv-card { background:none; box-shadow:none; backdrop-filter:none; padding:0; }
     a { color:inherit; text-decoration:none; }
   }
@@ -64,8 +70,11 @@
     <a href="/cv/" aria-current="page">CV</a>
   </div>
 </nav>
-<h1>Lucy Lu</h1>
-<p class="sub">Creative engineer · Metro Vancouver, Canada</p>
+<header class="page-head">
+  <p class="page-eyebrow">CV</p>
+  <h1 class="page-title">Lucy <i>Lu</i></h1>
+  <p class="page-dek">Creative engineer · Metro Vancouver, Canada</p>
+</header>
 <p><a href="https://lucylu.org/research/">lucylu.org/research</a> · <a href="https://github.com/lucyellu">GitHub</a> · <a href="https://www.linkedin.com/in/lucyluprofile/">LinkedIn</a> · <span id="mailSlot">hello at lucylu.org</span></p>
 
 <h2>Summary</h2>

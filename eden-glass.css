@@ -261,6 +261,11 @@ body:has(> main > .eden-nav) > main {
     backdrop-filter: blur(14px) saturate(1.6);
   }
   .eden-nav-links::-webkit-scrollbar { display: none; }
+  /* the tools pill sits on the wordmark's row; the links wrap underneath */
+  .eden-nav:has(> .site-tools),
+  .site-topbar:has(> .site-tools) { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .eden-nav > .site-tools, .site-topbar > .site-tools { order: 2; margin-left: auto; }
+  .eden-nav > .eden-nav-links, .site-topbar > .eden-nav-links { order: 3; margin-left: 0; }
   .eden-nav-links a {
     padding: 8px 11px;
     font-size: 12.5px;
@@ -296,8 +301,47 @@ body:has(> main > .eden-nav) > main {
 .eden-scrolled .site-topbar::before,
 .eden-scrolled .site-reader-bar::before { opacity: 1; }
 
-/* Page masthead: the home page's title pattern, for the inner pages.
-   <p class="page-eyebrow">…</p><h1 class="page-title">App <i>Garden</i></h1><p class="page-dek">…</p> */
+/* Header tools: a glass pill after the site nav, in the same place on every page.
+   It always holds the day/night switch (site-header.js, or the page's own script) and,
+   where a page has them, that page's tools: reading tools on posts, sort and colour theme on Apps. */
+.eden-nav > .eden-nav-links,
+.site-topbar > .eden-nav-links { margin-left: auto; }
+.site-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--eden-glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  box-shadow: var(--eden-glass-shadow);
+  font: 600 12.5px/1.25 var(--eden-ui);
+}
+.site-tools > button,
+.site-tools .theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--eden-ink-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.site-tools > button:hover,
+.site-tools .theme-btn:hover { color: var(--eden-ink); }
+.site-tools svg { width: 15px; height: 15px; flex-shrink: 0; }
+html[data-theme="night"] { color-scheme: dark; }
+
+/* Page masthead: the same title block, size and height on every inner page.
+   <header class="page-head"><p class="page-eyebrow">…</p><h1 class="page-title">App <i>Garden</i></h1><p class="page-dek">…</p></header> */
+.page-head { padding-top: clamp(1.2rem, 4vh, 2.4rem); margin-bottom: 28px; }
 .page-eyebrow {
   margin: 0 0 14px;
   font: 700 11px/1.4 var(--eden-ui);
@@ -319,6 +363,9 @@ body:has(> main > .eden-nav) > main {
   color: var(--eden-ink-muted);
 }
 .page-dek b { font-weight: 700; color: var(--eden-ink); }
+@media (max-width: 680px) {
+  .page-head { padding-top: 16px; }
+}
 
 /* Site footer, shared by the inner pages. */
 .site-footer {

@@ -10,7 +10,8 @@
 <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any">
 <link rel="icon" href="/favicon.ico?v=7" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180">
-<link rel="stylesheet" href="/eden-glass.css?v=f31f6c26">
+<script src="/site-header.js?v=76dc843a"></script>
+<link rel="stylesheet" href="/eden-glass.css?v=68e36482">
 <script src="/eden-ambient.js?v=84bfbf61" defer></script>
 <link rel="stylesheet" href="/site-contact.css?v=c5f5b6ca">
 <script src="/site-contact.js?v=51e28df4" defer></script>
@@ -27,7 +28,7 @@
   main {
     position: relative;
     z-index: 2;
-    max-width: 48rem;
+    max-width: calc(838px + 2 * clamp(16px, 4vw, 28px));
     margin: 0 auto;
     padding: 32px clamp(16px, 4vw, 28px) 90px;
   }
@@ -209,8 +210,11 @@
   </div>
 </nav>
 
-<h1>Search</h1>
-<p class="sub">Apps, research studies, and essays across lucylu.org</p>
+<header class="page-head">
+  <p class="page-eyebrow">Search</p>
+  <h1 class="page-title">Search <i>the site</i></h1>
+  <p class="page-dek">Apps, research studies, and essays across lucylu.org</p>
+</header>
 
 <form class="search-box" role="search" onsubmit="return false">
   <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>

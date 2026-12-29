@@ -24,7 +24,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180">
 <link rel="preload" href="/fonts/google/InstrumentSerif-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/google/Manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/eden-glass.css?v=f31f6c26">
+<script src="/site-header.js?v=76dc843a"></script>
+<link rel="stylesheet" href="/eden-glass.css?v=68e36482">
 <script src="/eden-ambient.js?v=84bfbf61" defer></script>
 <link rel="stylesheet" href="/site-contact.css?v=c5f5b6ca">
 <script src="/site-contact.js?v=51e28df4" defer></script>
@@ -34,7 +35,7 @@
   * { box-sizing:border-box; }
   html { scroll-behavior: smooth; }
   body { margin:0; background:var(--eden-paper); color:var(--eden-ink); font:16px/1.62 var(--eden-ui); -webkit-font-smoothing:antialiased; }
-  main { position:relative; z-index:2; max-width:48rem; margin:0 auto; padding:32px clamp(16px, 4vw, 28px) 90px; }
+  main { position:relative; z-index:2; max-width:calc(838px + 2 * clamp(16px, 4vw, 28px)); margin:0 auto; padding:32px clamp(16px, 4vw, 28px) 90px; }
   a { color:var(--eden-accent); text-underline-offset:3px; text-decoration-thickness:1px; }
   h1 { font:400 clamp(44px, 8vw, 64px)/0.96 var(--eden-display); letter-spacing:-.02em; margin:0 0 8px; color:var(--eden-ink); }
   .role { font-style:italic; font-family:var(--eden-display); color:var(--eden-ink-muted); margin:0 0 22px; font-size:24px; }
@@ -95,8 +96,11 @@
   </div>
 </nav>
 
-<h1>Lucy Lu</h1>
-<p class="role">Creative engineer</p>
+<header class="page-head">
+  <p class="page-eyebrow">Research · Lucy Lu, creative engineer</p>
+  <h1 class="page-title">The <i>research</i></h1>
+  <p class="page-dek">Studies of whether what language models say about themselves is true, and the models I&rsquo;ve post-trained.</p>
+</header>
 <p class="links"><span id="mailSlot"></span><a href="https://github.com/lucyellu" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/lucyluprofile/" target="_blank" rel="noopener">LinkedIn</a><a href="#contact">Contact</a></p>
 
 <h2>Studies</h2>
