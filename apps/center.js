@@ -117,7 +117,7 @@
 
   // Local target: launcher route or a local/LAN url. Never falls back to web. Only for Lucy (see OWNER).
   function localHref(app) {
-    if (!OWNER) return '';
+    if (!OWNER || TOUCH) return ''; // on a phone the Local slot is Get (add to Home Screen) instead
     if (isLauncherMode() && app.launchId) {
       return '/launch/' + encodeURIComponent(app.launchId);
     }
@@ -132,11 +132,11 @@
     return '';
   }
 
-  // "Get" target for visitors: an app hosted here under /apps/<folder>/ has a manifest and Home Screen
+  // "Get" target for visitors, and for Lucy on a phone: an app hosted here under /apps/<folder>/ has a manifest and Home Screen
   // icon, and its page opens the add-to-Home-Screen sheet (install.js) when the address ends in ?install.
   const HOSTED_APP = /^https:\/\/(?:www\.)?lucylu\.org\/apps\/([\w-]+)\/?/i;
   function installHref(app) {
-    if (OWNER || app.status !== 'live') return '';
+    if ((OWNER && !TOUCH) || app.status !== 'live') return '';
     const m = HOSTED_APP.exec(publicHref(app));
     return m ? '/apps/' + m[1] + '/?install' : '';
   }

@@ -205,7 +205,7 @@ button, .button { -webkit-tap-highlight-color: transparent; appearance: none; }
 .link-list a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 4px; text-decoration: none; font: clamp(27px, 3.5vw, 46px)/1.05 var(--display); }
 .link-list a:hover { background: #fffcf570; }
 .link-list a > span[aria-hidden] { font: 20px/1 var(--ui); }
-.articles time { display: block; margin-top: 6px; font: 13px/1.4 var(--ui); }
+.articles time, .work-list small { display: block; margin-top: 6px; font: 13px/1.4 var(--ui); }
 .articles + .button { margin-top: 26px; }
 .more-links, .social-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; }
 .more-links { margin: 24px 0 0; }

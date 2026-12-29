@@ -59,7 +59,10 @@
 .site-contact .profiles-wall-inner { overflow:hidden; }
 .site-contact .profiles-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
 @media (max-width: 640px) { .site-contact .profiles-grid { grid-template-columns:1fr; } }
-.site-contact .profiles-grid .inline-preview-card { height:100%; }
+.site-contact .profiles-grid .inline-preview-card { height:564px; }
+.site-contact .profiles-grid .social-card { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; }
+.site-contact .x-embed-slot { max-height:420px; overflow-y:auto; scrollbar-width:thin; }
+.site-contact .profiles-grid .x-embed-slot { max-height:none; overflow:visible; }
 
 /* Contact Form Popup (<dialog>) */
 dialog.contact-dlg { padding:0; border:1px solid rgba(255,255,255,.65); border-radius:26px; width:min(460px, 92vw); background:rgba(251,244,234,.92); backdrop-filter:blur(26px) saturate(1.8); -webkit-backdrop-filter:blur(26px) saturate(1.8); color:var(--eden-ink, #2b2233); box-shadow:0 28px 64px -18px rgba(43,34,51,.34); overflow:hidden; }
@@ -105,6 +108,24 @@ main > .site-contact { max-width:none; padding:0; }
 .site-contact .ig-stats { display:flex; gap:18px; font-size:13px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
 .site-contact .ig-stats b { color:var(--eden-ink, #2b2233); font-weight:700; }
 .site-contact .ig-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:3px; border-radius:12px; overflow:hidden; }
-.site-contact .ig-tile { display:block; aspect-ratio:3 / 4; overflow:hidden; background:rgba(43,34,51,.08); }
+.site-contact .ig-tile { display:block; aspect-ratio:1; overflow:hidden; background:rgba(43,34,51,.08); }
 .site-contact .ig-tile img { display:block; width:100%; height:100%; object-fit:cover; transition:opacity .15s ease; }
 .site-contact .ig-tile:hover img { opacity:.86; }
+/* LinkedIn: a still of the profile with the Experience and Education timelines */
+.site-contact .li-card { gap:7px; padding-top:0; }
+.site-contact .li-cover { margin:0 -18px; height:64px; overflow:hidden; background:rgba(43,34,51,.08); }
+.site-contact .li-cover img { display:block; width:100%; height:100%; object-fit:cover; }
+.site-contact .li-head { margin-top:-32px; }
+.site-contact .li-avatar { display:block; width:64px; height:64px; border-radius:999px; object-fit:cover; border:3px solid var(--eden-paper, #fbf4ea); margin-bottom:4px; }
+.site-contact .li-headline { margin:2px 0 0; font-size:13px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .li-section { margin:4px 0 0; font:700 11px/1 var(--eden-ui, Manrope, system-ui, sans-serif); letter-spacing:.1em; text-transform:uppercase; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .li-timeline { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+.site-contact .li-item { display:flex; gap:10px; align-items:flex-start; }
+.site-contact .li-item p { margin:0; line-height:1.3; }
+.site-contact .li-logo { flex:none; width:32px; height:32px; border-radius:6px; object-fit:contain; background:#fff; border:1px solid rgba(43,34,51,.1); }
+.site-contact .li-mono { display:grid; place-items:center; background:var(--eden-ink, #2b2233); color:var(--eden-paper, #fbf4ea); font:italic 400 19px var(--eden-display, 'Instrument Serif', Georgia, serif); }
+.site-contact .li-role { font-size:13px; font-weight:700; color:var(--eden-ink, #2b2233); }
+.site-contact .li-org { font-size:12px; color:var(--eden-ink, #2b2233); }
+.site-contact .li-when { font-size:11.5px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+[data-theme="night"] .site-contact .li-avatar { border-color:#1d1828; }
+.site-contact .social-card > * { flex-shrink:0; }

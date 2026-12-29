@@ -9,7 +9,7 @@
   if (!document.querySelector('link[href*="/site-contact.css"]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/site-contact.css?v=73c0ed3f';
+    l.href = '/site-contact.css?v=e02e02a0';
     document.head.appendChild(l);
   }
 
@@ -231,25 +231,38 @@
       wrap.style.padding = '8px 10px';
       wrap.innerHTML =
         '<div class="x-embed-slot">' +
-          '<blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
+          '<blockquote class="twitter-tweet" data-dnt="true" data-cards="hidden" data-conversation="none"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
         '</div>';
       loadXWidgets(wrap);
       return wrap;
     }
 
     if (host === 'linkedin.com') {
+      // A still of the profile: cover, headline, and the Experience and Education timelines with logos.
+      const L = '/assets/images/linkedin/';
+      const row = (logo, title, org, when) => '<li class="li-item">' +
+        (logo.charAt(0) === '/' ? '<img class="li-logo" src="' + logo + '" alt="" loading="lazy" width="40" height="40">' : '<span class="li-logo li-mono">' + logo + '</span>') +
+        '<div><p class="li-role">' + title + '</p><p class="li-org">' + org + ' <span class="li-when">&middot; ' + when + '</span></p></div></li>';
+      wrap.classList.add('li-card');
       wrap.innerHTML =
-        '<div class="social-top">' +
-          '<img class="social-avatar" src="/assets/images/linkedin_Lucy%20Lu.jpg" alt="Lucy Lu on LinkedIn">' +
-          '<div><p class="social-name">Lucy Lu</p><p class="social-handle">Creative Engineer &middot; LinkedIn</p></div>' +
+        '<div class="li-cover"><img src="' + L + 'cover.jpg" alt="" loading="lazy" width="800" height="200"></div>' +
+        '<div class="li-head">' +
+          '<img class="li-avatar" src="/assets/images/linkedin_Lucy%20Lu.jpg" alt="Lucy Lu on LinkedIn" width="72" height="72">' +
+          '<p class="social-name">Lucy Lu</p>' +
+          '<p class="li-headline">Creative engineer &middot; AI post-training and evaluation</p>' +
         '</div>' +
-        '<p class="social-bio">AI post-training &amp; evaluation research. Former founder of Neuralens and Paperbox Studio; 3D animator on Beat Bugs (Netflix) and Little Charmers.</p>' +
-        '<div class="social-chips">' +
-          '<span class="social-chip">Neuralens</span>' +
-          '<span class="social-chip">Paperbox Studio</span>' +
-          '<span class="social-chip">Beat Bugs (Netflix)</span>' +
-          '<span class="social-chip">U of A &middot; VFS</span>' +
-        '</div>';
+        '<p class="li-section">Experience</p>' +
+        '<ul class="li-timeline">' +
+          row(L + 'neuralens.jpg', 'Founder', 'Neuralens', '2019 &ndash; 2023') +
+          row('P', 'Founder', 'Paperbox Studio', '2016 &ndash; present') +
+          row('B', 'Creative Director', 'BCG Breakthrough Consulting', '2017 &ndash; 2018') +
+          row(L + 'atomic-cartoons.jpg', '3D Animator', 'Atomic Cartoons &middot; Beat Bugs (Netflix)', '2014 &ndash; 2016') +
+        '</ul>' +
+        '<p class="li-section">Education</p>' +
+        '<ul class="li-timeline">' +
+          row(L + 'vfs.jpg', 'Vancouver Film School', '3D Animation &amp; Visual Effects', '2010 &ndash; 2012') +
+          row(L + 'ualberta.jpg', 'University of Alberta', 'Biology', '2008 &ndash; 2010') +
+        '</ul>';
       return wrap;
     }
 
