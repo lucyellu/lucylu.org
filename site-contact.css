@@ -129,3 +129,15 @@ main > .site-contact { max-width:none; padding:0; }
 .site-contact .li-when { font-size:11.5px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
 [data-theme="night"] .site-contact .li-avatar { border-color:#1d1828; }
 .site-contact .social-card > * { flex-shrink:0; }
+
+/* X: a still post card matching the GitHub and Hugging Face tiles */
+.site-contact .x-avatar { border-radius:999px; }
+.site-contact .x-post { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.38); border:1px solid rgba(43,34,51,.08); text-decoration:none; color:var(--eden-ink, #2b2233); font-size:13.5px; line-height:1.5; transition:background .15s ease; }
+.site-contact .x-post:hover { background:rgba(255,255,255,.68); }
+.site-contact .x-post p { margin:0; }
+.site-contact .x-tag { color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+.site-contact .x-meta { font-size:12px; color:var(--eden-ink-muted, rgba(43,34,51,.64)); }
+[data-theme="night"] .site-contact .x-post { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); color:inherit; }
+/* Instagram: in the equal-height wall the grid fills the card instead of being cut off */
+.site-contact .profiles-grid .ig-grid { flex:1 1 0; min-height:0; grid-auto-rows:minmax(0, 1fr); }
+.site-contact .profiles-grid .ig-tile { aspect-ratio:auto; min-height:0; }

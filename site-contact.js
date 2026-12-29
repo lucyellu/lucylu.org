@@ -9,7 +9,7 @@
   if (!document.querySelector('link[href*="/site-contact.css"]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = '/site-contact.css?v=e02e02a0';
+    l.href = '/site-contact.css?v=c2abe383';
     document.head.appendChild(l);
   }
 
@@ -25,7 +25,6 @@
   const withHeading = mount.dataset.heading !== 'none';
   // The heading carries id="contact" unless the page already has a #contact section around it.
   const headingId = document.getElementById('contact') ? 'site-contact-title' : 'contact';
-  const contactHref = '#' + (document.getElementById('contact') ? 'contact' : headingId);
 
   mount.innerHTML =
     (withHeading ? '<h2 id="' + headingId + '">Contact</h2>' : '') +
@@ -45,7 +44,7 @@
     </div>
   </div>
 </section>
-<footer class="site-contact-footer"><a href="/">lucylu.org</a> · <a href="/apps/" target="_blank" rel="noopener">App Store</a> · <a href="/text/" target="_blank" rel="noopener">Plain version</a> · <a href="` + contactHref + `">Contact</a></footer>
+<footer class="site-contact-footer"><a href="/text/">Plain version</a></footer>
 <dialog class="contact-dlg" id="contact-dlg" aria-labelledby="contact-dlg-title">
   <div class="dlg-head">
     <h3 id="contact-dlg-title">Send a message</h3>
@@ -122,19 +121,6 @@
     }
     send.disabled = false;
   });
-
-  // Lazy-load official X widgets.js only when an X preview opens
-  let xWidgetLoaded = false;
-  function loadXWidgets(container) {
-    if (window.twttr?.widgets) { window.twttr.widgets.load(container); return; }
-    if (xWidgetLoaded) return;
-    xWidgetLoaded = true;
-    const s = document.createElement('script');
-    s.src = 'https://platform.twitter.com/widgets.js';
-    s.async = true;
-    s.onload = () => { if (window.twttr?.widgets) window.twttr.widgets.load(container); };
-    document.head.appendChild(s);
-  }
 
   function buildSocialProfileCard(u, label) {
     const wrap = document.createElement('div');
@@ -228,12 +214,19 @@
     }
 
     if (host === 'x.com' || host === 'twitter.com') {
-      wrap.style.padding = '8px 10px';
+      // A still of the post in the same card style as the others (X's own embed is a white box that can't be restyled).
+      const post = 'https://x.com/laissez_fairie/status/2131737331472449632';
       wrap.innerHTML =
-        '<div class="x-embed-slot">' +
-          '<blockquote class="twitter-tweet" data-dnt="true" data-cards="hidden" data-conversation="none"><p lang="en" dir="ltr">Can a 20B model tell which sepsis alarms to drop?</p>&mdash; Lucy Lu (@laissez_fairie) <a href="https://twitter.com/laissez_fairie/status/2131737331472449632">December 12, 2026</a></blockquote>' +
-        '</div>';
-      loadXWidgets(wrap);
+        '<div class="social-top">' +
+          '<img class="social-avatar x-avatar" src="/assets/images/x/avatar.jpg" alt="Lucy Lu on X" width="48" height="48">' +
+          '<div><p class="social-name">Lucy</p><p class="social-handle">@laissez_fairie &middot; X</p></div>' +
+        '</div>' +
+        '<a class="x-post" href="' + post + '" target="_blank" rel="noopener">' +
+          '<p>Can a 20B model tell which sepsis alarms to drop?</p>' +
+          '<p>Stock gpt-oss-20b, unseen hospital: 116 vetoes in 3 runs.<br>Qualm (Halo + @whitecircle): 16,587 vetoes, 97% correct. False alarms &minus;23.6%, utility +30.3%. Cost: on-time alerts 80.4 &rarr; 79.4%.</p>' +
+          '<p class="x-tag">#HaloCompetition</p>' +
+          '<span class="x-meta">6:06 AM &middot; Dec 12, 2026 <span aria-hidden="true">&#8599;</span></span>' +
+        '</a>';
       return wrap;
     }
 
@@ -254,8 +247,8 @@
         '<p class="li-section">Experience</p>' +
         '<ul class="li-timeline">' +
           row(L + 'neuralens.jpg', 'Founder', 'Neuralens', '2019 &ndash; 2023') +
-          row('P', 'Founder', 'Paperbox Studio', '2016 &ndash; present') +
-          row('B', 'Creative Director', 'BCG Breakthrough Consulting', '2017 &ndash; 2018') +
+          row(L + 'paperbox.png', 'Founder', 'Paperbox Studio', '2016 &ndash; present') +
+          row('B', 'Technical Artist', 'BCG Breakthrough Consulting', '2017 &ndash; 2018') +
           row(L + 'atomic-cartoons.jpg', '3D Animator', 'Atomic Cartoons &middot; Beat Bugs (Netflix)', '2014 &ndash; 2016') +
         '</ul>' +
         '<p class="li-section">Education</p>' +
