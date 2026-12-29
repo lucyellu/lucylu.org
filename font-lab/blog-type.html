@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Blog type options — Font Lab</title>
-<link rel="stylesheet" href="/fonts/google/fonts.css?v=e1bca45b">
+<link rel="stylesheet" href="/fonts/google/fonts.css?v=f4592681">
 <style>
   :root { --paper:#fbf4ea; --ink:#2b2233; --muted:rgba(43,34,51,.62); --accent:#555aad; --rule:#dcd0ca; }
   * { box-sizing: border-box; }
@@ -125,7 +125,7 @@ function dress(frame, opt) {
   if (!d) return;
   try { frame.contentWindow.localStorage.setItem('reader-theme', 'paper'); } catch {}
   d.documentElement.dataset.theme = 'paper';
-  const link = d.createElement('link'); link.rel = 'stylesheet'; link.href = '/fonts/google/fonts.css?v=e1bca45b';
+  const link = d.createElement('link'); link.rel = 'stylesheet'; link.href = '/fonts/google/fonts.css?v=f4592681';
   const st = d.createElement('style'); st.textContent = opt.css + '.site-footer{margin-top:40px}';
   d.head.append(link, st);
   const mobile = frame.closest('.mob');
