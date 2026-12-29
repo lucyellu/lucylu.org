@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blog type options — Font Lab</title>
+<link rel="stylesheet" href="/fonts/google/fonts.css?v=e1bca45b">
+<style>
+  :root { --paper:#fbf4ea; --ink:#2b2233; --muted:rgba(43,34,51,.62); --accent:#555aad; --rule:#dcd0ca; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 Manrope, system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
+    padding: 14px 28px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); }
+  header.top h1 { margin: 0; font: 400 30px/1 'Instrument Serif', serif; }
+  header.top h1 i { color: var(--accent); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff8; box-shadow: inset 0 0 0 1px var(--rule); }
+  .seg button { border: 0; background: none; font: 600 13px Manrope, sans-serif; padding: 7px 14px; border-radius: 999px; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .intro { max-width: 60rem; padding: 22px 28px 0; color: var(--muted); }
+  .opt { display: grid; grid-template-columns: 250px auto auto; gap: 24px; align-items: start; padding: 28px; border-bottom: 1px solid var(--rule); }
+  .opt.rec { background: linear-gradient(90deg, #555aad14, transparent 70%); }
+  .meta .tag { display: inline-block; font: 700 11px Manrope; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .meta h2 { margin: 6px 0 8px; font: 400 34px/1 'Instrument Serif', serif; }
+  .meta dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; font-weight: 600; }
+  .meta p { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+  .rec .tag::after { content: ' · recommended'; color: #b84a7c; }
+  .frame { position: relative; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--rule), 0 18px 40px -24px #2b223355; background: #fff; }
+  .frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+  .frame .cap { position: absolute; right: 8px; bottom: 8px; z-index: 2; font: 700 10px Manrope; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #2b2233cc; color: #fff; }
+  .desk { width: 600px; height: 470px; }
+  .desk iframe { width: 1280px; height: 1003px; transform: scale(.46875); }
+  .mob { width: 234px; height: 470px; border-radius: 26px; }
+  .mob iframe { width: 390px; height: 783px; transform: scale(.6); }
+  @media (max-width: 1180px) { .opt { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Blog type <i>options</i></h1>
+  <div class="seg" role="group" aria-label="Page">
+    <button type="button" data-page="/blog/its-a-scroll-world-after-all/" data-y="0" aria-pressed="true">Post · top</button>
+    <button type="button" data-page="/blog/its-a-scroll-world-after-all/" data-y="1500" aria-pressed="false">Post · a section break</button>
+    <button type="button" data-page="/blog/" data-y="430" aria-pressed="false">Blog list</button>
+  </div>
+</header>
+<p class="intro">Each row is the real page with one option applied. The frames are live, so you can scroll inside them. Only blog type and ornaments change; the header, colours and body text (Newsreader) stay the same in every row.</p>
+<main id="opts"></main>
+
+<script>
+/* The ornament between sections, drawn as a CSS mask so it takes the accent colour. */
+const svg = d => `url("data:image/svg+xml,${encodeURIComponent(d)}") center / contain no-repeat`;
+const HEDERA = svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-75 -16 150 32'><path d='M-74 0h40M34 0h40' stroke='black' stroke-width='1.1'/><g transform='translate(6 0) rotate(-90)'><path d='M0 13 L-12 1 A7 7 0 0 1 0 -8 A7 7 0 0 1 12 1 Z'/></g><path d='M-4 -2 C-12 -12 -24 -8 -21 0 C-19 5 -13 3 -14 -1' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>`);
+const FLOWER = svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -12 120 24'><path d='M-56 0h40M16 0h40' stroke='black' stroke-width='1.1'/><g>${[0,72,144,216,288].map(a=>`<ellipse cx='0' cy='-5.6' rx='3.4' ry='5.6' transform='rotate(${a})'/>`).join('')}</g><circle r='2.2' fill='white'/></svg>`);
+const RULE = svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6'><path d='M0 3h120' stroke='black' stroke-width='1'/></svg>`);
+
+const TITLES = '.masthead:not(.page-head) h1, .lead-title, .entry-title, .source li a';
+const LABELS = '.rail-num, .masthead-meta .kicker, .entry-meta .k, .lead-label';
+const divider = (mask, w, h) => `.fleuron::before { width:${w}px; height:${h}px; -webkit-mask:${mask}; mask:${mask}; }`;
+/* a coloured initial on the first paragraph of every section after the opening */
+const dropcaps = font => `
+  .chapter ~ .chapter .body > p:first-of-type::first-letter, .body > p.lead::first-letter {
+    float:left; margin:.04em .12em 0 0; font:${font}; color:var(--accent); }
+  .chapter ~ .chapter .body > p:first-of-type { display:flow-root; text-indent:0 !important; }`;
+
+const OPTIONS = [
+  { id:'current', tag:'Before today', name:'Instrument Serif + flourish',
+    fonts:{ Titles:'Instrument Serif', Sections:'Instrument Serif italic', Labels:'Manrope', Ornament:'curly flourish' },
+    note:'What the blog looked like this morning. Same display face as the rest of the site; the flourish is the only decoration.',
+    css:`${TITLES}{font-family:'Instrument Serif',serif!important;font-weight:400!important;letter-spacing:-.01em!important}` },
+  { id:'caslon', tag:'Music face', name:'Libre Caslon Condensed',
+    fonts:{ Titles:'Libre Caslon Condensed 600', Sections:'Libre Caslon Condensed italic', Labels:'Manrope', Ornament:'the ✿ from the wordmark' },
+    note:'Heavier and more like a newspaper. The brand guide reserves this face for music, so the blog starts to look like the music page.',
+    css:`${TITLES}{font-family:'Libre Caslon Condensed',serif!important;font-weight:600!important}
+      .body h2{font:italic 600 1.5em/1.2 'Libre Caslon Condensed',serif}
+      ${divider(FLOWER,120,24)}` },
+  { id:'fell', tag:'Medieval', name:'IM Fell English, all the way',
+    fonts:{ Titles:'IM Fell English', Sections:'IM Fell English italic', Labels:'IM Fell English SC', Ornament:'ivy leaf (hedera) + drop caps' },
+    note:'17th-century Fell types: inky, slightly uneven, very bookish. Strongest period feel, but it’s a third display face that appears nowhere else on the site.',
+    css:`${TITLES}{font-family:'IM Fell English',serif!important;font-weight:400!important;letter-spacing:0!important}
+      .masthead:not(.page-head) h1{line-height:1.08}
+      .body h2{font:italic 400 1.55em/1.2 'IM Fell English',serif}
+      ${LABELS}{font-family:'IM Fell English SC',serif!important;font-size:14px!important;letter-spacing:.06em!important;text-transform:none!important}
+      ${divider(HEDERA,150,30)} ${dropcaps("400 3.6em/.78 'IM Fell English', serif")}` },
+  { id:'garamond', tag:'Bookish', name:'EB Garamond',
+    fonts:{ Titles:'EB Garamond 500', Sections:'EB Garamond italic', Labels:'EB Garamond small caps', Ornament:'⁂ asterism' },
+    note:'A clean Renaissance book face. Calmer than Fell, but it sits close to the Newsreader body text, so titles stand out less.',
+    css:`${TITLES}{font-family:'EB Garamond',serif!important;font-weight:500!important;letter-spacing:0!important}
+      .body h2{font:italic 400 1.5em/1.2 'EB Garamond',serif}
+      ${LABELS}{font-family:'EB Garamond',serif!important;font-variant:all-small-caps;font-size:14px!important;letter-spacing:.08em!important}
+      .fleuron::before{content:'⁂';width:auto;height:auto;-webkit-mask:none;mask:none;background:none;color:var(--accent);font:400 26px/1 'EB Garamond',serif}
+      ${dropcaps("400 3.4em/.8 'EB Garamond', serif")}` },
+  { id:'hybrid', tag:'Cohesive + medieval', name:'Instrument Serif with Fell details', rec:true,
+    fonts:{ Titles:'Instrument Serif', Sections:'Instrument Serif italic', Labels:'IM Fell English SC', Ornament:'ivy leaf (hedera) + Fell drop caps' },
+    note:'Keeps the site’s display face, so the blog matches Home and Apps. The period feel comes from small details: Fell small-caps labels, a coloured Fell initial at each section, and an ivy-leaf divider instead of the flourish.',
+    css:`${TITLES}{font-family:'Instrument Serif',serif!important;font-weight:400!important;letter-spacing:-.01em!important}
+      ${LABELS}{font-family:'IM Fell English SC',serif!important;font-size:14px!important;letter-spacing:.06em!important;text-transform:none!important}
+      ${divider(HEDERA,150,30)} ${dropcaps("400 3.6em/.78 'IM Fell English', serif")}` },
+  { id:'quiet', tag:'Minimal', name:'Instrument Serif, no ornaments',
+    fonts:{ Titles:'Instrument Serif', Sections:'Instrument Serif italic', Labels:'Manrope', Ornament:'none (a hairline rule)' },
+    note:'The most consistent with Home and Apps, with nothing decorative. Clean, but posts lose the hand-made feel.',
+    css:`${TITLES}{font-family:'Instrument Serif',serif!important;font-weight:400!important;letter-spacing:-.01em!important}
+      ${divider(RULE,90,6)} .fleuron::before{opacity:.35}
+      .body > p.lead::first-letter{float:none;font:inherit;color:inherit;margin:0}` },
+];
+
+const host = document.getElementById('opts');
+host.innerHTML = OPTIONS.map(o => `
+  <section class="opt${o.rec ? ' rec' : ''}" data-id="${o.id}">
+    <div class="meta">
+      <span class="tag">${o.tag}</span>
+      <h2>${o.name}</h2>
+      <dl>${Object.entries(o.fonts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      <p>${o.note}</p>
+    </div>
+    <div class="frame desk"><iframe title="${o.name} on desktop"></iframe><span class="cap">Desktop 1280</span></div>
+    <div class="frame mob"><iframe title="${o.name} on a phone"></iframe><span class="cap">iPhone 390</span></div>
+  </section>`).join('');
+
+let page = '/blog/its-a-scroll-world-after-all/', y = 0;
+function dress(frame, opt) {
+  const d = frame.contentDocument;
+  if (!d) return;
+  try { frame.contentWindow.localStorage.setItem('reader-theme', 'paper'); } catch {}
+  d.documentElement.dataset.theme = 'paper';
+  const link = d.createElement('link'); link.rel = 'stylesheet'; link.href = '/fonts/google/fonts.css?v=e1bca45b';
+  const st = d.createElement('style'); st.textContent = opt.css + '.site-footer{margin-top:40px}';
+  d.head.append(link, st);
+  const mobile = frame.closest('.mob');
+  const target = y && page.includes('/blog/its') ? (d.querySelectorAll('.break')[1]?.getBoundingClientRect().top + frame.contentWindow.scrollY - (mobile ? 200 : 260)) : (mobile ? y * 0.9 : y);
+  setTimeout(() => frame.contentWindow.scrollTo({ top: target || 0, behavior: 'instant' }), 300);
+}
+function load() {
+  document.querySelectorAll('.opt').forEach(sec => {
+    const opt = OPTIONS.find(o => o.id === sec.dataset.id);
+    sec.querySelectorAll('iframe').forEach(f => { f.onload = () => dress(f, opt); f.src = page + '?lab=' + opt.id; });
+  });
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  page = b.dataset.page; y = +b.dataset.y; load();
+});
+load();
+</script>
+</body>
+</html>

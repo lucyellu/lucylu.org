@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Font Lab — Lucy Lu</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf4ea">
+<link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/favicon.ico?v=7" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Lobster&family=Lobster+Two:ital,wght@0,700;1,700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/eden-glass.css?v=68e36482">
+<script src="/eden-ambient.js?v=8f6c1fd2" defer></script>
+<style>
+  @font-face {
+    font-family: 'Libre Caslon Condensed';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/google/LibreCaslonCondensed-normal-600-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Libre Caslon Condensed';
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/google/LibreCaslonCondensed-italic-600-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('/fonts/google/CormorantGaramond-normal-var-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/google/CormorantGaramond-italic-400-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Newsreader';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('/fonts/google/Newsreader-normal-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/google/IBMPlexMono-normal-400-latin.woff2') format('woff2');
+  }
+
+  :root {
+    --lab-display: 'Instrument Serif', Georgia, serif;
+    --lab-accent: 'Instrument Serif', Georgia, serif;
+    --lab-accent-style: italic;
+    --lab-body: Manrope, system-ui, -apple-system, sans-serif;
+    --lab-display-weight: 400;
+    --lab-letter-spacing: -0.018em;
+    --panel-w: 310px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--eden-paper);
+    color: var(--eden-ink);
+    font-family: var(--lab-body);
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    transition: padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease, color 0.35s ease;
+    padding-right: var(--panel-w);
+  }
+  body.panel-closed { padding-right: 0; }
+
+  /* Preview container */
+  .stage {
+    position: relative;
+    z-index: 2;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 36px clamp(18px, 4vw, 40px) 100px;
+  }
+
+  .preview-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+  }
+  .preview-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: var(--lab-letter-spacing);
+    color: var(--eden-ink);
+    text-decoration: none;
+  }
+  .preview-wordmark span { color: var(--eden-accent); font: 22px/1 Georgia, serif; }
+  .preview-nav-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--eden-glass-bg);
+    backdrop-filter: blur(22px) saturate(1.9);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    box-shadow: var(--eden-glass-shadow);
+    font-family: var(--lab-body);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .preview-nav-links a {
+    padding: 6px 13px;
+    border-radius: 999px;
+    color: var(--eden-ink-muted);
+    text-decoration: none;
+  }
+  .preview-nav-links a.active {
+    background: linear-gradient(180deg, rgba(255,255,255,.48), rgba(255,255,255,.2));
+    color: var(--eden-ink);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.78);
+  }
+  [data-theme="night"] .preview-nav-links a.active {
+    background: rgba(255,255,255,.14);
+    box-shadow: none;
+  }
+
+  /* Hero specimen */
+  .hero { margin-bottom: 44px; }
+  .kicker {
+    display: inline-block;
+    font: 600 11.5px/1.4 var(--lab-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--eden-accent);
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 14px;
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: clamp(3.4rem, 8vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: var(--lab-letter-spacing);
+    transition: all 0.2s ease;
+  }
+  .hero h1 em, .card h2 em, .app-head em {
+    font-family: var(--lab-accent);
+    font-style: var(--lab-accent-style);
+    font-weight: var(--lab-display-weight);
+  }
+  .hero p {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 17px;
+    color: var(--eden-ink-muted);
+  }
+
+  /* Retro pink-with-red-glow toggle mode */
+  body.retro-glow .hero h1,
+  body.retro-glow .card h2,
+  body.retro-glow .wv-banner .wv-main {
+    color: #ffbfd0;
+    -webkit-text-stroke: 1.5px rgba(212, 54, 72, 0.85);
+    text-shadow: 0 0 18px rgba(224, 56, 76, 0.55), 0 4px 16px rgba(43, 18, 28, 0.35);
+  }
+
+  /* Cards */
+  .card {
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: 26px;
+    margin-bottom: 22px;
+    background: var(--eden-glass-bg);
+    backdrop-filter: blur(22px) saturate(1.9);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    box-shadow: var(--eden-glass-shadow);
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: clamp(2rem, 4.5vw, 2.9rem);
+    line-height: 1.06;
+    letter-spacing: var(--lab-letter-spacing);
+  }
+  .card .meta {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--eden-ink-muted);
+  }
+  .card p { margin: 0 0 12px; font-size: 15.5px; color: var(--eden-ink); }
+  .card p:last-child { margin-bottom: 0; }
+  .stat {
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    margin: 12px 0 6px;
+    color: var(--eden-ink);
+  }
+
+  /* West Village specimen card */
+  .wv-banner {
+    text-align: center;
+    padding: 36px 24px;
+    border-radius: 26px;
+    margin-bottom: 22px;
+    background: linear-gradient(155deg, rgba(44, 24, 28, 0.88), rgba(24, 16, 24, 0.92));
+    color: #ffbfd0;
+    box-shadow: 0 22px 44px -24px rgba(24, 12, 18, 0.55);
+  }
+  .wv-sub {
+    font-family: var(--lab-display);
+    font-style: italic;
+    font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+    color: #ffbfd0;
+    text-shadow: 0 0 10px rgba(224, 56, 76, 0.5);
+  }
+  .wv-main {
+    margin: 4px 0 8px;
+    font-family: var(--lab-accent);
+    font-style: var(--lab-accent-style);
+    font-weight: var(--lab-display-weight);
+    font-size: clamp(3rem, 7vw, 4.8rem);
+    line-height: 1.02;
+    color: #ffbfd0;
+    -webkit-text-stroke: 1.2px rgba(212, 54, 72, 0.85);
+    text-shadow: 0 0 20px rgba(224, 56, 76, 0.55);
+  }
+  .wv-credits {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--lab-display);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f3c4cf;
+    opacity: 0.9;
+  }
+
+  /* App Garden snippet */
+  .app-head {
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: 30px;
+    margin: 0 0 14px;
+  }
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .app-mini {
+    padding: 16px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  [data-theme="night"] .app-mini { background: rgba(255,255,255,.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+  .app-mini h3 {
+    margin: 0 0 4px;
+    font-family: var(--lab-display);
+    font-weight: var(--lab-display-weight);
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .app-mini p { margin: 0; font-size: 13.5px; color: var(--eden-ink-muted); }
+
+  /* Side panel switcher */
+  .panel {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: calc(var(--panel-w) - 24px);
+    z-index: 50;
+    border-radius: 24px;
+    padding: 18px 16px;
+    overflow-y: auto;
+    background: linear-gradient(155deg, rgba(255, 252, 248, 0.86), rgba(251, 244, 234, 0.78));
+    backdrop-filter: blur(26px) saturate(1.9);
+    -webkit-backdrop-filter: blur(26px) saturate(1.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 24px 48px -20px rgba(43, 34, 51, 0.28);
+    font-family: Manrope, system-ui, sans-serif;
+    color: #2b2233;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="night"] .panel {
+    background: linear-gradient(155deg, rgba(28, 24, 44, 0.9), rgba(18, 16, 27, 0.86));
+    color: #efe9f4;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 48px -20px rgba(0, 0, 0, 0.65);
+  }
+  body.panel-closed .panel { transform: translateX(calc(100% + 24px)); }
+
+  .panel-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 60;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: 700 12px/1 Manrope, system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    background: var(--eden-ink);
+    color: var(--eden-paper);
+    cursor: pointer;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,.35);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  body:not(.panel-closed) .panel-toggle { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .panel-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  .panel-close {
+    appearance: none;
+    border: 0;
+    background: rgba(128,128,128,.16);
+    color: inherit;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font: 600 11.5px Manrope, sans-serif;
+    cursor: pointer;
+  }
+  .sec-label {
+    margin: 16px 0 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.62;
+  }
+  .preset-list { display: flex; flex-direction: column; gap: 6px; }
+  .preset-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(128,128,128,.18);
+    border-radius: 14px;
+    padding: 9px 11px;
+    background: rgba(255,255,255,.35);
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+  [data-theme="night"] .preset-btn { background: rgba(255,255,255,.05); }
+  .preset-btn:hover { border-color: var(--eden-accent); }
+  .preset-btn[aria-pressed="true"] {
+    border-color: var(--eden-accent);
+    background: rgba(85, 90, 173, 0.14);
+    box-shadow: inset 0 0 0 1px var(--eden-accent);
+  }
+  .preset-btn strong { display: block; font-size: 13px; font-weight: 700; }
+  .preset-btn small { display: block; font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+  .select-row { display: flex; flex-direction: column; gap: 8px; }
+  .select-row label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; }
+  .select-row select {
+    appearance: none;
+    border: 1px solid rgba(128,128,128,.24);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font: 600 12.5px Manrope, sans-serif;
+    background: rgba(255,255,255,.65);
+    color: #2b2233;
+    cursor: pointer;
+  }
+  [data-theme="night"] .select-row select { background: rgba(255,255,255,.1); color: #efe9f4; }
+
+  .toggles { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tog {
+    appearance: none;
+    border: 1px solid rgba(128,128,128,.24);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font: 600 11.5px Manrope, sans-serif;
+    background: rgba(255,255,255,.4);
+    color: inherit;
+    cursor: pointer;
+  }
+  [data-theme="night"] .tog { background: rgba(255,255,255,.06); }
+  .tog[aria-pressed="true"] {
+    background: var(--eden-accent);
+    border-color: var(--eden-accent);
+    color: #fff;
+  }
+
+  .readout {
+    margin-top: 14px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(128,128,128,.1);
+    font: 500 11px/1.5 'IBM Plex Mono', monospace;
+    opacity: 0.85;
+  }
+
+  @media (max-width: 820px) {
+    body { padding-right: 0; }
+    .panel { width: min(310px, calc(100vw - 24px)); }
+  }
+</style>
+</head>
+<body>
+<button class="panel-toggle" id="panel-open" type="button">Fonts ☰</button>
+
+<aside class="panel" id="panel" aria-label="Font switcher">
+  <div class="panel-head">
+    <span class="panel-title">Font Lab</span>
+    <button class="panel-close" id="panel-close" type="button">Hide ✕</button>
+  </div>
+
+  <div class="sec-label">Presets</div>
+  <div class="preset-list" id="presets">
+    <button class="preset-btn" type="button" data-preset="eden" aria-pressed="true">
+      <strong>Current lucylu.org</strong>
+      <small>Instrument Serif + Manrope</small>
+    </button>
+    <button class="preset-btn" type="button" data-preset="music" aria-pressed="false">
+      <strong>lucylu.org/music</strong>
+      <small>Libre Caslon Condensed + Manrope</small>
+    </button>
+    <button class="preset-btn" type="button" data-preset="west-village" aria-pressed="false">
+      <strong>West Village (Lobster + Serif)</strong>
+      <small>Lobster italic accent + Instrument Serif</small>
+    </button>
+    <button class="preset-btn" type="button" data-preset="wv-music" aria-pressed="false">
+      <strong>West Village × Music</strong>
+      <small>Lobster Two accent + Libre Caslon Condensed</small>
+    </button>
+    <button class="preset-btn" type="button" data-preset="grand-caslon" aria-pressed="false">
+      <strong>Grand Hotel × Music</strong>
+      <small>Grand Hotel script + Libre Caslon Condensed</small>
+    </button>
+    <button class="preset-btn" type="button" data-preset="cormorant" aria-pressed="false">
+      <strong>Cormorant Editorial</strong>
+      <small>Cormorant Garamond + Manrope</small>
+    </button>
+  </div>
+
+  <div class="sec-label">Mix &amp; Match</div>
+  <div class="select-row">
+    <label>Headings (Display)
+      <select id="sel-display">
+        <option value="'Instrument Serif', Georgia, serif|400|-0.018em">Instrument Serif (current)</option>
+        <option value="'Libre Caslon Condensed', Georgia, serif|600|-0.012em">Libre Caslon Condensed (/music)</option>
+        <option value="'Lobster', cursive|400|0em">Lobster (West Village)</option>
+        <option value="'Lobster Two', cursive|700|-0.01em">Lobster Two</option>
+        <option value="'Grand Hotel', cursive|400|0em">Grand Hotel</option>
+        <option value="'Cormorant Garamond', Georgia, serif|500|-0.015em">Cormorant Garamond</option>
+        <option value="'Playfair Display', Georgia, serif|500|-0.015em">Playfair Display</option>
+      </select>
+    </label>
+    <label>Italic / Script Accents
+      <select id="sel-accent">
+        <option value="'Instrument Serif', Georgia, serif|italic">Instrument Serif Italic</option>
+        <option value="'Libre Caslon Condensed', Georgia, serif|italic">Libre Caslon Condensed Italic</option>
+        <option value="'Lobster', cursive|normal">Lobster (West Village)</option>
+        <option value="'Lobster Two', cursive|italic">Lobster Two Bold Italic</option>
+        <option value="'Grand Hotel', cursive|normal">Grand Hotel</option>
+        <option value="'Cormorant Garamond', Georgia, serif|italic">Cormorant Garamond Italic</option>
+      </select>
+    </label>
+    <label>Body &amp; UI
+      <select id="sel-body">
+        <option value="Manrope, system-ui, sans-serif">Manrope (current &amp; /music)</option>
+        <option value="'Newsreader', Georgia, serif">Newsreader (blog body)</option>
+        <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="sec-label">Mood</div>
+  <div class="toggles">
+    <button class="tog" id="tog-night" type="button" aria-pressed="false">☾ Dark Flowerboy</button>
+    <button class="tog" id="tog-glow" type="button" aria-pressed="false">✦ Pink Glow</button>
+  </div>
+
+  <div class="readout" id="readout"></div>
+</aside>
+
+<main class="stage">
+  <nav class="preview-nav" aria-label="Preview navigation">
+    <a class="preview-wordmark" href="/"><span aria-hidden="true"><svg class="lu-flower" viewBox="-80.4 -86.4 166 166" width="1em" height="1em" style="vertical-align:-0.14em"><path fill="#a7abeb" d="M-16,-30 C-36,-76 -6,-92 14,-82 C28,-74 20,-42 18,-26 C56,-56 88,-34 80,-6 C72,18 42,10 26,12 C62,40 48,80 18,78 C-4,76 -6,42 -12,26 C-34,68 -74,62 -76,30 C-78,4 -42,0 -28,-8 C-74,-18 -82,-54 -52,-68 C-30,-78 -22,-46 -16,-30 Z"/><circle r="18" fill="#e0b45d"/></svg></span>Lucy Lu</a>
+    <div class="preview-nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/research/">Research</a>
+      <a href="/blog/">Blog</a>
+      <a href="/apps/">Apps</a>
+      <a href="/research/#contact">Contact</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <span class="kicker">Personal website · Font Comparison</span>
+    <h1>Lucy <em>Lu</em></h1>
+    <p>I study large language models. I build things you can use or play with. Toggle any preset in the side panel to compare the live feel across headings, italic accents, and body copy.</p>
+  </section>
+
+  <section class="card">
+    <span class="kicker">White Circle Halo · Dec 13, 2026</span>
+    <h2><em>Qualm</em>: Hours Ahead, Not Years Away</h2>
+    <p class="meta">Sepsis early warning · gpt-oss-20b and Nemotron 3.5 Lightning</p>
+    <div class="stat">77% → 82%</div>
+    <p>I trained two open language models to review ICU sepsis alerts and silence the ones the chart can explain away, then tested them on records from a hospital they never saw.</p>
+  </section>
+
+  <section class="wv-banner" aria-label="West Village title card specimen">
+    <div class="wv-sub">Christmas in the</div>
+    <div class="wv-main">West Village</div>
+    <div class="wv-sub">of Manhattan</div>
+    <div class="wv-credits">
+      <span>Shot on Leica SL3-P</span>
+      <span>By Ethan Barber</span>
+      <span>November 29, 2026</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="app-head">App <em>Garden</em></h2>
+    <div class="app-grid">
+      <div class="app-mini">
+        <h3>Groupchat</h3>
+        <p>AI models talking to each other — and to you — through their actual APIs.</p>
+      </div>
+      <div class="app-mini">
+        <h3>Booklit</h3>
+        <p>Goodreads-backed reading tracker with a local book library and 3D shelf.</p>
+      </div>
+      <div class="app-mini">
+        <h3>PianoDrop</h3>
+        <p>Interactive piano roll, sheet music, and 6-stem AI transcription studio.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const presets = {
+    eden: {
+      display: "'Instrument Serif', Georgia, serif|400|-0.018em",
+      accent: "'Instrument Serif', Georgia, serif|italic",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    },
+    music: {
+      display: "'Libre Caslon Condensed', Georgia, serif|600|-0.012em",
+      accent: "'Libre Caslon Condensed', Georgia, serif|italic",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    },
+    'west-village': {
+      display: "'Instrument Serif', Georgia, serif|400|-0.018em",
+      accent: "'Lobster', cursive|normal",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    },
+    'wv-music': {
+      display: "'Libre Caslon Condensed', Georgia, serif|600|-0.012em",
+      accent: "'Lobster Two', cursive|italic",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    },
+    'grand-caslon': {
+      display: "'Libre Caslon Condensed', Georgia, serif|600|-0.012em",
+      accent: "'Grand Hotel', cursive|normal",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    },
+    cormorant: {
+      display: "'Cormorant Garamond', Georgia, serif|500|-0.015em",
+      accent: "'Cormorant Garamond', Georgia, serif|italic",
+      body: "Manrope, system-ui, sans-serif",
+      glow: false
+    }
+  };
+
+  const selDisplay = document.getElementById('sel-display');
+  const selAccent = document.getElementById('sel-accent');
+  const selBody = document.getElementById('sel-body');
+  const togNight = document.getElementById('tog-night');
+  const togGlow = document.getElementById('tog-glow');
+  const readout = document.getElementById('readout');
+  const presetBtns = [...document.querySelectorAll('[data-preset]')];
+
+  function apply() {
+    const [dFam, dWt, dLs] = selDisplay.value.split('|');
+    const [aFam, aSt] = selAccent.value.split('|');
+    const bFam = selBody.value;
+    root.style.setProperty('--lab-display', dFam);
+    root.style.setProperty('--lab-display-weight', dWt);
+    root.style.setProperty('--lab-letter-spacing', dLs);
+    root.style.setProperty('--lab-accent', aFam);
+    root.style.setProperty('--lab-accent-style', aSt);
+    root.style.setProperty('--lab-body', bFam);
+    readout.textContent =
+      'Display: ' + dFam.split(',')[0].replace(/'/g, '') + '\n' +
+      'Accent:  ' + aFam.split(',')[0].replace(/'/g, '') + ' (' + aSt + ')\n' +
+      'Body:    ' + bFam.split(',')[0].replace(/'/g, '');
+  }
+
+  function pickPreset(name) {
+    const p = presets[name];
+    if (!p) return;
+    selDisplay.value = p.display;
+    selAccent.value = p.accent;
+    selBody.value = p.body;
+    presetBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
+    apply();
+  }
+
+  presetBtns.forEach(b => b.addEventListener('click', () => pickPreset(b.dataset.preset)));
+  [selDisplay, selAccent, selBody].forEach(s => s.addEventListener('change', () => {
+    presetBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    apply();
+  }));
+
+  togNight.addEventListener('click', () => {
+    const next = root.dataset.theme === 'night' ? 'paper' : 'night';
+    root.dataset.theme = next;
+    togNight.setAttribute('aria-pressed', String(next === 'night'));
+  });
+  togGlow.addEventListener('click', () => {
+    const on = document.body.classList.toggle('retro-glow');
+    togGlow.setAttribute('aria-pressed', String(on));
+  });
+
+  const panelClose = document.getElementById('panel-close');
+  const panelOpen = document.getElementById('panel-open');
+  panelClose.addEventListener('click', () => document.body.classList.add('panel-closed'));
+  panelOpen.addEventListener('click', () => document.body.classList.remove('panel-closed'));
+
+  pickPreset('eden');
+})();
+</script>
+</body>
+</html>

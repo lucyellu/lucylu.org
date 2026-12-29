@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Wiki Times — Lucy Lu</title>
+  <meta name="description" content="The Wiki Times — Slide any article from kindergarten to 8th grade, or read it as greentext, ELI5, postdoc or poetry. Free word-swap mode, or bring an AI key.">
+  <meta http-equiv="refresh" content="0; url=/apps/wiki-times/">
+  <link rel="canonical" href="https://lucylu.org/apps/wiki-times/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script>
+    (function () {
+      var target = '/apps/wiki-times/';
+      var hashIdx = target.indexOf('#');
+      var base = hashIdx === -1 ? target : target.slice(0, hashIdx);
+      var defaultHash = hashIdx === -1 ? '' : target.slice(hashIdx);
+      var nextHash = window.location.hash || defaultHash;
+      window.location.replace(base + window.location.search + nextHash);
+    })();
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #141714;
+      color: #f4f1ea;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      text-align: center;
+      padding: 2rem;
+    }
+    a {
+      color: #7ee2a8;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Opening <a href="/apps/wiki-times/">The Wiki Times</a>…</p>
+  </main>
+</body>
+</html>
