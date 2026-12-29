@@ -41,7 +41,7 @@
     wordmark.className = 'eden-wordmark reader-wordmark';
     wordmark.href = '/';
     wordmark.setAttribute('aria-label', 'Lucy Lu, home');
-    wordmark.innerHTML = '<span aria-hidden="true">✿</span>Lucy Lu';
+    wordmark.innerHTML = '<span aria-hidden="true"><svg class="lu-flower" viewBox="-80.4 -86.4 166 166" width="1em" height="1em" style="vertical-align:-0.14em"><path fill="#a7abeb" d="M-16,-30 C-36,-76 -6,-92 14,-82 C28,-74 20,-42 18,-26 C56,-56 88,-34 80,-6 C72,18 42,10 26,12 C62,40 48,80 18,78 C-4,76 -6,42 -12,26 C-34,68 -74,62 -76,30 C-78,4 -42,0 -28,-8 C-74,-18 -82,-54 -52,-68 C-30,-78 -22,-46 -16,-30 Z"/><circle r="18" fill="#e0b45d"/></svg></span>Lucy Lu';
     const back = topbarLeft.querySelector('.back, .eden-wordmark');
     if (back) back.replaceWith(wordmark); else topbarLeft.prepend(wordmark);
     topbarLeft.querySelector('.reader-site-nav')?.remove();
