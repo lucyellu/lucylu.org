@@ -189,8 +189,8 @@ function frame(now){
   o.svg.style.opacity=cl(1.05-ad*.6,.25,1);
  });
  copies.forEach(c=>{const r=c.getBoundingClientRect(),d=((r.top+r.height/2)-H/2)/H;
-  c.style.opacity=reduced||c.closest('.pl, #qualm')?1:cl(1.15-Math.abs(d)*1.7,0,1);
-  c.style.transform=reduced||c.closest('.pl, #qualm')?'':`translateY(${d*-30}px)`});
+  c.style.opacity=reduced||c.closest('.pl, #peel, #qualm')?1:cl(1.15-Math.abs(d)*1.7,0,1);
+  c.style.transform=reduced||c.closest('.pl, #peel, #qualm')?'':`translateY(${d*-30}px)`});
  /* butterfly follows the pointer */
  const px=bf.tx+Math.cos(t*1.3)*40,py=bf.ty+Math.sin(t*1.7)*30-60;
  const ox=bf.x;bf.x+=(px-bf.x)*.035;bf.y+=(py-bf.y)*.035;
